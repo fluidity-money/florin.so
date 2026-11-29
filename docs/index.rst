@@ -34,11 +34,6 @@ Getting started
 			<span class="docs-card__title">Developers <span aria-hidden="true">↗</span></span>
 			<span class="docs-card__description">Query Florin’s GraphQL API with runnable examples for borrowing and rewards.</span>
 		</a>
-		<a class="docs-card" href="faq.html">
-			<span class="docs-card__icon docs-card__icon--code" aria-hidden="true">&lt;/&gt;</span>
-			<span class="docs-card__title">FAQ <span aria-hidden="true">↗</span></span>
-			<span class="docs-card__description">Read answers to commonly asked questions.</span>
-		</a>
 	</div>
 
 Digging deeper
@@ -61,6 +56,11 @@ Digging deeper
 			<span class="docs-card__icon" aria-hidden="true">↯</span>
 			<span class="docs-card__title">Flash loans <span aria-hidden="true">↗</span></span>
 			<span class="docs-card__description">Understand how to use flash loans to complete arbitrage.</span>
+		</a>
+		<a class="docs-card" href="deployment-addresses.html">
+			<span class="docs-card__icon" aria-hidden="true">#</span>
+			<span class="docs-card__title">Deployment addresses <span aria-hidden="true">↗</span></span>
+			<span class="docs-card__description">Find Florin's contract addresses for each network.</span>
 		</a>
 	</div>
 
@@ -89,16 +89,19 @@ Partnered ecosystems
 	</div>
 
 .. toctree::
-   :maxdepth: 2
-   :caption: Contents:
+   :caption: Getting started
    :hidden:
 
    florin-101
    usecases
    how-does-florin-differ-from-liquity
    developers
+
+.. toctree::
+   :caption: Digging deeper
+   :hidden:
+
+   risk-disclosure
    smart-contract-architecture
    flash-loans
    deployment-addresses
-   risk-disclosure
-   audits
