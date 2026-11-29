@@ -23,7 +23,7 @@ Getting started
 		</a>
 		<a class="docs-card" href="usecases.html">
 			<span class="docs-card__icon" aria-hidden="true">🔥</span>
-			<span class="docs-card__title">Florin usecases <span aria-hidden="true">↗</span></span>
+			<span class="docs-card__title">Florin use cases <span aria-hidden="true">↗</span></span>
 			<span class="docs-card__description">Read example use cases and user stories.</span>
 		</a>
 		<a class="docs-card" href="how-does-florin-differ-from-liquity.html">
