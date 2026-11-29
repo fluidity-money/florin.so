@@ -1,10 +1,12 @@
 Introduction
 ============
 
-Florin is a lending protocol on Robinhood Chain: deposit Robinhood Stock Tokens, and
-receive FUSD (Florin USD) without selling.
+Florin lets you get dollars from your Robinhood Stock Tokens without selling them.
+Deposit them on Robinhood Chain and borrow FUSD (Florin USD) at an interest rate you
+set yourself, or Multiply your exposure up to 6x.
 
-Florin is a fork of Liquity v2 (BOLD) with changes made to accommodate Stock Tokens.
+Florin is an official Liquity Friendly Fork, built on Liquity v2 (BOLD) with changes
+made to accommodate Stock Tokens.
 
 For agents: navigate to `/agents.rst </agents.rst>`_.
 
