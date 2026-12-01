@@ -28,6 +28,7 @@ export type TransactionErrorDescription = {
 	title: string;
 	explanation: string;
 	technicalDetails: string;
+	disconnectWallet?: boolean;
 	code?: string;
 	stage: TransactionFailureStage;
 };
@@ -197,6 +198,7 @@ export function describeTransactionError(
 
 	const primary = details.messages[0];
 	return {
+		disconnectWallet: true,
 		title: stage === 'connecting' ? 'Could not connect the wallet.' : 'Could not open the position.',
 		explanation: primary
 			? `No transaction was completed. The wallet or network reported: ${primary}`
