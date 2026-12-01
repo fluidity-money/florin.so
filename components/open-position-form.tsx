@@ -291,6 +291,11 @@ export function OpenPositionForm({ initialMarkets }: { initialMarkets: FlorinMar
 	function reportError(cause: unknown, failureStage: TransactionFailureStage, transactionHash: Hash | null = null) {
 		const description = describeTransactionError(cause, failureStage);
 		setError(description);
+		if (description.disconnectWallet) {
+			void Promise.resolve().then(() => wallet.disconnect()).catch(() => {
+				// Preserve the transaction error if the wallet cannot disconnect.
+			});
+		}
 
 		captureEvent('position_open_failed', {
 			failure_stage: description.stage,

@@ -868,6 +868,11 @@ function usePositionEditorModel({
 		} catch (cause) {
 			const description = describeTransactionError(cause, failureStage);
 			setTxError(description);
+			if (description.disconnectWallet) {
+				void Promise.resolve().then(() => w.disconnect()).catch(() => {
+					// Preserve the transaction error if the wallet cannot disconnect.
+				});
+			}
 			captureEvent('position_action_failed', {
 				action,
 				failure_stage: description.stage,

@@ -100,7 +100,7 @@ function RealWalletBridge({ children }: { children: ReactNode }) {
     mock: false,
     provider: walletProvider ?? null,
     connect: () => void open({ view: 'Connect' }),
-    disconnect: () => void disconnect(),
+		disconnect: () => disconnect(),
   };
   return <WalletContext.Provider value={wallet}>{children}</WalletContext.Provider>;
 }
