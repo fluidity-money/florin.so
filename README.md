@@ -3,6 +3,13 @@
 This repo contains a webapp written with Next, and a backend and a graph written in Go
 using Gqlgen for GraphQL.
 
+## Support
+
+Any issues? Navigate [to the support page](https://docs.florin.so/support.html).
+
+Want to get in touch with the team? Visit
+[the partnered ecosystems page](https://docs.florin.so/#partnered-ecosystems).
+
 ## Building the graph/ingestor
 
 	make
