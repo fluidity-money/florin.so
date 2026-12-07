@@ -113,21 +113,21 @@ Partnered ecosystems
 
    florin-101
    usecases
-   how-does-florin-differ-from-liquity
-   developers
 
 .. toctree::
    :caption: Digging deeper
    :hidden:
 
+   how-does-florin-differ-from-liquity
+   developers
    risk-disclosure
    smart-contract-architecture
    deployment-addresses
+   faq
 
 .. toctree::
    :caption: Support
    :hidden:
 
-   faq
    support
 
