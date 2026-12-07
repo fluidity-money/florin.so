@@ -10,26 +10,31 @@ jobs:
   Changes:
     uses: ./.github/workflows/release-changes.yml
 
-  Snyk:
+  Aikido:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v3
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: '22'
-          cache: npm
-      - name: Install dependencies
-        run: npm ci
-      - name: Install Snyk CLI
-        run: npm install --global snyk
-      - name: Check dependencies with Snyk
-        run: snyk test --file=package.json --dev
+      - name: Install Aikido CI client
+        run: npm install --global @aikidosec/ci-api-client@1.0.27
+      - name: Scan release with Aikido
         env:
-          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+          AIKIDO_CLIENT_API_KEY: ${{ secrets.AIKIDO_CLIENT_API_KEY }}
+          AIKIDO_REPOSITORY_ID: ${{ github.event.repository.id }}
+        # Dependency scanning fails the gate by default. Also gate code, IaC and secrets.
+        run: |
+          : "${AIKIDO_CLIENT_API_KEY:?Set the AIKIDO_CLIENT_API_KEY GitHub Actions secret}"
+          aikido-api-client scan-release "$AIKIDO_REPOSITORY_ID" "$(git rev-parse HEAD)" \
+            --apikey "$AIKIDO_CLIENT_API_KEY" \
+            --minimum-severity-level LOW \
+            --fail-on-sast-scan --fail-on-iac-scan --fail-on-secrets-scan
 
   Test-Npm:
-    needs: [Snyk, Changes]
+    needs: [Aikido, Changes]
     if: needs.Changes.outputs.web == 'true'
     runs-on: ubuntu-latest
     steps:
@@ -45,7 +50,7 @@ jobs:
         run: npm test
 
   Test-Go:
-    needs: [Snyk, Changes]
+    needs: [Aikido, Changes]
     if: needs.Changes.outputs.go == 'true'
     runs-on: ubuntu-latest
     steps:
@@ -76,12 +81,12 @@ jobs:
           --include '*.jsx' --include '*.mjs' --include '*.cjs' --include '*.py'
 
   Deploy-Vercel:
-    needs: [Changes, Snyk, Test-Npm, Check-Complexity]
+    needs: [Changes, Aikido, Test-Npm, Check-Complexity]
     # An intentionally skipped web test is safe; failed/cancelled checks are not.
     if: >-
       !cancelled() &&
       needs.Changes.result == 'success' &&
-      needs.Snyk.result == 'success' &&
+      needs.Aikido.result == 'success' &&
       needs.Check-Complexity.result == 'success' &&
       (needs.Test-Npm.result == 'success' ||
        (needs.Changes.outputs.web == 'false' && needs.Test-Npm.result == 'skipped'))
