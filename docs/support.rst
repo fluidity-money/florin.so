@@ -6,13 +6,13 @@ Support
 
 Before opening a ticket, check the :doc:`frequently asked questions <faq>`.
 
-Then open a ticket via the Discord:
+Then open a ticket via Discord, using this embed or your account:
 
 .. raw:: html
 
 	<iframe
 		src="https://discord.com/widget?id=1148874308446326866&theme=dark"
-		title="Discord server"
+		title="Florin Tickets"
 		width="100%"
 		height="500"
 		style="border: 0;"
