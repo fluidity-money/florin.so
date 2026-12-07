@@ -81,6 +81,15 @@ jobs:
           --include '*.ts' --include '*.tsx' --include '*.js'
           --include '*.jsx' --include '*.mjs' --include '*.cjs' --include '*.py'
 
+  Release-Webhook:
+    needs: [Aikido, Test-Go]
+    permissions: {}
+    uses: ./.github/workflows/release-webhook.yml
+    secrets:
+      RELEASE_WEBHOOK_URL: ${{ secrets.RELEASE_WEBHOOK_URL }}
+      RELEASE_WEBHOOK_USERNAME: ${{ secrets.RELEASE_WEBHOOK_USERNAME }}
+      RELEASE_WEBHOOK_PASSWORD: ${{ secrets.RELEASE_WEBHOOK_PASSWORD }}
+
   Deploy-Vercel:
     needs: [Changes, Aikido, Test-Npm, Check-Complexity]
     # An intentionally skipped web test is safe; failed/cancelled checks are not.
