@@ -1,3 +1,6 @@
+:seo-title: Borrow against Stock Tokens with Florin
+:seo-description: Explore Florin on Robinhood Chain: borrow FUSD against Stock Tokens, set your interest rate, use Multiply, and understand protocol risks.
+
 Introduction
 ============
 
@@ -26,6 +29,14 @@ Getting started
 			<span class="docs-card__title">Florin use cases <span aria-hidden="true">↗</span></span>
 			<span class="docs-card__description">Read example use cases and user stories.</span>
 		</a>
+	</div>
+
+Digging deeper
+--------------
+
+.. raw:: html
+
+	<div class="docs-card-grid">
 		<a class="docs-card" href="how-does-florin-differ-from-liquity.html">
 			<span class="docs-card__icon" aria-hidden="true">⇄</span>
 			<span class="docs-card__title">How does Florin differ from Liquity? <span aria-hidden="true">↗</span></span>
@@ -36,14 +47,6 @@ Getting started
 			<span class="docs-card__title">Developers <span aria-hidden="true">↗</span></span>
 			<span class="docs-card__description">Query Florin’s GraphQL API with runnable examples for borrowing and rewards.</span>
 		</a>
-	</div>
-
-Digging deeper
---------------
-
-.. raw:: html
-
-	<div class="docs-card-grid">
 		<a class="docs-card" href="risk-disclosure.html">
 			<span class="docs-card__icon" aria-hidden="true">🤝</span>
 			<span class="docs-card__title">Risk disclosure</span>
@@ -54,15 +57,15 @@ Digging deeper
 			<span class="docs-card__title">Smart contract architecture <span aria-hidden="true">↗</span></span>
 			<span class="docs-card__description">Understand the smart contract architecture.</span>
 		</a>
-		<a class="docs-card" href="flash-loans.html">
-			<span class="docs-card__icon" aria-hidden="true">↯</span>
-			<span class="docs-card__title">Flash loans <span aria-hidden="true">↗</span></span>
-			<span class="docs-card__description">Understand how to use flash loans to complete arbitrage.</span>
-		</a>
 		<a class="docs-card" href="deployment-addresses.html">
 			<span class="docs-card__icon" aria-hidden="true">#</span>
 			<span class="docs-card__title">Deployment addresses <span aria-hidden="true">↗</span></span>
 			<span class="docs-card__description">Find Florin's contract addresses for each network.</span>
+		</a>
+		<a class="docs-card" href="faq.html">
+			<span class="docs-card__icon" aria-hidden="true">📝</span>
+			<span class="docs-card__title">FAQ</span>
+			<span class="docs-card__description">Get answers to most Florin questions.</span>
 		</a>
 	</div>
 
@@ -119,13 +122,12 @@ Partnered ecosystems
 
    risk-disclosure
    smart-contract-architecture
-   flash-loans
    deployment-addresses
 
 .. toctree::
    :caption: Support
    :hidden:
 
-   FAQ
-   tickets
+   faq
+   support
 

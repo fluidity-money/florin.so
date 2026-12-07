@@ -1,0 +1,33 @@
+.faq-search {
+	margin-bottom: 2rem;
+}
+.faq-search label {
+	display: block;
+	margin-bottom: 0.5rem;
+}
+.faq-search input {
+	display: block;
+	width: 100%;
+	min-width: 0;
+	padding: 0.65rem 0.8rem;
+	border: 1px solid var(--rule);
+	border-radius: 0;
+	background: var(--paper);
+	color: var(--ink);
+	font: inherit;
+}
+.faq-search input:focus-visible {
+	outline: 2px solid var(--link);
+	outline-offset: 2px;
+}
+.faq-search input::placeholder {
+	color: var(--muted);
+}
+#faq-search-status {
+	margin-top: 0.5rem;
+	color: var(--muted);
+	font-size: 0.9em;
+}
+#faq [hidden], .page-toc [hidden] {
+	display: none !important;
+}

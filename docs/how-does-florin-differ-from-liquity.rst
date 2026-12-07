@@ -1,3 +1,6 @@
+:seo-title: Florin vs Liquity: Stock Tokens and market pauses
+:seo-description: Compare Florin with Liquity V2: Stock Token collateral, governance changes, market pauses, and which borrowing operations remain available.
+
 How does Florin differ from Liquity?
 ====================================
 
