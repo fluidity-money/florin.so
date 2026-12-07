@@ -85,6 +85,15 @@ div.bodywrapper { margin-left: 240px; }
 .page-toc .copy-contents { margin: 18px 0 0; }
 .page-toc #copy-status { margin: 8px 0 0; color: var(--muted); }
 .page-toc #copy-status:empty { display: none; }
+.status-widget { margin-top: 18px; }
+/* Match the embed's default color scheme so its transparent canvas stays transparent.
+ * The badge's theme query parameter controls its text colors separately. */
+.status-widget iframe { display: block; width: 100%; border: 0; color-scheme: normal; }
+.status-widget .status-widget-dark { display: none; }
+@media (prefers-color-scheme: dark) {
+	.status-widget .status-widget-light { display: none; }
+	.status-widget .status-widget-dark { display: block; }
+}
 .sidebar-social { margin-top: 18px; }
 .sidebar-social ul { list-style: none; padding: 0; }
 .sidebar-social li { margin: 6px 0; }

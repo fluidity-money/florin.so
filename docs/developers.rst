@@ -1,3 +1,6 @@
+:seo-title: Florin GraphQL API: queries and integration
+:seo-description: Query Florin borrowing totals, wallet positions, Stability Pool rewards, and APR history with GraphQL examples and details on response caching.
+
 Developers
 ==========
 
