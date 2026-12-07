@@ -41,6 +41,26 @@
 		fill: var(--ink) !important;
 	}
 }
+.page-next {
+	display: flex;
+	justify-content: flex-end;
+	margin-top: 3rem;
+	padding-top: 1rem;
+	border-top: 1px solid var(--rule);
+}
+.page-next a {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-end;
+	max-width: 100%;
+	padding: .75rem 1rem;
+	border: 1px solid var(--rule);
+	text-align: right;
+	overflow-wrap: anywhere;
+}
+.page-next a:hover { background: var(--wash); }
+.page-next a:focus-visible { outline: 2px solid var(--link); outline-offset: 4px; }
+.page-next__label { color: var(--muted); font-size: .85em; }
 * { box-sizing: border-box; }
 html { scroll-padding-top: 2rem; }
 body {

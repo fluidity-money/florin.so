@@ -7,6 +7,18 @@ from sphinx.environment.adapters.toctree import TocTree
 def page_context(app, pagename, templatename, context, doctree):
 	if doctree is None:
 		return
+	# Main chapters follow the index cards without detouring into FAQ children.
+	chapters = [app.config.root_doc, *app.env.toctree_includes.get(app.config.root_doc, [])]
+	context['next_page'] = context.get('next')
+	if pagename in chapters:
+		position = chapters.index(pagename) + 1
+		context['next_page'] = None
+		if position < len(chapters):
+			target = chapters[position]
+			context['next_page'] = {
+				'link': app.builder.get_relative_uri(pagename, target),
+				'title': app.env.titles[target].astext(),
+			}
 	toc = TocTree(app.env).get_toc_for(pagename, app.builder)
 	# Only unwrap a single document-title entry; preserve all section nesting.
 	if isinstance(toc, nodes.bullet_list) and len(toc.children) == 1:
