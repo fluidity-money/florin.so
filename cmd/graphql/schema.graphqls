@@ -159,4 +159,9 @@ type Mutation {
   Open a position using Florin.
   """
   florinOpenPosition(openPosition: FlorinOpenPosition!): FlorinOpenPositionResult
+
+  """
+  Record someone asked a Q&A question via the docs.
+  """
+  recordQuestion(text: String!): Boolean!
 }
