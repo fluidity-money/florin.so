@@ -64,6 +64,15 @@ jobs:
       - name: Run Go tests
         run: go test ./...
 
+  Release-Webhook:
+    needs: [Aikido, Test-Go]
+    permissions: {}
+    uses: ./.github/workflows/release-webhook.yml
+    secrets:
+      RELEASE_WEBHOOK_URL: ${{ secrets.RELEASE_WEBHOOK_URL }}
+      RELEASE_WEBHOOK_USERNAME: ${{ secrets.RELEASE_WEBHOOK_USERNAME }}
+      RELEASE_WEBHOOK_PASSWORD: ${{ secrets.RELEASE_WEBHOOK_PASSWORD }}
+
   Check-Complexity:
     runs-on: ubuntu-latest
     steps:

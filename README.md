@@ -14,6 +14,32 @@ Want to get in touch with the team? Visit
 
 	make
 
+## Browser content security policy
+
+`vercel.json` adds `Content-Security-Policy-Report-Only` to every Vercel route.
+It logs policy violations in the browser console without blocking resources;
+there is no remote reporting collector. Deploy through the existing Vercel
+workflow, then check the response with `curl -sS -D - -o /dev/null https://florin.so`.
+This Vercel configuration does not add headers to local `next dev` / `next start`.
+
+The initial allowlist covers the repository's GraphQL/accounts endpoints,
+Robinhood testnet RPC, US PostHog, and Reown/WalletConnect services. Custom
+`NEXT_PUBLIC_ACCOUNTS_URL`, `NEXT_PUBLIC_POSTHOG_HOST`, or
+`NEXT_PUBLIC_SNITCH_ENDPOINT` origins must also be reflected in the policy.
+External navigation links do not need to be added to resource directives.
+
+Before enforcement, test every page, theme switching, analytics after consent,
+and the wallet connection flows you support. Additional wallet providers and
+Vercel preview tooling may need their own narrowly scoped origins. Inline styles
+are allowed for React style attributes and wallet UI styling; inline scripts and
+`eval` are intentionally not allowlisted. Next.js hydration and the inline theme
+initializer will therefore produce report-only script violations. Resolve those
+with a rendering-compatible nonce or hash strategy before changing the header to
+`Content-Security-Policy`; merely renaming it now would break the app. A fixed
+nonce in `vercel.json` is not a safe solution. The app has server components and
+server-side cached data fetching, so build-time script hashes alone are not
+necessarily sufficient for all rendered responses.
+
 ## Environment variables
 
 ### Backend

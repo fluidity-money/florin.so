@@ -1,9 +1,14 @@
 name: Release Webhook
 
 on:
-  push:
-    tags:
-      - 'release-*'
+  workflow_call:
+    secrets:
+      RELEASE_WEBHOOK_URL:
+        required: true
+      RELEASE_WEBHOOK_USERNAME:
+        required: true
+      RELEASE_WEBHOOK_PASSWORD:
+        required: true
 
 permissions: {}
 
