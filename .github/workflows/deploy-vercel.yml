@@ -123,4 +123,19 @@ jobs:
       - name: Deploy Project Artifacts to Vercel
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-        run: vercel deploy --prebuilt --prod
+        # Tag checkouts have a detached HEAD; provide explicit source metadata
+        # so the dashboard can identify the release rather than showing Unknown.
+        run: |
+          set -euo pipefail
+          commit_sha=$(git rev-parse HEAD)
+          commit_message=$(git log -1 --format=%s)
+          commit_author=$(git log -1 --format=%an)
+          vercel deploy --prebuilt --prod \
+            --meta "githubCommitOrg=$GITHUB_REPOSITORY_OWNER" \
+            --meta "githubCommitRepo=${GITHUB_REPOSITORY#*/}" \
+            --meta "githubOrg=$GITHUB_REPOSITORY_OWNER" \
+            --meta "githubRepo=${GITHUB_REPOSITORY#*/}" \
+            --meta "githubCommitRef=$GITHUB_REF_NAME" \
+            --meta "githubCommitSha=$commit_sha" \
+            --meta "githubCommitMessage=$commit_message" \
+            --meta "githubCommitAuthorName=$commit_author"
