@@ -1,5 +1,7 @@
 'use client';
 
+import { captureEvent } from '../lib/analytics';
+
 import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import {
@@ -232,6 +234,7 @@ export function MultiplyForm({ initialMarkets }: { initialMarkets: FlorinMarkets
 		}
 		if (!active || invalidData || pending || unsafe || belowMinimumDebt || insufficientSpy || insufficientEth) return;
 
+		captureEvent('multiply_open_requested');
 		setError(null);
 		setTxHash(null);
 		setOpenedPosition(null);
@@ -349,7 +352,9 @@ export function MultiplyForm({ initialMarkets }: { initialMarkets: FlorinMarkets
 			setOpenedPosition(positionsFromReceipt(account, BORROW_CONTRACTS.troveManager, receipt)[0] ?? null);
 			await chainState.refetch();
 			setComplete(true);
+			captureEvent('multiply_open_succeeded');
 		} catch (cause) {
+			captureEvent('multiply_open_failed');
 			setError(errorMessage(cause));
 		} finally {
 			setStage('idle');

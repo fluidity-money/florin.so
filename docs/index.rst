@@ -76,15 +76,15 @@ Partnered ecosystems
 .. raw:: html
 
 	<div class="docs-card-grid partner-grid">
-		<a class="docs-card partner-card" href="https://www.liquity.org/">
+		<a class="docs-card partner-card" href="https://www.liquity.org/" target="_blank" rel="noopener noreferrer">
 			<img src="_static/images/liquity.svg" width="48" height="48" alt="">
 			<span class="docs-card__title">Liquity</span>
 		</a>
-		<a class="docs-card partner-card" href="https://arbitrum.io/">
+		<a class="docs-card partner-card" href="https://arbitrum.io/" target="_blank" rel="noopener noreferrer">
 			<img src="_static/images/arbitrum.svg" width="48" height="48" alt="">
 			<span class="docs-card__title">Arbitrum</span>
 		</a>
-		<a class="docs-card partner-card" href="https://robinhood.com/chain/">
+		<a class="docs-card partner-card" href="https://robinhood.com/chain/" target="_blank" rel="noopener noreferrer">
 			<img src="_static/images/robinhood.ico" width="48" height="48" alt="">
 			<span class="docs-card__title">Robinhood Chain</span>
 		</a>

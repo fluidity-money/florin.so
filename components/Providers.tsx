@@ -4,6 +4,7 @@ import posthog from 'posthog-js';
 import { PostHogProvider } from 'posthog-js/react';
 import { useState, type ReactNode } from 'react';
 import { WalletProvider } from './wallet/wallet-provider';
+import { UiAnalytics } from './ui-analytics';
 
 // Top-level client provider stack: PostHog + react-query + the wallet bridge
 // (Reown or an injected browser provider).
@@ -14,7 +15,7 @@ export function Providers({ children }: { children: ReactNode }) {
   return (
     <PostHogProvider client={posthog}>
       <QueryClientProvider client={queryClient}>
-        <WalletProvider>{children}</WalletProvider>
+        <WalletProvider><UiAnalytics />{children}</WalletProvider>
       </QueryClientProvider>
     </PostHogProvider>
   );
