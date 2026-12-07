@@ -1,6 +1,19 @@
 'use client';
 
 import posthog from 'posthog-js';
+import { captureSnitchEvent, startSnitch } from './snitch';
+import { listenForUiEvents } from './ui-analytics';
+
+let analyticsStarted = false;
+
+export function startAnalytics() {
+	if (analyticsStarted) return;
+	analyticsStarted = true;
+	startSnitch();
+	startPostHog();
+	listenForUiEvents(captureEvent);
+	captureEvent('page_viewed', { path: window.location.pathname });
+}
 
 type EventProperties = Record<string, string | number | boolean | null | undefined>;
 
@@ -27,6 +40,7 @@ export function isPostHogStarted() {
 }
 
 export function captureEvent(event: string, properties: EventProperties = {}) {
-  if (!isPostHogStarted()) return;
-  posthog.capture(event, properties);
+	if (!analyticsStarted) return;
+	captureSnitchEvent(event, properties);
+	if (isPostHogStarted()) posthog.capture(event, properties);
 }

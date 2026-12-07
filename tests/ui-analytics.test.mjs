@@ -6,6 +6,7 @@ const root = new URL('../', import.meta.url);
 const read = (path) => readFileSync(new URL(path, root), 'utf8');
 
 const requiredEvents = {
+	'components/multiply-form.tsx': ['multiply_open_requested', 'multiply_open_succeeded', 'multiply_open_failed'],
   'components/Header.tsx': [
     'wallet_connection_requested',
     'wallet_connection_succeeded',

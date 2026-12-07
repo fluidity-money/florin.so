@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { startPostHog } from '../lib/analytics';
+import { startAnalytics } from '../lib/analytics';
 
 const CONSENT_COOKIE = 'florin_analytics_consent';
 const CONSENT_MAX_AGE = 60 * 60 * 24 * 365;
@@ -27,7 +27,7 @@ export function CookieConsent() {
     const consent = readConsent();
 
     if (consent === 'allowed') {
-      startPostHog();
+      startAnalytics();
     } else if (consent !== 'declined') {
       setVisible(true);
     }
@@ -37,7 +37,7 @@ export function CookieConsent() {
 
   function allowAnalytics() {
     saveConsent('allowed');
-    startPostHog();
+    startAnalytics();
     setVisible(false);
   }
 

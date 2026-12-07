@@ -1,0 +1,51 @@
+name: Release Webhook
+
+on:
+  push:
+    tags:
+      - 'release-*'
+
+permissions: {}
+
+jobs:
+  notify:
+    # Tag deletions must never launch a deployment.
+    if: github.event.deleted == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Launch release through webhook
+        shell: bash
+        env:
+          WEBHOOK_URL: ${{ secrets.RELEASE_WEBHOOK_URL }}
+          WEBHOOK_USERNAME: ${{ secrets.RELEASE_WEBHOOK_USERNAME }}
+          WEBHOOK_PASSWORD: ${{ secrets.RELEASE_WEBHOOK_PASSWORD }}
+          RELEASE_TAG: ${{ github.ref_name }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          : "${WEBHOOK_URL:?Set RELEASE_WEBHOOK_URL}"
+          : "${WEBHOOK_USERNAME:?Set RELEASE_WEBHOOK_USERNAME}"
+          : "${WEBHOOK_PASSWORD:?Set RELEASE_WEBHOOK_PASSWORD}"
+
+          payload=$(jq -cn \
+            --arg tag "$RELEASE_TAG" \
+            --arg repository "$REPOSITORY" \
+            '{tag: $tag, repository: $repository}')
+
+          # No redirects or automatic retries: a repeated POST could launch twice.
+          status=$(curl --silent --show-error \
+            --proto '=https' \
+            --connect-timeout 10 \
+            --max-time 60 \
+            --basic --user "$WEBHOOK_USERNAME:$WEBHOOK_PASSWORD" \
+            --header 'Content-Type: application/json' \
+            --data "$payload" \
+            --output /dev/null \
+            --write-out '%{http_code}' \
+            "$WEBHOOK_URL")
+
+          case "$status" in
+            2??) printf 'Release webhook accepted (HTTP %s).\n' "$status" ;;
+            *) printf 'Release webhook failed (HTTP %s).\n' "$status" >&2; exit 1 ;;
+          esac

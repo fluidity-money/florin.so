@@ -58,5 +58,7 @@ using Gqlgen for GraphQL.
 | NEXT_PUBLIC_SITE_URL | Canonical site URL (e.g. http://localhost:3000) |
 | NEXT_PUBLIC_POSTHOG_KEY | PostHog analytics API key (optional) |
 | NEXT_PUBLIC_POSTHOG_HOST | PostHog ingest host (default https://us.i.posthog.com) |
+| NEXT_PUBLIC_SNITCH_ENDPOINT | Snitch GraphQL endpoint (optional; empty disables Snitch) |
 | NEXT_PUBLIC_ACCOUNTS_URL | Accounts GraphQL API to discover signing key / renew secrets |
 | NEXT_PUBLIC_ACCOUNT_AUTHORITY_ADDR | FreshBackwards resolver authority address (zero-address) |
+
