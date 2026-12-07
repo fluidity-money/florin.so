@@ -1,0 +1,14 @@
+{% extends "!page.html" %}
+
+{% block body %}
+	{{ super() }}
+	{% if next_page %}
+		<nav class="page-next" aria-label="Next page">
+			<a href="{{ next_page.link | e }}" rel="next">
+				<span class="page-next__label">Next <span aria-hidden="true">→</span></span>
+				<span>{{ next_page.title | striptags | e }}</span>
+			</a>
+		</nav>
+	{% endif %}
+{% endblock %}
+
