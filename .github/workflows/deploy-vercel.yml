@@ -59,7 +59,6 @@ jobs:
         run: go test ./...
 
   Check-Complexity:
-    needs: Snyk
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v3
@@ -77,11 +76,12 @@ jobs:
           --include '*.jsx' --include '*.mjs' --include '*.cjs' --include '*.py'
 
   Deploy-Vercel:
-    needs: [Changes, Test-Npm, Check-Complexity]
+    needs: [Changes, Snyk, Test-Npm, Check-Complexity]
     # An intentionally skipped web test is safe; failed/cancelled checks are not.
     if: >-
       !cancelled() &&
       needs.Changes.result == 'success' &&
+      needs.Snyk.result == 'success' &&
       needs.Check-Complexity.result == 'success' &&
       (needs.Test-Npm.result == 'success' ||
        (needs.Changes.outputs.web == 'false' && needs.Test-Npm.result == 'skipped'))
