@@ -24,11 +24,12 @@ jobs:
       - name: Scan release with Aikido
         env:
           AIKIDO_CLIENT_API_KEY: ${{ secrets.AIKIDO_CLIENT_API_KEY }}
-          AIKIDO_REPOSITORY_ID: ${{ github.event.repository.id }}
+          # Use the repository name shown in Aikido, not its internal numeric ID.
+          AIKIDO_REPOSITORY_NAME: florin.so
         # Dependency scanning fails the gate by default. Also gate code, IaC and secrets.
         run: |
           : "${AIKIDO_CLIENT_API_KEY:?Set the AIKIDO_CLIENT_API_KEY GitHub Actions secret}"
-          aikido-api-client scan-release "$AIKIDO_REPOSITORY_ID" "$(git rev-parse HEAD)" \
+          aikido-api-client scan-release "$AIKIDO_REPOSITORY_NAME" "$(git rev-parse HEAD)" \
             --apikey "$AIKIDO_CLIENT_API_KEY" \
             --minimum-severity-level LOW \
             --fail-on-sast-scan --fail-on-iac-scan --fail-on-secrets-scan
