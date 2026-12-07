@@ -4,7 +4,6 @@ import { useSpyPrice } from '../lib/use-spy-price';
 import { money } from '../lib/format';
 import { setThemeMode, useThemeMode } from '../lib/theme-mode';
 import { useHydrated } from '../lib/use-hydrated';
-import { RisksDialog } from './risks-dialog';
 import { TokenIcon } from './token-icon';
 
 // Inline rather than a file in /public so the glyph inherits `currentColor`
@@ -87,7 +86,6 @@ export function Footer() {
           >
             <XLogo />
           </a>
-          <RisksDialog variant="link" label="Risks" />
           <VersionStamp />
 			<a
 				className="site-footer__link"
