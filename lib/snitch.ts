@@ -39,11 +39,11 @@ export function startSnitch() {
 	started = Boolean(process.env.NEXT_PUBLIC_SNITCH_ENDPOINT);
 }
 
-export function captureSnitchEvent(event: string, properties: object = {}) {
+export function captureSnitchEvent(_event: string, _properties: object = {}) {
 	if (!started) return;
 	// Snapshot the route before identification completes. Never include queries,
 	// fragments, or external referrers, which may contain account credentials.
-	const page = JSON.stringify({ event, path: window.location.pathname, properties });
+	const page = window.location.pathname;
 	if (!tagRequest) {
 		tagRequest = identify().catch((error) => {
 			tagRequest = undefined;
