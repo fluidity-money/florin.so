@@ -92,23 +92,25 @@ type ComplexityRoot struct {
 	}
 
 	LiquityActivePoolBoldDebtUpdatedEvent struct {
-		BlockHash       func(childComplexity int) int
-		BlockNumber     func(childComplexity int) int
-		CreatedBy       func(childComplexity int) int
-		EmitterAddr     func(childComplexity int) int
-		ID              func(childComplexity int) int
-		RecordedDebtSum func(childComplexity int) int
-		TransactionHash func(childComplexity int) int
+		BlockHash            func(childComplexity int) int
+		BlockNumber          func(childComplexity int) int
+		CreatedBy            func(childComplexity int) int
+		EmitterAddr          func(childComplexity int) int
+		ID                   func(childComplexity int) int
+		RecordedDebtSum      func(childComplexity int) int
+		RecordedDebtSumValue func(childComplexity int) int
+		TransactionHash      func(childComplexity int) int
 	}
 
 	LiquityActivePoolCollBalanceUpdatedEvent struct {
-		BlockHash       func(childComplexity int) int
-		BlockNumber     func(childComplexity int) int
-		CollBalance     func(childComplexity int) int
-		CreatedBy       func(childComplexity int) int
-		EmitterAddr     func(childComplexity int) int
-		ID              func(childComplexity int) int
-		TransactionHash func(childComplexity int) int
+		BlockHash        func(childComplexity int) int
+		BlockNumber      func(childComplexity int) int
+		CollBalance      func(childComplexity int) int
+		CollBalanceValue func(childComplexity int) int
+		CreatedBy        func(childComplexity int) int
+		EmitterAddr      func(childComplexity int) int
+		ID               func(childComplexity int) int
+		TransactionHash  func(childComplexity int) int
 	}
 
 	LiquityAddManagerUpdatedEvent struct {
@@ -134,30 +136,36 @@ type ComplexityRoot struct {
 	}
 
 	LiquityBaseRateUpdatedEvent struct {
-		BaseRate        func(childComplexity int) int
-		BlockHash       func(childComplexity int) int
-		BlockNumber     func(childComplexity int) int
-		CreatedBy       func(childComplexity int) int
-		EmitterAddr     func(childComplexity int) int
-		ID              func(childComplexity int) int
-		TransactionHash func(childComplexity int) int
+		BaseRate         func(childComplexity int) int
+		BaseRateHumanPct func(childComplexity int) int
+		BlockHash        func(childComplexity int) int
+		BlockNumber      func(childComplexity int) int
+		CreatedBy        func(childComplexity int) int
+		EmitterAddr      func(childComplexity int) int
+		ID               func(childComplexity int) int
+		TransactionHash  func(childComplexity int) int
 	}
 
 	LiquityBatchUpdatedEvent struct {
-		AnnualInterestRate         func(childComplexity int) int
-		AnnualManagementFee        func(childComplexity int) int
-		BlockHash                  func(childComplexity int) int
-		BlockNumber                func(childComplexity int) int
-		Coll                       func(childComplexity int) int
-		CreatedBy                  func(childComplexity int) int
-		Debt                       func(childComplexity int) int
-		DebtIncreaseFromUpfrontFee func(childComplexity int) int
-		EmitterAddr                func(childComplexity int) int
-		ID                         func(childComplexity int) int
-		InterestBatchManager       func(childComplexity int) int
-		Operation                  func(childComplexity int) int
-		TotalDebtShares            func(childComplexity int) int
-		TransactionHash            func(childComplexity int) int
+		AnnualInterestRate              func(childComplexity int) int
+		AnnualInterestRateHumanPct      func(childComplexity int) int
+		AnnualManagementFee             func(childComplexity int) int
+		AnnualManagementFeeHumanPct     func(childComplexity int) int
+		BlockHash                       func(childComplexity int) int
+		BlockNumber                     func(childComplexity int) int
+		Coll                            func(childComplexity int) int
+		CollValue                       func(childComplexity int) int
+		CreatedBy                       func(childComplexity int) int
+		Debt                            func(childComplexity int) int
+		DebtIncreaseFromUpfrontFee      func(childComplexity int) int
+		DebtIncreaseFromUpfrontFeeValue func(childComplexity int) int
+		DebtValue                       func(childComplexity int) int
+		EmitterAddr                     func(childComplexity int) int
+		ID                              func(childComplexity int) int
+		InterestBatchManager            func(childComplexity int) int
+		Operation                       func(childComplexity int) int
+		TotalDebtShares                 func(childComplexity int) int
+		TransactionHash                 func(childComplexity int) int
 	}
 
 	LiquityBatchedTroveUpdatedEvent struct {
@@ -165,6 +173,7 @@ type ComplexityRoot struct {
 		BlockHash                 func(childComplexity int) int
 		BlockNumber               func(childComplexity int) int
 		Coll                      func(childComplexity int) int
+		CollValue                 func(childComplexity int) int
 		CreatedBy                 func(childComplexity int) int
 		EmitterAddr               func(childComplexity int) int
 		ID                        func(childComplexity int) int
@@ -172,6 +181,7 @@ type ComplexityRoot struct {
 		SnapshotOfTotalCollRedist func(childComplexity int) int
 		SnapshotOfTotalDebtRedist func(childComplexity int) int
 		Stake                     func(childComplexity int) int
+		StakeValue                func(childComplexity int) int
 		TransactionHash           func(childComplexity int) int
 		TroveID                   func(childComplexity int) int
 	}
@@ -196,6 +206,7 @@ type ComplexityRoot struct {
 		Spender         func(childComplexity int) int
 		TransactionHash func(childComplexity int) int
 		Value           func(childComplexity int) int
+		ValueValue      func(childComplexity int) int
 	}
 
 	LiquityBoldTokenTransferEvent struct {
@@ -208,6 +219,7 @@ type ComplexityRoot struct {
 		ToAddress       func(childComplexity int) int
 		TransactionHash func(childComplexity int) int
 		Value           func(childComplexity int) int
+		ValueValue      func(childComplexity int) int
 	}
 
 	LiquityBorrowerOperationsAddressAddedEvent struct {
@@ -238,11 +250,13 @@ type ComplexityRoot struct {
 		EmitterAddr     func(childComplexity int) int
 		ID              func(childComplexity int) int
 		NewBalance      func(childComplexity int) int
+		NewBalanceValue func(childComplexity int) int
 		TransactionHash func(childComplexity int) int
 	}
 
 	LiquityCollSentEvent struct {
 		Amount          func(childComplexity int) int
+		AmountValue     func(childComplexity int) int
 		BlockHash       func(childComplexity int) int
 		BlockNumber     func(childComplexity int) int
 		CreatedBy       func(childComplexity int) int
@@ -296,6 +310,7 @@ type ComplexityRoot struct {
 		BlockHash       func(childComplexity int) int
 		BlockNumber     func(childComplexity int) int
 		BoldDebt        func(childComplexity int) int
+		BoldDebtValue   func(childComplexity int) int
 		CreatedBy       func(childComplexity int) int
 		EmitterAddr     func(childComplexity int) int
 		ID              func(childComplexity int) int
@@ -303,46 +318,55 @@ type ComplexityRoot struct {
 	}
 
 	LiquityDefaultPoolCollBalanceUpdatedEvent struct {
-		BlockHash       func(childComplexity int) int
-		BlockNumber     func(childComplexity int) int
-		CollBalance     func(childComplexity int) int
-		CreatedBy       func(childComplexity int) int
-		EmitterAddr     func(childComplexity int) int
-		ID              func(childComplexity int) int
-		TransactionHash func(childComplexity int) int
+		BlockHash        func(childComplexity int) int
+		BlockNumber      func(childComplexity int) int
+		CollBalance      func(childComplexity int) int
+		CollBalanceValue func(childComplexity int) int
+		CreatedBy        func(childComplexity int) int
+		EmitterAddr      func(childComplexity int) int
+		ID               func(childComplexity int) int
+		TransactionHash  func(childComplexity int) int
 	}
 
 	LiquityDepositOperationEvent struct {
-		BlockHash                     func(childComplexity int) int
-		BlockNumber                   func(childComplexity int) int
-		CreatedBy                     func(childComplexity int) int
-		DepositLossSinceLastOperation func(childComplexity int) int
-		Depositor                     func(childComplexity int) int
-		EmitterAddr                   func(childComplexity int) int
-		EthGainClaimed                func(childComplexity int) int
-		EthGainSinceLastOperation     func(childComplexity int) int
-		ID                            func(childComplexity int) int
-		Operation                     func(childComplexity int) int
-		TopUpOrWithdrawal             func(childComplexity int) int
-		TransactionHash               func(childComplexity int) int
-		YieldGainClaimed              func(childComplexity int) int
-		YieldGainSinceLastOperation   func(childComplexity int) int
+		BlockHash                          func(childComplexity int) int
+		BlockNumber                        func(childComplexity int) int
+		CreatedBy                          func(childComplexity int) int
+		DepositLossSinceLastOperation      func(childComplexity int) int
+		DepositLossSinceLastOperationValue func(childComplexity int) int
+		Depositor                          func(childComplexity int) int
+		EmitterAddr                        func(childComplexity int) int
+		EthGainClaimed                     func(childComplexity int) int
+		EthGainClaimedValue                func(childComplexity int) int
+		EthGainSinceLastOperation          func(childComplexity int) int
+		EthGainSinceLastOperationValue     func(childComplexity int) int
+		ID                                 func(childComplexity int) int
+		Operation                          func(childComplexity int) int
+		TopUpOrWithdrawal                  func(childComplexity int) int
+		TopUpOrWithdrawalValue             func(childComplexity int) int
+		TransactionHash                    func(childComplexity int) int
+		YieldGainClaimed                   func(childComplexity int) int
+		YieldGainClaimedValue              func(childComplexity int) int
+		YieldGainSinceLastOperation        func(childComplexity int) int
+		YieldGainSinceLastOperationValue   func(childComplexity int) int
 	}
 
 	LiquityDepositUpdatedEvent struct {
-		BlockHash       func(childComplexity int) int
-		BlockNumber     func(childComplexity int) int
-		CreatedBy       func(childComplexity int) int
-		Depositor       func(childComplexity int) int
-		EmitterAddr     func(childComplexity int) int
-		ID              func(childComplexity int) int
-		NewDeposit      func(childComplexity int) int
-		SnapshotB       func(childComplexity int) int
-		SnapshotP       func(childComplexity int) int
-		SnapshotS       func(childComplexity int) int
-		SnapshotScale   func(childComplexity int) int
-		StashedColl     func(childComplexity int) int
-		TransactionHash func(childComplexity int) int
+		BlockHash        func(childComplexity int) int
+		BlockNumber      func(childComplexity int) int
+		CreatedBy        func(childComplexity int) int
+		Depositor        func(childComplexity int) int
+		EmitterAddr      func(childComplexity int) int
+		ID               func(childComplexity int) int
+		NewDeposit       func(childComplexity int) int
+		NewDepositValue  func(childComplexity int) int
+		SnapshotB        func(childComplexity int) int
+		SnapshotP        func(childComplexity int) int
+		SnapshotS        func(childComplexity int) int
+		SnapshotScale    func(childComplexity int) int
+		StashedColl      func(childComplexity int) int
+		StashedCollValue func(childComplexity int) int
+		TransactionHash  func(childComplexity int) int
 	}
 
 	LiquityGasPoolAddressChangedEvent struct {
@@ -386,32 +410,41 @@ type ComplexityRoot struct {
 	}
 
 	LiquityLastGoodPriceUpdatedEvent struct {
-		BlockHash       func(childComplexity int) int
-		BlockNumber     func(childComplexity int) int
-		CreatedBy       func(childComplexity int) int
-		EmitterAddr     func(childComplexity int) int
-		ID              func(childComplexity int) int
-		LastGoodPrice   func(childComplexity int) int
-		TransactionHash func(childComplexity int) int
+		BlockHash          func(childComplexity int) int
+		BlockNumber        func(childComplexity int) int
+		CreatedBy          func(childComplexity int) int
+		EmitterAddr        func(childComplexity int) int
+		ID                 func(childComplexity int) int
+		LastGoodPrice      func(childComplexity int) int
+		LastGoodPriceValue func(childComplexity int) int
+		TransactionHash    func(childComplexity int) int
 	}
 
 	LiquityLiquidationEvent struct {
-		BlockHash           func(childComplexity int) int
-		BlockNumber         func(childComplexity int) int
-		BoldGasCompensation func(childComplexity int) int
-		CollGasCompensation func(childComplexity int) int
-		CollRedistributed   func(childComplexity int) int
-		CollSentToSp        func(childComplexity int) int
-		CollSurplus         func(childComplexity int) int
-		CreatedBy           func(childComplexity int) int
-		DebtOffsetBySp      func(childComplexity int) int
-		DebtRedistributed   func(childComplexity int) int
-		EmitterAddr         func(childComplexity int) int
-		ID                  func(childComplexity int) int
-		LBoldDebt           func(childComplexity int) int
-		LEth                func(childComplexity int) int
-		Price               func(childComplexity int) int
-		TransactionHash     func(childComplexity int) int
+		BlockHash                func(childComplexity int) int
+		BlockNumber              func(childComplexity int) int
+		BoldGasCompensation      func(childComplexity int) int
+		BoldGasCompensationValue func(childComplexity int) int
+		CollGasCompensation      func(childComplexity int) int
+		CollGasCompensationValue func(childComplexity int) int
+		CollRedistributed        func(childComplexity int) int
+		CollRedistributedValue   func(childComplexity int) int
+		CollSentToSp             func(childComplexity int) int
+		CollSentToSpValue        func(childComplexity int) int
+		CollSurplus              func(childComplexity int) int
+		CollSurplusValue         func(childComplexity int) int
+		CreatedBy                func(childComplexity int) int
+		DebtOffsetBySp           func(childComplexity int) int
+		DebtOffsetBySpValue      func(childComplexity int) int
+		DebtRedistributed        func(childComplexity int) int
+		DebtRedistributedValue   func(childComplexity int) int
+		EmitterAddr              func(childComplexity int) int
+		ID                       func(childComplexity int) int
+		LBoldDebt                func(childComplexity int) int
+		LEth                     func(childComplexity int) int
+		Price                    func(childComplexity int) int
+		PriceValue               func(childComplexity int) int
+		TransactionHash          func(childComplexity int) int
 	}
 
 	LiquityMetadataNftAddressChangedEvent struct {
@@ -496,18 +529,24 @@ type ComplexityRoot struct {
 	}
 
 	LiquityRedemptionEvent struct {
-		ActualBoldAmount    func(childComplexity int) int
-		AttemptedBoldAmount func(childComplexity int) int
-		BlockHash           func(childComplexity int) int
-		BlockNumber         func(childComplexity int) int
-		CreatedBy           func(childComplexity int) int
-		EmitterAddr         func(childComplexity int) int
-		EthFee              func(childComplexity int) int
-		EthSent             func(childComplexity int) int
-		ID                  func(childComplexity int) int
-		Price               func(childComplexity int) int
-		RedemptionPrice     func(childComplexity int) int
-		TransactionHash     func(childComplexity int) int
+		ActualBoldAmount         func(childComplexity int) int
+		ActualBoldAmountValue    func(childComplexity int) int
+		AttemptedBoldAmount      func(childComplexity int) int
+		AttemptedBoldAmountValue func(childComplexity int) int
+		BlockHash                func(childComplexity int) int
+		BlockNumber              func(childComplexity int) int
+		CreatedBy                func(childComplexity int) int
+		EmitterAddr              func(childComplexity int) int
+		EthFee                   func(childComplexity int) int
+		EthFeeValue              func(childComplexity int) int
+		EthSent                  func(childComplexity int) int
+		EthSentValue             func(childComplexity int) int
+		ID                       func(childComplexity int) int
+		Price                    func(childComplexity int) int
+		PriceValue               func(childComplexity int) int
+		RedemptionPrice          func(childComplexity int) int
+		RedemptionPriceValue     func(childComplexity int) int
+		TransactionHash          func(childComplexity int) int
 	}
 
 	LiquityRedemptionFeePaidToTroveEvent struct {
@@ -516,6 +555,7 @@ type ComplexityRoot struct {
 		CreatedBy       func(childComplexity int) int
 		EmitterAddr     func(childComplexity int) int
 		EthFee          func(childComplexity int) int
+		EthFeeValue     func(childComplexity int) int
 		ID              func(childComplexity int) int
 		TransactionHash func(childComplexity int) int
 		TroveID         func(childComplexity int) int
@@ -601,6 +641,7 @@ type ComplexityRoot struct {
 		EmitterAddr     func(childComplexity int) int
 		ID              func(childComplexity int) int
 		NewBalance      func(childComplexity int) int
+		NewBalanceValue func(childComplexity int) int
 		TransactionHash func(childComplexity int) int
 	}
 
@@ -611,6 +652,7 @@ type ComplexityRoot struct {
 		EmitterAddr     func(childComplexity int) int
 		ID              func(childComplexity int) int
 		NewBalance      func(childComplexity int) int
+		NewBalanceValue func(childComplexity int) int
 		TransactionHash func(childComplexity int) int
 	}
 
@@ -690,36 +732,46 @@ type ComplexityRoot struct {
 	}
 
 	LiquityTroveOperationEvent struct {
-		AnnualInterestRate         func(childComplexity int) int
-		BlockHash                  func(childComplexity int) int
-		BlockNumber                func(childComplexity int) int
-		CollChangeFromOperation    func(childComplexity int) int
-		CollIncreaseFromRedist     func(childComplexity int) int
-		CreatedBy                  func(childComplexity int) int
-		DebtChangeFromOperation    func(childComplexity int) int
-		DebtIncreaseFromRedist     func(childComplexity int) int
-		DebtIncreaseFromUpfrontFee func(childComplexity int) int
-		EmitterAddr                func(childComplexity int) int
-		ID                         func(childComplexity int) int
-		Operation                  func(childComplexity int) int
-		TransactionHash            func(childComplexity int) int
-		TroveID                    func(childComplexity int) int
+		AnnualInterestRate              func(childComplexity int) int
+		AnnualInterestRateHumanPct      func(childComplexity int) int
+		BlockHash                       func(childComplexity int) int
+		BlockNumber                     func(childComplexity int) int
+		CollChangeFromOperation         func(childComplexity int) int
+		CollChangeFromOperationValue    func(childComplexity int) int
+		CollIncreaseFromRedist          func(childComplexity int) int
+		CollIncreaseFromRedistValue     func(childComplexity int) int
+		CreatedBy                       func(childComplexity int) int
+		DebtChangeFromOperation         func(childComplexity int) int
+		DebtChangeFromOperationValue    func(childComplexity int) int
+		DebtIncreaseFromRedist          func(childComplexity int) int
+		DebtIncreaseFromRedistValue     func(childComplexity int) int
+		DebtIncreaseFromUpfrontFee      func(childComplexity int) int
+		DebtIncreaseFromUpfrontFeeValue func(childComplexity int) int
+		EmitterAddr                     func(childComplexity int) int
+		ID                              func(childComplexity int) int
+		Operation                       func(childComplexity int) int
+		TransactionHash                 func(childComplexity int) int
+		TroveID                         func(childComplexity int) int
 	}
 
 	LiquityTroveUpdatedEvent struct {
-		AnnualInterestRate        func(childComplexity int) int
-		BlockHash                 func(childComplexity int) int
-		BlockNumber               func(childComplexity int) int
-		Coll                      func(childComplexity int) int
-		CreatedBy                 func(childComplexity int) int
-		Debt                      func(childComplexity int) int
-		EmitterAddr               func(childComplexity int) int
-		ID                        func(childComplexity int) int
-		SnapshotOfTotalCollRedist func(childComplexity int) int
-		SnapshotOfTotalDebtRedist func(childComplexity int) int
-		Stake                     func(childComplexity int) int
-		TransactionHash           func(childComplexity int) int
-		TroveID                   func(childComplexity int) int
+		AnnualInterestRate         func(childComplexity int) int
+		AnnualInterestRateHumanPct func(childComplexity int) int
+		BlockHash                  func(childComplexity int) int
+		BlockNumber                func(childComplexity int) int
+		Coll                       func(childComplexity int) int
+		CollValue                  func(childComplexity int) int
+		CreatedBy                  func(childComplexity int) int
+		Debt                       func(childComplexity int) int
+		DebtValue                  func(childComplexity int) int
+		EmitterAddr                func(childComplexity int) int
+		ID                         func(childComplexity int) int
+		SnapshotOfTotalCollRedist  func(childComplexity int) int
+		SnapshotOfTotalDebtRedist  func(childComplexity int) int
+		Stake                      func(childComplexity int) int
+		StakeValue                 func(childComplexity int) int
+		TransactionHash            func(childComplexity int) int
+		TroveID                    func(childComplexity int) int
 	}
 
 	LiquityUpgradedEvent struct {
@@ -1389,6 +1441,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.LiquityActivePoolBoldDebtUpdatedEvent.RecordedDebtSum(childComplexity), true
+	case "LiquityActivePoolBoldDebtUpdatedEvent.recordedDebtSumValue":
+		if e.ComplexityRoot.LiquityActivePoolBoldDebtUpdatedEvent.RecordedDebtSumValue == nil {
+			break
+		}
+
+		return e.ComplexityRoot.LiquityActivePoolBoldDebtUpdatedEvent.RecordedDebtSumValue(childComplexity), true
 	case "LiquityActivePoolBoldDebtUpdatedEvent.transactionHash":
 		if e.ComplexityRoot.LiquityActivePoolBoldDebtUpdatedEvent.TransactionHash == nil {
 			break
@@ -1414,6 +1472,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.LiquityActivePoolCollBalanceUpdatedEvent.CollBalance(childComplexity), true
+	case "LiquityActivePoolCollBalanceUpdatedEvent.collBalanceValue":
+		if e.ComplexityRoot.LiquityActivePoolCollBalanceUpdatedEvent.CollBalanceValue == nil {
+			break
+		}
+
+		return e.ComplexityRoot.LiquityActivePoolCollBalanceUpdatedEvent.CollBalanceValue(childComplexity), true
 	case "LiquityActivePoolCollBalanceUpdatedEvent.createdBy":
 		if e.ComplexityRoot.LiquityActivePoolCollBalanceUpdatedEvent.CreatedBy == nil {
 			break
@@ -1543,6 +1607,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.LiquityBaseRateUpdatedEvent.BaseRate(childComplexity), true
+	case "LiquityBaseRateUpdatedEvent.baseRateHumanPct":
+		if e.ComplexityRoot.LiquityBaseRateUpdatedEvent.BaseRateHumanPct == nil {
+			break
+		}
+
+		return e.ComplexityRoot.LiquityBaseRateUpdatedEvent.BaseRateHumanPct(childComplexity), true
 	case "LiquityBaseRateUpdatedEvent.blockHash":
 		if e.ComplexityRoot.LiquityBaseRateUpdatedEvent.BlockHash == nil {
 			break
@@ -1586,12 +1656,24 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.LiquityBatchUpdatedEvent.AnnualInterestRate(childComplexity), true
+	case "LiquityBatchUpdatedEvent.annualInterestRateHumanPct":
+		if e.ComplexityRoot.LiquityBatchUpdatedEvent.AnnualInterestRateHumanPct == nil {
+			break
+		}
+
+		return e.ComplexityRoot.LiquityBatchUpdatedEvent.AnnualInterestRateHumanPct(childComplexity), true
 	case "LiquityBatchUpdatedEvent.annualManagementFee":
 		if e.ComplexityRoot.LiquityBatchUpdatedEvent.AnnualManagementFee == nil {
 			break
 		}
 
 		return e.ComplexityRoot.LiquityBatchUpdatedEvent.AnnualManagementFee(childComplexity), true
+	case "LiquityBatchUpdatedEvent.annualManagementFeeHumanPct":
+		if e.ComplexityRoot.LiquityBatchUpdatedEvent.AnnualManagementFeeHumanPct == nil {
+			break
+		}
+
+		return e.ComplexityRoot.LiquityBatchUpdatedEvent.AnnualManagementFeeHumanPct(childComplexity), true
 	case "LiquityBatchUpdatedEvent.blockHash":
 		if e.ComplexityRoot.LiquityBatchUpdatedEvent.BlockHash == nil {
 			break
@@ -1610,6 +1692,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.LiquityBatchUpdatedEvent.Coll(childComplexity), true
+	case "LiquityBatchUpdatedEvent.collValue":
+		if e.ComplexityRoot.LiquityBatchUpdatedEvent.CollValue == nil {
+			break
+		}
+
+		return e.ComplexityRoot.LiquityBatchUpdatedEvent.CollValue(childComplexity), true
 	case "LiquityBatchUpdatedEvent.createdBy":
 		if e.ComplexityRoot.LiquityBatchUpdatedEvent.CreatedBy == nil {
 			break
@@ -1628,6 +1716,18 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.LiquityBatchUpdatedEvent.DebtIncreaseFromUpfrontFee(childComplexity), true
+	case "LiquityBatchUpdatedEvent.debtIncreaseFromUpfrontFeeValue":
+		if e.ComplexityRoot.LiquityBatchUpdatedEvent.DebtIncreaseFromUpfrontFeeValue == nil {
+			break
+		}
+
+		return e.ComplexityRoot.LiquityBatchUpdatedEvent.DebtIncreaseFromUpfrontFeeValue(childComplexity), true
+	case "LiquityBatchUpdatedEvent.debtValue":
+		if e.ComplexityRoot.LiquityBatchUpdatedEvent.DebtValue == nil {
+			break
+		}
+
+		return e.ComplexityRoot.LiquityBatchUpdatedEvent.DebtValue(childComplexity), true
 	case "LiquityBatchUpdatedEvent.emitterAddr":
 		if e.ComplexityRoot.LiquityBatchUpdatedEvent.EmitterAddr == nil {
 			break
@@ -1689,6 +1789,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.LiquityBatchedTroveUpdatedEvent.Coll(childComplexity), true
+	case "LiquityBatchedTroveUpdatedEvent.collValue":
+		if e.ComplexityRoot.LiquityBatchedTroveUpdatedEvent.CollValue == nil {
+			break
+		}
+
+		return e.ComplexityRoot.LiquityBatchedTroveUpdatedEvent.CollValue(childComplexity), true
 	case "LiquityBatchedTroveUpdatedEvent.createdBy":
 		if e.ComplexityRoot.LiquityBatchedTroveUpdatedEvent.CreatedBy == nil {
 			break
@@ -1731,6 +1837,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.LiquityBatchedTroveUpdatedEvent.Stake(childComplexity), true
+	case "LiquityBatchedTroveUpdatedEvent.stakeValue":
+		if e.ComplexityRoot.LiquityBatchedTroveUpdatedEvent.StakeValue == nil {
+			break
+		}
+
+		return e.ComplexityRoot.LiquityBatchedTroveUpdatedEvent.StakeValue(childComplexity), true
 	case "LiquityBatchedTroveUpdatedEvent.transactionHash":
 		if e.ComplexityRoot.LiquityBatchedTroveUpdatedEvent.TransactionHash == nil {
 			break
@@ -1841,6 +1953,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.LiquityBoldTokenApprovalEvent.Value(childComplexity), true
+	case "LiquityBoldTokenApprovalEvent.valueValue":
+		if e.ComplexityRoot.LiquityBoldTokenApprovalEvent.ValueValue == nil {
+			break
+		}
+
+		return e.ComplexityRoot.LiquityBoldTokenApprovalEvent.ValueValue(childComplexity), true
 
 	case "LiquityBoldTokenTransferEvent.blockHash":
 		if e.ComplexityRoot.LiquityBoldTokenTransferEvent.BlockHash == nil {
@@ -1896,6 +2014,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.LiquityBoldTokenTransferEvent.Value(childComplexity), true
+	case "LiquityBoldTokenTransferEvent.valueValue":
+		if e.ComplexityRoot.LiquityBoldTokenTransferEvent.ValueValue == nil {
+			break
+		}
+
+		return e.ComplexityRoot.LiquityBoldTokenTransferEvent.ValueValue(childComplexity), true
 
 	case "LiquityBorrowerOperationsAddressAddedEvent.blockHash":
 		if e.ComplexityRoot.LiquityBorrowerOperationsAddressAddedEvent.BlockHash == nil {
@@ -2025,6 +2149,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.LiquityCollBalanceUpdatedEvent.NewBalance(childComplexity), true
+	case "LiquityCollBalanceUpdatedEvent.newBalanceValue":
+		if e.ComplexityRoot.LiquityCollBalanceUpdatedEvent.NewBalanceValue == nil {
+			break
+		}
+
+		return e.ComplexityRoot.LiquityCollBalanceUpdatedEvent.NewBalanceValue(childComplexity), true
 	case "LiquityCollBalanceUpdatedEvent.transactionHash":
 		if e.ComplexityRoot.LiquityCollBalanceUpdatedEvent.TransactionHash == nil {
 			break
@@ -2038,6 +2168,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.LiquityCollSentEvent.Amount(childComplexity), true
+	case "LiquityCollSentEvent.amountValue":
+		if e.ComplexityRoot.LiquityCollSentEvent.AmountValue == nil {
+			break
+		}
+
+		return e.ComplexityRoot.LiquityCollSentEvent.AmountValue(childComplexity), true
 	case "LiquityCollSentEvent.blockHash":
 		if e.ComplexityRoot.LiquityCollSentEvent.BlockHash == nil {
 			break
@@ -2271,6 +2407,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.LiquityDefaultPoolBoldDebtUpdatedEvent.BoldDebt(childComplexity), true
+	case "LiquityDefaultPoolBoldDebtUpdatedEvent.boldDebtValue":
+		if e.ComplexityRoot.LiquityDefaultPoolBoldDebtUpdatedEvent.BoldDebtValue == nil {
+			break
+		}
+
+		return e.ComplexityRoot.LiquityDefaultPoolBoldDebtUpdatedEvent.BoldDebtValue(childComplexity), true
 	case "LiquityDefaultPoolBoldDebtUpdatedEvent.createdBy":
 		if e.ComplexityRoot.LiquityDefaultPoolBoldDebtUpdatedEvent.CreatedBy == nil {
 			break
@@ -2314,6 +2456,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.LiquityDefaultPoolCollBalanceUpdatedEvent.CollBalance(childComplexity), true
+	case "LiquityDefaultPoolCollBalanceUpdatedEvent.collBalanceValue":
+		if e.ComplexityRoot.LiquityDefaultPoolCollBalanceUpdatedEvent.CollBalanceValue == nil {
+			break
+		}
+
+		return e.ComplexityRoot.LiquityDefaultPoolCollBalanceUpdatedEvent.CollBalanceValue(childComplexity), true
 	case "LiquityDefaultPoolCollBalanceUpdatedEvent.createdBy":
 		if e.ComplexityRoot.LiquityDefaultPoolCollBalanceUpdatedEvent.CreatedBy == nil {
 			break
@@ -2363,6 +2511,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.LiquityDepositOperationEvent.DepositLossSinceLastOperation(childComplexity), true
+	case "LiquityDepositOperationEvent.depositLossSinceLastOperationValue":
+		if e.ComplexityRoot.LiquityDepositOperationEvent.DepositLossSinceLastOperationValue == nil {
+			break
+		}
+
+		return e.ComplexityRoot.LiquityDepositOperationEvent.DepositLossSinceLastOperationValue(childComplexity), true
 	case "LiquityDepositOperationEvent.depositor":
 		if e.ComplexityRoot.LiquityDepositOperationEvent.Depositor == nil {
 			break
@@ -2381,12 +2535,24 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.LiquityDepositOperationEvent.EthGainClaimed(childComplexity), true
+	case "LiquityDepositOperationEvent.ethGainClaimedValue":
+		if e.ComplexityRoot.LiquityDepositOperationEvent.EthGainClaimedValue == nil {
+			break
+		}
+
+		return e.ComplexityRoot.LiquityDepositOperationEvent.EthGainClaimedValue(childComplexity), true
 	case "LiquityDepositOperationEvent.ethGainSinceLastOperation":
 		if e.ComplexityRoot.LiquityDepositOperationEvent.EthGainSinceLastOperation == nil {
 			break
 		}
 
 		return e.ComplexityRoot.LiquityDepositOperationEvent.EthGainSinceLastOperation(childComplexity), true
+	case "LiquityDepositOperationEvent.ethGainSinceLastOperationValue":
+		if e.ComplexityRoot.LiquityDepositOperationEvent.EthGainSinceLastOperationValue == nil {
+			break
+		}
+
+		return e.ComplexityRoot.LiquityDepositOperationEvent.EthGainSinceLastOperationValue(childComplexity), true
 	case "LiquityDepositOperationEvent.id":
 		if e.ComplexityRoot.LiquityDepositOperationEvent.ID == nil {
 			break
@@ -2405,6 +2571,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.LiquityDepositOperationEvent.TopUpOrWithdrawal(childComplexity), true
+	case "LiquityDepositOperationEvent.topUpOrWithdrawalValue":
+		if e.ComplexityRoot.LiquityDepositOperationEvent.TopUpOrWithdrawalValue == nil {
+			break
+		}
+
+		return e.ComplexityRoot.LiquityDepositOperationEvent.TopUpOrWithdrawalValue(childComplexity), true
 	case "LiquityDepositOperationEvent.transactionHash":
 		if e.ComplexityRoot.LiquityDepositOperationEvent.TransactionHash == nil {
 			break
@@ -2417,12 +2589,24 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.LiquityDepositOperationEvent.YieldGainClaimed(childComplexity), true
+	case "LiquityDepositOperationEvent.yieldGainClaimedValue":
+		if e.ComplexityRoot.LiquityDepositOperationEvent.YieldGainClaimedValue == nil {
+			break
+		}
+
+		return e.ComplexityRoot.LiquityDepositOperationEvent.YieldGainClaimedValue(childComplexity), true
 	case "LiquityDepositOperationEvent.yieldGainSinceLastOperation":
 		if e.ComplexityRoot.LiquityDepositOperationEvent.YieldGainSinceLastOperation == nil {
 			break
 		}
 
 		return e.ComplexityRoot.LiquityDepositOperationEvent.YieldGainSinceLastOperation(childComplexity), true
+	case "LiquityDepositOperationEvent.yieldGainSinceLastOperationValue":
+		if e.ComplexityRoot.LiquityDepositOperationEvent.YieldGainSinceLastOperationValue == nil {
+			break
+		}
+
+		return e.ComplexityRoot.LiquityDepositOperationEvent.YieldGainSinceLastOperationValue(childComplexity), true
 
 	case "LiquityDepositUpdatedEvent.blockHash":
 		if e.ComplexityRoot.LiquityDepositUpdatedEvent.BlockHash == nil {
@@ -2466,6 +2650,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.LiquityDepositUpdatedEvent.NewDeposit(childComplexity), true
+	case "LiquityDepositUpdatedEvent.newDepositValue":
+		if e.ComplexityRoot.LiquityDepositUpdatedEvent.NewDepositValue == nil {
+			break
+		}
+
+		return e.ComplexityRoot.LiquityDepositUpdatedEvent.NewDepositValue(childComplexity), true
 	case "LiquityDepositUpdatedEvent.snapshotB":
 		if e.ComplexityRoot.LiquityDepositUpdatedEvent.SnapshotB == nil {
 			break
@@ -2496,6 +2686,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.LiquityDepositUpdatedEvent.StashedColl(childComplexity), true
+	case "LiquityDepositUpdatedEvent.stashedCollValue":
+		if e.ComplexityRoot.LiquityDepositUpdatedEvent.StashedCollValue == nil {
+			break
+		}
+
+		return e.ComplexityRoot.LiquityDepositUpdatedEvent.StashedCollValue(childComplexity), true
 	case "LiquityDepositUpdatedEvent.transactionHash":
 		if e.ComplexityRoot.LiquityDepositUpdatedEvent.TransactionHash == nil {
 			break
@@ -2711,6 +2907,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.LiquityLastGoodPriceUpdatedEvent.LastGoodPrice(childComplexity), true
+	case "LiquityLastGoodPriceUpdatedEvent.lastGoodPriceValue":
+		if e.ComplexityRoot.LiquityLastGoodPriceUpdatedEvent.LastGoodPriceValue == nil {
+			break
+		}
+
+		return e.ComplexityRoot.LiquityLastGoodPriceUpdatedEvent.LastGoodPriceValue(childComplexity), true
 	case "LiquityLastGoodPriceUpdatedEvent.transactionHash":
 		if e.ComplexityRoot.LiquityLastGoodPriceUpdatedEvent.TransactionHash == nil {
 			break
@@ -2736,30 +2938,60 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.LiquityLiquidationEvent.BoldGasCompensation(childComplexity), true
+	case "LiquityLiquidationEvent.boldGasCompensationValue":
+		if e.ComplexityRoot.LiquityLiquidationEvent.BoldGasCompensationValue == nil {
+			break
+		}
+
+		return e.ComplexityRoot.LiquityLiquidationEvent.BoldGasCompensationValue(childComplexity), true
 	case "LiquityLiquidationEvent.collGasCompensation":
 		if e.ComplexityRoot.LiquityLiquidationEvent.CollGasCompensation == nil {
 			break
 		}
 
 		return e.ComplexityRoot.LiquityLiquidationEvent.CollGasCompensation(childComplexity), true
+	case "LiquityLiquidationEvent.collGasCompensationValue":
+		if e.ComplexityRoot.LiquityLiquidationEvent.CollGasCompensationValue == nil {
+			break
+		}
+
+		return e.ComplexityRoot.LiquityLiquidationEvent.CollGasCompensationValue(childComplexity), true
 	case "LiquityLiquidationEvent.collRedistributed":
 		if e.ComplexityRoot.LiquityLiquidationEvent.CollRedistributed == nil {
 			break
 		}
 
 		return e.ComplexityRoot.LiquityLiquidationEvent.CollRedistributed(childComplexity), true
+	case "LiquityLiquidationEvent.collRedistributedValue":
+		if e.ComplexityRoot.LiquityLiquidationEvent.CollRedistributedValue == nil {
+			break
+		}
+
+		return e.ComplexityRoot.LiquityLiquidationEvent.CollRedistributedValue(childComplexity), true
 	case "LiquityLiquidationEvent.collSentToSp":
 		if e.ComplexityRoot.LiquityLiquidationEvent.CollSentToSp == nil {
 			break
 		}
 
 		return e.ComplexityRoot.LiquityLiquidationEvent.CollSentToSp(childComplexity), true
+	case "LiquityLiquidationEvent.collSentToSpValue":
+		if e.ComplexityRoot.LiquityLiquidationEvent.CollSentToSpValue == nil {
+			break
+		}
+
+		return e.ComplexityRoot.LiquityLiquidationEvent.CollSentToSpValue(childComplexity), true
 	case "LiquityLiquidationEvent.collSurplus":
 		if e.ComplexityRoot.LiquityLiquidationEvent.CollSurplus == nil {
 			break
 		}
 
 		return e.ComplexityRoot.LiquityLiquidationEvent.CollSurplus(childComplexity), true
+	case "LiquityLiquidationEvent.collSurplusValue":
+		if e.ComplexityRoot.LiquityLiquidationEvent.CollSurplusValue == nil {
+			break
+		}
+
+		return e.ComplexityRoot.LiquityLiquidationEvent.CollSurplusValue(childComplexity), true
 	case "LiquityLiquidationEvent.createdBy":
 		if e.ComplexityRoot.LiquityLiquidationEvent.CreatedBy == nil {
 			break
@@ -2772,12 +3004,24 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.LiquityLiquidationEvent.DebtOffsetBySp(childComplexity), true
+	case "LiquityLiquidationEvent.debtOffsetBySpValue":
+		if e.ComplexityRoot.LiquityLiquidationEvent.DebtOffsetBySpValue == nil {
+			break
+		}
+
+		return e.ComplexityRoot.LiquityLiquidationEvent.DebtOffsetBySpValue(childComplexity), true
 	case "LiquityLiquidationEvent.debtRedistributed":
 		if e.ComplexityRoot.LiquityLiquidationEvent.DebtRedistributed == nil {
 			break
 		}
 
 		return e.ComplexityRoot.LiquityLiquidationEvent.DebtRedistributed(childComplexity), true
+	case "LiquityLiquidationEvent.debtRedistributedValue":
+		if e.ComplexityRoot.LiquityLiquidationEvent.DebtRedistributedValue == nil {
+			break
+		}
+
+		return e.ComplexityRoot.LiquityLiquidationEvent.DebtRedistributedValue(childComplexity), true
 	case "LiquityLiquidationEvent.emitterAddr":
 		if e.ComplexityRoot.LiquityLiquidationEvent.EmitterAddr == nil {
 			break
@@ -2808,6 +3052,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.LiquityLiquidationEvent.Price(childComplexity), true
+	case "LiquityLiquidationEvent.priceValue":
+		if e.ComplexityRoot.LiquityLiquidationEvent.PriceValue == nil {
+			break
+		}
+
+		return e.ComplexityRoot.LiquityLiquidationEvent.PriceValue(childComplexity), true
 	case "LiquityLiquidationEvent.transactionHash":
 		if e.ComplexityRoot.LiquityLiquidationEvent.TransactionHash == nil {
 			break
@@ -3171,12 +3421,24 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.LiquityRedemptionEvent.ActualBoldAmount(childComplexity), true
+	case "LiquityRedemptionEvent.actualBoldAmountValue":
+		if e.ComplexityRoot.LiquityRedemptionEvent.ActualBoldAmountValue == nil {
+			break
+		}
+
+		return e.ComplexityRoot.LiquityRedemptionEvent.ActualBoldAmountValue(childComplexity), true
 	case "LiquityRedemptionEvent.attemptedBoldAmount":
 		if e.ComplexityRoot.LiquityRedemptionEvent.AttemptedBoldAmount == nil {
 			break
 		}
 
 		return e.ComplexityRoot.LiquityRedemptionEvent.AttemptedBoldAmount(childComplexity), true
+	case "LiquityRedemptionEvent.attemptedBoldAmountValue":
+		if e.ComplexityRoot.LiquityRedemptionEvent.AttemptedBoldAmountValue == nil {
+			break
+		}
+
+		return e.ComplexityRoot.LiquityRedemptionEvent.AttemptedBoldAmountValue(childComplexity), true
 	case "LiquityRedemptionEvent.blockHash":
 		if e.ComplexityRoot.LiquityRedemptionEvent.BlockHash == nil {
 			break
@@ -3207,12 +3469,24 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.LiquityRedemptionEvent.EthFee(childComplexity), true
+	case "LiquityRedemptionEvent.ethFeeValue":
+		if e.ComplexityRoot.LiquityRedemptionEvent.EthFeeValue == nil {
+			break
+		}
+
+		return e.ComplexityRoot.LiquityRedemptionEvent.EthFeeValue(childComplexity), true
 	case "LiquityRedemptionEvent.ethSent":
 		if e.ComplexityRoot.LiquityRedemptionEvent.EthSent == nil {
 			break
 		}
 
 		return e.ComplexityRoot.LiquityRedemptionEvent.EthSent(childComplexity), true
+	case "LiquityRedemptionEvent.ethSentValue":
+		if e.ComplexityRoot.LiquityRedemptionEvent.EthSentValue == nil {
+			break
+		}
+
+		return e.ComplexityRoot.LiquityRedemptionEvent.EthSentValue(childComplexity), true
 	case "LiquityRedemptionEvent.id":
 		if e.ComplexityRoot.LiquityRedemptionEvent.ID == nil {
 			break
@@ -3225,12 +3499,24 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.LiquityRedemptionEvent.Price(childComplexity), true
+	case "LiquityRedemptionEvent.priceValue":
+		if e.ComplexityRoot.LiquityRedemptionEvent.PriceValue == nil {
+			break
+		}
+
+		return e.ComplexityRoot.LiquityRedemptionEvent.PriceValue(childComplexity), true
 	case "LiquityRedemptionEvent.redemptionPrice":
 		if e.ComplexityRoot.LiquityRedemptionEvent.RedemptionPrice == nil {
 			break
 		}
 
 		return e.ComplexityRoot.LiquityRedemptionEvent.RedemptionPrice(childComplexity), true
+	case "LiquityRedemptionEvent.redemptionPriceValue":
+		if e.ComplexityRoot.LiquityRedemptionEvent.RedemptionPriceValue == nil {
+			break
+		}
+
+		return e.ComplexityRoot.LiquityRedemptionEvent.RedemptionPriceValue(childComplexity), true
 	case "LiquityRedemptionEvent.transactionHash":
 		if e.ComplexityRoot.LiquityRedemptionEvent.TransactionHash == nil {
 			break
@@ -3268,6 +3554,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.LiquityRedemptionFeePaidToTroveEvent.EthFee(childComplexity), true
+	case "LiquityRedemptionFeePaidToTroveEvent.ethFeeValue":
+		if e.ComplexityRoot.LiquityRedemptionFeePaidToTroveEvent.EthFeeValue == nil {
+			break
+		}
+
+		return e.ComplexityRoot.LiquityRedemptionFeePaidToTroveEvent.EthFeeValue(childComplexity), true
 	case "LiquityRedemptionFeePaidToTroveEvent.id":
 		if e.ComplexityRoot.LiquityRedemptionFeePaidToTroveEvent.ID == nil {
 			break
@@ -3642,6 +3934,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.LiquityStabilityPoolBoldBalanceUpdatedEvent.NewBalance(childComplexity), true
+	case "LiquityStabilityPoolBoldBalanceUpdatedEvent.newBalanceValue":
+		if e.ComplexityRoot.LiquityStabilityPoolBoldBalanceUpdatedEvent.NewBalanceValue == nil {
+			break
+		}
+
+		return e.ComplexityRoot.LiquityStabilityPoolBoldBalanceUpdatedEvent.NewBalanceValue(childComplexity), true
 	case "LiquityStabilityPoolBoldBalanceUpdatedEvent.transactionHash":
 		if e.ComplexityRoot.LiquityStabilityPoolBoldBalanceUpdatedEvent.TransactionHash == nil {
 			break
@@ -3685,6 +3983,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.LiquityStabilityPoolCollBalanceUpdatedEvent.NewBalance(childComplexity), true
+	case "LiquityStabilityPoolCollBalanceUpdatedEvent.newBalanceValue":
+		if e.ComplexityRoot.LiquityStabilityPoolCollBalanceUpdatedEvent.NewBalanceValue == nil {
+			break
+		}
+
+		return e.ComplexityRoot.LiquityStabilityPoolCollBalanceUpdatedEvent.NewBalanceValue(childComplexity), true
 	case "LiquityStabilityPoolCollBalanceUpdatedEvent.transactionHash":
 		if e.ComplexityRoot.LiquityStabilityPoolCollBalanceUpdatedEvent.TransactionHash == nil {
 			break
@@ -4029,6 +4333,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.LiquityTroveOperationEvent.AnnualInterestRate(childComplexity), true
+	case "LiquityTroveOperationEvent.annualInterestRateHumanPct":
+		if e.ComplexityRoot.LiquityTroveOperationEvent.AnnualInterestRateHumanPct == nil {
+			break
+		}
+
+		return e.ComplexityRoot.LiquityTroveOperationEvent.AnnualInterestRateHumanPct(childComplexity), true
 	case "LiquityTroveOperationEvent.blockHash":
 		if e.ComplexityRoot.LiquityTroveOperationEvent.BlockHash == nil {
 			break
@@ -4047,12 +4357,24 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.LiquityTroveOperationEvent.CollChangeFromOperation(childComplexity), true
+	case "LiquityTroveOperationEvent.collChangeFromOperationValue":
+		if e.ComplexityRoot.LiquityTroveOperationEvent.CollChangeFromOperationValue == nil {
+			break
+		}
+
+		return e.ComplexityRoot.LiquityTroveOperationEvent.CollChangeFromOperationValue(childComplexity), true
 	case "LiquityTroveOperationEvent.collIncreaseFromRedist":
 		if e.ComplexityRoot.LiquityTroveOperationEvent.CollIncreaseFromRedist == nil {
 			break
 		}
 
 		return e.ComplexityRoot.LiquityTroveOperationEvent.CollIncreaseFromRedist(childComplexity), true
+	case "LiquityTroveOperationEvent.collIncreaseFromRedistValue":
+		if e.ComplexityRoot.LiquityTroveOperationEvent.CollIncreaseFromRedistValue == nil {
+			break
+		}
+
+		return e.ComplexityRoot.LiquityTroveOperationEvent.CollIncreaseFromRedistValue(childComplexity), true
 	case "LiquityTroveOperationEvent.createdBy":
 		if e.ComplexityRoot.LiquityTroveOperationEvent.CreatedBy == nil {
 			break
@@ -4065,18 +4387,36 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.LiquityTroveOperationEvent.DebtChangeFromOperation(childComplexity), true
+	case "LiquityTroveOperationEvent.debtChangeFromOperationValue":
+		if e.ComplexityRoot.LiquityTroveOperationEvent.DebtChangeFromOperationValue == nil {
+			break
+		}
+
+		return e.ComplexityRoot.LiquityTroveOperationEvent.DebtChangeFromOperationValue(childComplexity), true
 	case "LiquityTroveOperationEvent.debtIncreaseFromRedist":
 		if e.ComplexityRoot.LiquityTroveOperationEvent.DebtIncreaseFromRedist == nil {
 			break
 		}
 
 		return e.ComplexityRoot.LiquityTroveOperationEvent.DebtIncreaseFromRedist(childComplexity), true
+	case "LiquityTroveOperationEvent.debtIncreaseFromRedistValue":
+		if e.ComplexityRoot.LiquityTroveOperationEvent.DebtIncreaseFromRedistValue == nil {
+			break
+		}
+
+		return e.ComplexityRoot.LiquityTroveOperationEvent.DebtIncreaseFromRedistValue(childComplexity), true
 	case "LiquityTroveOperationEvent.debtIncreaseFromUpfrontFee":
 		if e.ComplexityRoot.LiquityTroveOperationEvent.DebtIncreaseFromUpfrontFee == nil {
 			break
 		}
 
 		return e.ComplexityRoot.LiquityTroveOperationEvent.DebtIncreaseFromUpfrontFee(childComplexity), true
+	case "LiquityTroveOperationEvent.debtIncreaseFromUpfrontFeeValue":
+		if e.ComplexityRoot.LiquityTroveOperationEvent.DebtIncreaseFromUpfrontFeeValue == nil {
+			break
+		}
+
+		return e.ComplexityRoot.LiquityTroveOperationEvent.DebtIncreaseFromUpfrontFeeValue(childComplexity), true
 	case "LiquityTroveOperationEvent.emitterAddr":
 		if e.ComplexityRoot.LiquityTroveOperationEvent.EmitterAddr == nil {
 			break
@@ -4114,6 +4454,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.LiquityTroveUpdatedEvent.AnnualInterestRate(childComplexity), true
+	case "LiquityTroveUpdatedEvent.annualInterestRateHumanPct":
+		if e.ComplexityRoot.LiquityTroveUpdatedEvent.AnnualInterestRateHumanPct == nil {
+			break
+		}
+
+		return e.ComplexityRoot.LiquityTroveUpdatedEvent.AnnualInterestRateHumanPct(childComplexity), true
 	case "LiquityTroveUpdatedEvent.blockHash":
 		if e.ComplexityRoot.LiquityTroveUpdatedEvent.BlockHash == nil {
 			break
@@ -4132,6 +4478,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.LiquityTroveUpdatedEvent.Coll(childComplexity), true
+	case "LiquityTroveUpdatedEvent.collValue":
+		if e.ComplexityRoot.LiquityTroveUpdatedEvent.CollValue == nil {
+			break
+		}
+
+		return e.ComplexityRoot.LiquityTroveUpdatedEvent.CollValue(childComplexity), true
 	case "LiquityTroveUpdatedEvent.createdBy":
 		if e.ComplexityRoot.LiquityTroveUpdatedEvent.CreatedBy == nil {
 			break
@@ -4144,6 +4496,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.LiquityTroveUpdatedEvent.Debt(childComplexity), true
+	case "LiquityTroveUpdatedEvent.debtValue":
+		if e.ComplexityRoot.LiquityTroveUpdatedEvent.DebtValue == nil {
+			break
+		}
+
+		return e.ComplexityRoot.LiquityTroveUpdatedEvent.DebtValue(childComplexity), true
 	case "LiquityTroveUpdatedEvent.emitterAddr":
 		if e.ComplexityRoot.LiquityTroveUpdatedEvent.EmitterAddr == nil {
 			break
@@ -4174,6 +4532,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.LiquityTroveUpdatedEvent.Stake(childComplexity), true
+	case "LiquityTroveUpdatedEvent.stakeValue":
+		if e.ComplexityRoot.LiquityTroveUpdatedEvent.StakeValue == nil {
+			break
+		}
+
+		return e.ComplexityRoot.LiquityTroveUpdatedEvent.StakeValue(childComplexity), true
 	case "LiquityTroveUpdatedEvent.transactionHash":
 		if e.ComplexityRoot.LiquityTroveUpdatedEvent.TransactionHash == nil {
 			break
@@ -6209,6 +6573,8 @@ type LiquityActivePoolBoldDebtUpdatedEvent {
   blockNumber: Int!
   emitterAddr: Address!
   recordedDebtSum: String!
+  """Whole-token units (raw amount divided by 1e18); approximate."""
+  recordedDebtSumValue: Float!
 }
 
 """
@@ -6222,6 +6588,8 @@ type LiquityActivePoolCollBalanceUpdatedEvent {
   blockNumber: Int!
   emitterAddr: Address!
   collBalance: String!
+  """Whole-token units (raw amount divided by 1e18); approximate."""
+  collBalanceValue: Float!
 }
 
 """
@@ -6263,6 +6631,8 @@ type LiquityBaseRateUpdatedEvent {
   blockNumber: Int!
   emitterAddr: Address!
   baseRate: String!
+  """Percentage points (raw rate divided by 1e16); approximate."""
+  baseRateHumanPct: Float!
 }
 
 """
@@ -6278,11 +6648,21 @@ type LiquityBatchUpdatedEvent {
   interestBatchManager: Address!
   operation: Int!
   debt: String!
+  """Whole-token units (raw amount divided by 1e18); approximate."""
+  debtValue: Float!
   coll: String!
+  """Whole-token units (raw amount divided by 1e18); approximate."""
+  collValue: Float!
   annualInterestRate: String!
+  """Percentage points (raw rate divided by 1e16); approximate."""
+  annualInterestRateHumanPct: Float!
   annualManagementFee: String!
+  """Percentage points (raw rate divided by 1e16); approximate."""
+  annualManagementFeeHumanPct: Float!
   totalDebtShares: String!
   debtIncreaseFromUpfrontFee: String!
+  """Whole-token units (raw amount divided by 1e18); approximate."""
+  debtIncreaseFromUpfrontFeeValue: Float!
 }
 
 """
@@ -6299,7 +6679,11 @@ type LiquityBatchedTroveUpdatedEvent {
   interestBatchManager: Address!
   batchDebtShares: String!
   coll: String!
+  """Whole-token units (raw amount divided by 1e18); approximate."""
+  collValue: Float!
   stake: String!
+  """Whole-token units (raw amount divided by 1e18); approximate."""
+  stakeValue: Float!
   snapshotOfTotalCollRedist: String!
   snapshotOfTotalDebtRedist: String!
 }
@@ -6330,6 +6714,8 @@ type LiquityBoldTokenApprovalEvent {
   owner: Address!
   spender: Address!
   value: String!
+  """Whole-token units (raw amount divided by 1e18); approximate."""
+  valueValue: Float!
 }
 
 """
@@ -6345,6 +6731,8 @@ type LiquityBoldTokenTransferEvent {
   fromAddress: Address!
   toAddress: Address!
   value: String!
+  """Whole-token units (raw amount divided by 1e18); approximate."""
+  valueValue: Float!
 }
 
 """
@@ -6385,6 +6773,8 @@ type LiquityCollBalanceUpdatedEvent {
   emitterAddr: Address!
   account: Address!
   newBalance: String!
+  """Whole-token units (raw amount divided by 1e18); approximate."""
+  newBalanceValue: Float!
 }
 
 """
@@ -6399,6 +6789,8 @@ type LiquityCollSentEvent {
   emitterAddr: Address!
   toAddress: Address!
   amount: String!
+  """Whole-token units (raw amount divided by 1e18); approximate."""
+  amountValue: Float!
 }
 
 """
@@ -6464,6 +6856,8 @@ type LiquityDefaultPoolBoldDebtUpdatedEvent {
   blockNumber: Int!
   emitterAddr: Address!
   boldDebt: String!
+  """Whole-token units (raw amount divided by 1e18); approximate."""
+  boldDebtValue: Float!
 }
 
 """
@@ -6477,6 +6871,8 @@ type LiquityDefaultPoolCollBalanceUpdatedEvent {
   blockNumber: Int!
   emitterAddr: Address!
   collBalance: String!
+  """Whole-token units (raw amount divided by 1e18); approximate."""
+  collBalanceValue: Float!
 }
 
 """
@@ -6492,11 +6888,23 @@ type LiquityDepositOperationEvent {
   depositor: Address!
   operation: Int!
   depositLossSinceLastOperation: String!
+  """Whole-token units (raw amount divided by 1e18); approximate."""
+  depositLossSinceLastOperationValue: Float!
   topUpOrWithdrawal: String!
+  """Whole-token units (raw amount divided by 1e18); approximate."""
+  topUpOrWithdrawalValue: Float!
   yieldGainSinceLastOperation: String!
+  """Whole-token units (raw amount divided by 1e18); approximate."""
+  yieldGainSinceLastOperationValue: Float!
   yieldGainClaimed: String!
+  """Whole-token units (raw amount divided by 1e18); approximate."""
+  yieldGainClaimedValue: Float!
   ethGainSinceLastOperation: String!
+  """Whole-token units (raw amount divided by 1e18); approximate."""
+  ethGainSinceLastOperationValue: Float!
   ethGainClaimed: String!
+  """Whole-token units (raw amount divided by 1e18); approximate."""
+  ethGainClaimedValue: Float!
 }
 
 """
@@ -6511,7 +6919,11 @@ type LiquityDepositUpdatedEvent {
   emitterAddr: Address!
   depositor: Address!
   newDeposit: String!
+  """Whole-token units (raw amount divided by 1e18); approximate."""
+  newDepositValue: Float!
   stashedColl: String!
+  """Whole-token units (raw amount divided by 1e18); approximate."""
+  stashedCollValue: Float!
   snapshotP: String!
   snapshotS: String!
   snapshotB: String!
@@ -6581,6 +6993,8 @@ type LiquityLastGoodPriceUpdatedEvent {
   blockNumber: Int!
   emitterAddr: Address!
   lastGoodPrice: String!
+  """Human-unit price (raw price divided by 1e18); approximate."""
+  lastGoodPriceValue: Float!
 }
 
 """
@@ -6594,15 +7008,31 @@ type LiquityLiquidationEvent {
   blockNumber: Int!
   emitterAddr: Address!
   debtOffsetBySp: String!
+  """Whole-token units (raw amount divided by 1e18); approximate."""
+  debtOffsetBySpValue: Float!
   debtRedistributed: String!
+  """Whole-token units (raw amount divided by 1e18); approximate."""
+  debtRedistributedValue: Float!
   boldGasCompensation: String!
+  """Whole-token units (raw amount divided by 1e18); approximate."""
+  boldGasCompensationValue: Float!
   collGasCompensation: String!
+  """Whole-token units (raw amount divided by 1e18); approximate."""
+  collGasCompensationValue: Float!
   collSentToSp: String!
+  """Whole-token units (raw amount divided by 1e18); approximate."""
+  collSentToSpValue: Float!
   collRedistributed: String!
+  """Whole-token units (raw amount divided by 1e18); approximate."""
+  collRedistributedValue: Float!
   collSurplus: String!
+  """Whole-token units (raw amount divided by 1e18); approximate."""
+  collSurplusValue: Float!
   lEth: String!
   lBoldDebt: String!
   price: String!
+  """Human-unit price (raw price divided by 1e18); approximate."""
+  priceValue: Float!
 }
 
 """
@@ -6721,11 +7151,23 @@ type LiquityRedemptionEvent {
   blockNumber: Int!
   emitterAddr: Address!
   attemptedBoldAmount: String!
+  """Whole-token units (raw amount divided by 1e18); approximate."""
+  attemptedBoldAmountValue: Float!
   actualBoldAmount: String!
+  """Whole-token units (raw amount divided by 1e18); approximate."""
+  actualBoldAmountValue: Float!
   ethSent: String!
+  """Whole-token units (raw amount divided by 1e18); approximate."""
+  ethSentValue: Float!
   ethFee: String!
+  """Whole-token units (raw amount divided by 1e18); approximate."""
+  ethFeeValue: Float!
   price: String!
+  """Human-unit price (raw price divided by 1e18); approximate."""
+  priceValue: Float!
   redemptionPrice: String!
+  """Human-unit price (raw price divided by 1e18); approximate."""
+  redemptionPriceValue: Float!
 }
 
 """
@@ -6740,6 +7182,8 @@ type LiquityRedemptionFeePaidToTroveEvent {
   emitterAddr: Address!
   troveId: String!
   ethFee: String!
+  """Whole-token units (raw amount divided by 1e18); approximate."""
+  ethFeeValue: Float!
 }
 
 """
@@ -6847,6 +7291,8 @@ type LiquityStabilityPoolBoldBalanceUpdatedEvent {
   blockNumber: Int!
   emitterAddr: Address!
   newBalance: String!
+  """Whole-token units (raw amount divided by 1e18); approximate."""
+  newBalanceValue: Float!
 }
 
 """
@@ -6860,6 +7306,8 @@ type LiquityStabilityPoolCollBalanceUpdatedEvent {
   blockNumber: Int!
   emitterAddr: Address!
   newBalance: String!
+  """Whole-token units (raw amount divided by 1e18); approximate."""
+  newBalanceValue: Float!
 }
 
 """
@@ -6971,11 +7419,23 @@ type LiquityTroveOperationEvent {
   troveId: String!
   operation: Int!
   annualInterestRate: String!
+  """Percentage points (raw rate divided by 1e16); approximate."""
+  annualInterestRateHumanPct: Float!
   debtIncreaseFromRedist: String!
+  """Whole-token units (raw amount divided by 1e18); approximate."""
+  debtIncreaseFromRedistValue: Float!
   debtIncreaseFromUpfrontFee: String!
+  """Whole-token units (raw amount divided by 1e18); approximate."""
+  debtIncreaseFromUpfrontFeeValue: Float!
   debtChangeFromOperation: String!
+  """Whole-token units (raw amount divided by 1e18); approximate."""
+  debtChangeFromOperationValue: Float!
   collIncreaseFromRedist: String!
+  """Whole-token units (raw amount divided by 1e18); approximate."""
+  collIncreaseFromRedistValue: Float!
   collChangeFromOperation: String!
+  """Whole-token units (raw amount divided by 1e18); approximate."""
+  collChangeFromOperationValue: Float!
 }
 
 """
@@ -6990,9 +7450,17 @@ type LiquityTroveUpdatedEvent {
   emitterAddr: Address!
   troveId: String!
   debt: String!
+  """Whole-token units (raw amount divided by 1e18); approximate."""
+  debtValue: Float!
   coll: String!
+  """Whole-token units (raw amount divided by 1e18); approximate."""
+  collValue: Float!
   stake: String!
+  """Whole-token units (raw amount divided by 1e18); approximate."""
+  stakeValue: Float!
   annualInterestRate: String!
+  """Percentage points (raw rate divided by 1e16); approximate."""
+  annualInterestRateHumanPct: Float!
   snapshotOfTotalCollRedist: String!
   snapshotOfTotalDebtRedist: String!
 }
@@ -9032,6 +9500,29 @@ func (ec *executionContext) fieldContext_LiquityActivePoolBoldDebtUpdatedEvent_r
 	return graphql.NewScalarFieldContext("LiquityActivePoolBoldDebtUpdatedEvent", field, false, false, "String")
 }
 
+func (ec *executionContext) _LiquityActivePoolBoldDebtUpdatedEvent_recordedDebtSumValue(ctx context.Context, field graphql.CollectedField, obj *model.LiquityActivePoolBoldDebtUpdatedEvent) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_LiquityActivePoolBoldDebtUpdatedEvent_recordedDebtSumValue(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.RecordedDebtSumValue, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v float64) graphql.Marshaler {
+			return ec.marshalNFloat2float64(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_LiquityActivePoolBoldDebtUpdatedEvent_recordedDebtSumValue(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("LiquityActivePoolBoldDebtUpdatedEvent", field, false, false, "Float")
+}
+
 func (ec *executionContext) _LiquityActivePoolCollBalanceUpdatedEvent_id(ctx context.Context, field graphql.CollectedField, obj *model.LiquityActivePoolCollBalanceUpdatedEvent) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
@@ -9191,6 +9682,29 @@ func (ec *executionContext) _LiquityActivePoolCollBalanceUpdatedEvent_collBalanc
 }
 func (ec *executionContext) fieldContext_LiquityActivePoolCollBalanceUpdatedEvent_collBalance(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	return graphql.NewScalarFieldContext("LiquityActivePoolCollBalanceUpdatedEvent", field, false, false, "String")
+}
+
+func (ec *executionContext) _LiquityActivePoolCollBalanceUpdatedEvent_collBalanceValue(ctx context.Context, field graphql.CollectedField, obj *model.LiquityActivePoolCollBalanceUpdatedEvent) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_LiquityActivePoolCollBalanceUpdatedEvent_collBalanceValue(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.CollBalanceValue, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v float64) graphql.Marshaler {
+			return ec.marshalNFloat2float64(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_LiquityActivePoolCollBalanceUpdatedEvent_collBalanceValue(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("LiquityActivePoolCollBalanceUpdatedEvent", field, false, false, "Float")
 }
 
 func (ec *executionContext) _LiquityAddManagerUpdatedEvent_id(ctx context.Context, field graphql.CollectedField, obj *model.LiquityAddManagerUpdatedEvent) (ret graphql.Marshaler) {
@@ -9722,6 +10236,29 @@ func (ec *executionContext) fieldContext_LiquityBaseRateUpdatedEvent_baseRate(_ 
 	return graphql.NewScalarFieldContext("LiquityBaseRateUpdatedEvent", field, false, false, "String")
 }
 
+func (ec *executionContext) _LiquityBaseRateUpdatedEvent_baseRateHumanPct(ctx context.Context, field graphql.CollectedField, obj *model.LiquityBaseRateUpdatedEvent) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_LiquityBaseRateUpdatedEvent_baseRateHumanPct(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.BaseRateHumanPct, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v float64) graphql.Marshaler {
+			return ec.marshalNFloat2float64(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_LiquityBaseRateUpdatedEvent_baseRateHumanPct(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("LiquityBaseRateUpdatedEvent", field, false, false, "Float")
+}
+
 func (ec *executionContext) _LiquityBatchUpdatedEvent_id(ctx context.Context, field graphql.CollectedField, obj *model.LiquityBatchUpdatedEvent) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
@@ -9929,6 +10466,29 @@ func (ec *executionContext) fieldContext_LiquityBatchUpdatedEvent_debt(_ context
 	return graphql.NewScalarFieldContext("LiquityBatchUpdatedEvent", field, false, false, "String")
 }
 
+func (ec *executionContext) _LiquityBatchUpdatedEvent_debtValue(ctx context.Context, field graphql.CollectedField, obj *model.LiquityBatchUpdatedEvent) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_LiquityBatchUpdatedEvent_debtValue(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.DebtValue, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v float64) graphql.Marshaler {
+			return ec.marshalNFloat2float64(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_LiquityBatchUpdatedEvent_debtValue(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("LiquityBatchUpdatedEvent", field, false, false, "Float")
+}
+
 func (ec *executionContext) _LiquityBatchUpdatedEvent_coll(ctx context.Context, field graphql.CollectedField, obj *model.LiquityBatchUpdatedEvent) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
@@ -9950,6 +10510,29 @@ func (ec *executionContext) _LiquityBatchUpdatedEvent_coll(ctx context.Context, 
 }
 func (ec *executionContext) fieldContext_LiquityBatchUpdatedEvent_coll(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	return graphql.NewScalarFieldContext("LiquityBatchUpdatedEvent", field, false, false, "String")
+}
+
+func (ec *executionContext) _LiquityBatchUpdatedEvent_collValue(ctx context.Context, field graphql.CollectedField, obj *model.LiquityBatchUpdatedEvent) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_LiquityBatchUpdatedEvent_collValue(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.CollValue, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v float64) graphql.Marshaler {
+			return ec.marshalNFloat2float64(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_LiquityBatchUpdatedEvent_collValue(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("LiquityBatchUpdatedEvent", field, false, false, "Float")
 }
 
 func (ec *executionContext) _LiquityBatchUpdatedEvent_annualInterestRate(ctx context.Context, field graphql.CollectedField, obj *model.LiquityBatchUpdatedEvent) (ret graphql.Marshaler) {
@@ -9975,6 +10558,29 @@ func (ec *executionContext) fieldContext_LiquityBatchUpdatedEvent_annualInterest
 	return graphql.NewScalarFieldContext("LiquityBatchUpdatedEvent", field, false, false, "String")
 }
 
+func (ec *executionContext) _LiquityBatchUpdatedEvent_annualInterestRateHumanPct(ctx context.Context, field graphql.CollectedField, obj *model.LiquityBatchUpdatedEvent) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_LiquityBatchUpdatedEvent_annualInterestRateHumanPct(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.AnnualInterestRateHumanPct, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v float64) graphql.Marshaler {
+			return ec.marshalNFloat2float64(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_LiquityBatchUpdatedEvent_annualInterestRateHumanPct(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("LiquityBatchUpdatedEvent", field, false, false, "Float")
+}
+
 func (ec *executionContext) _LiquityBatchUpdatedEvent_annualManagementFee(ctx context.Context, field graphql.CollectedField, obj *model.LiquityBatchUpdatedEvent) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
@@ -9996,6 +10602,29 @@ func (ec *executionContext) _LiquityBatchUpdatedEvent_annualManagementFee(ctx co
 }
 func (ec *executionContext) fieldContext_LiquityBatchUpdatedEvent_annualManagementFee(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	return graphql.NewScalarFieldContext("LiquityBatchUpdatedEvent", field, false, false, "String")
+}
+
+func (ec *executionContext) _LiquityBatchUpdatedEvent_annualManagementFeeHumanPct(ctx context.Context, field graphql.CollectedField, obj *model.LiquityBatchUpdatedEvent) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_LiquityBatchUpdatedEvent_annualManagementFeeHumanPct(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.AnnualManagementFeeHumanPct, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v float64) graphql.Marshaler {
+			return ec.marshalNFloat2float64(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_LiquityBatchUpdatedEvent_annualManagementFeeHumanPct(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("LiquityBatchUpdatedEvent", field, false, false, "Float")
 }
 
 func (ec *executionContext) _LiquityBatchUpdatedEvent_totalDebtShares(ctx context.Context, field graphql.CollectedField, obj *model.LiquityBatchUpdatedEvent) (ret graphql.Marshaler) {
@@ -10042,6 +10671,29 @@ func (ec *executionContext) _LiquityBatchUpdatedEvent_debtIncreaseFromUpfrontFee
 }
 func (ec *executionContext) fieldContext_LiquityBatchUpdatedEvent_debtIncreaseFromUpfrontFee(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	return graphql.NewScalarFieldContext("LiquityBatchUpdatedEvent", field, false, false, "String")
+}
+
+func (ec *executionContext) _LiquityBatchUpdatedEvent_debtIncreaseFromUpfrontFeeValue(ctx context.Context, field graphql.CollectedField, obj *model.LiquityBatchUpdatedEvent) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_LiquityBatchUpdatedEvent_debtIncreaseFromUpfrontFeeValue(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.DebtIncreaseFromUpfrontFeeValue, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v float64) graphql.Marshaler {
+			return ec.marshalNFloat2float64(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_LiquityBatchUpdatedEvent_debtIncreaseFromUpfrontFeeValue(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("LiquityBatchUpdatedEvent", field, false, false, "Float")
 }
 
 func (ec *executionContext) _LiquityBatchedTroveUpdatedEvent_id(ctx context.Context, field graphql.CollectedField, obj *model.LiquityBatchedTroveUpdatedEvent) (ret graphql.Marshaler) {
@@ -10274,6 +10926,29 @@ func (ec *executionContext) fieldContext_LiquityBatchedTroveUpdatedEvent_coll(_ 
 	return graphql.NewScalarFieldContext("LiquityBatchedTroveUpdatedEvent", field, false, false, "String")
 }
 
+func (ec *executionContext) _LiquityBatchedTroveUpdatedEvent_collValue(ctx context.Context, field graphql.CollectedField, obj *model.LiquityBatchedTroveUpdatedEvent) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_LiquityBatchedTroveUpdatedEvent_collValue(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.CollValue, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v float64) graphql.Marshaler {
+			return ec.marshalNFloat2float64(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_LiquityBatchedTroveUpdatedEvent_collValue(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("LiquityBatchedTroveUpdatedEvent", field, false, false, "Float")
+}
+
 func (ec *executionContext) _LiquityBatchedTroveUpdatedEvent_stake(ctx context.Context, field graphql.CollectedField, obj *model.LiquityBatchedTroveUpdatedEvent) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
@@ -10295,6 +10970,29 @@ func (ec *executionContext) _LiquityBatchedTroveUpdatedEvent_stake(ctx context.C
 }
 func (ec *executionContext) fieldContext_LiquityBatchedTroveUpdatedEvent_stake(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	return graphql.NewScalarFieldContext("LiquityBatchedTroveUpdatedEvent", field, false, false, "String")
+}
+
+func (ec *executionContext) _LiquityBatchedTroveUpdatedEvent_stakeValue(ctx context.Context, field graphql.CollectedField, obj *model.LiquityBatchedTroveUpdatedEvent) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_LiquityBatchedTroveUpdatedEvent_stakeValue(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.StakeValue, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v float64) graphql.Marshaler {
+			return ec.marshalNFloat2float64(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_LiquityBatchedTroveUpdatedEvent_stakeValue(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("LiquityBatchedTroveUpdatedEvent", field, false, false, "Float")
 }
 
 func (ec *executionContext) _LiquityBatchedTroveUpdatedEvent_snapshotOfTotalCollRedist(ctx context.Context, field graphql.CollectedField, obj *model.LiquityBatchedTroveUpdatedEvent) (ret graphql.Marshaler) {
@@ -10711,6 +11409,29 @@ func (ec *executionContext) fieldContext_LiquityBoldTokenApprovalEvent_value(_ c
 	return graphql.NewScalarFieldContext("LiquityBoldTokenApprovalEvent", field, false, false, "String")
 }
 
+func (ec *executionContext) _LiquityBoldTokenApprovalEvent_valueValue(ctx context.Context, field graphql.CollectedField, obj *model.LiquityBoldTokenApprovalEvent) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_LiquityBoldTokenApprovalEvent_valueValue(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.ValueValue, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v float64) graphql.Marshaler {
+			return ec.marshalNFloat2float64(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_LiquityBoldTokenApprovalEvent_valueValue(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("LiquityBoldTokenApprovalEvent", field, false, false, "Float")
+}
+
 func (ec *executionContext) _LiquityBoldTokenTransferEvent_id(ctx context.Context, field graphql.CollectedField, obj *model.LiquityBoldTokenTransferEvent) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
@@ -10916,6 +11637,29 @@ func (ec *executionContext) _LiquityBoldTokenTransferEvent_value(ctx context.Con
 }
 func (ec *executionContext) fieldContext_LiquityBoldTokenTransferEvent_value(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	return graphql.NewScalarFieldContext("LiquityBoldTokenTransferEvent", field, false, false, "String")
+}
+
+func (ec *executionContext) _LiquityBoldTokenTransferEvent_valueValue(ctx context.Context, field graphql.CollectedField, obj *model.LiquityBoldTokenTransferEvent) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_LiquityBoldTokenTransferEvent_valueValue(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.ValueValue, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v float64) graphql.Marshaler {
+			return ec.marshalNFloat2float64(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_LiquityBoldTokenTransferEvent_valueValue(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("LiquityBoldTokenTransferEvent", field, false, false, "Float")
 }
 
 func (ec *executionContext) _LiquityBorrowerOperationsAddressAddedEvent_id(ctx context.Context, field graphql.CollectedField, obj *model.LiquityBorrowerOperationsAddressAddedEvent) (ret graphql.Marshaler) {
@@ -11424,6 +12168,29 @@ func (ec *executionContext) fieldContext_LiquityCollBalanceUpdatedEvent_newBalan
 	return graphql.NewScalarFieldContext("LiquityCollBalanceUpdatedEvent", field, false, false, "String")
 }
 
+func (ec *executionContext) _LiquityCollBalanceUpdatedEvent_newBalanceValue(ctx context.Context, field graphql.CollectedField, obj *model.LiquityCollBalanceUpdatedEvent) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_LiquityCollBalanceUpdatedEvent_newBalanceValue(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.NewBalanceValue, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v float64) graphql.Marshaler {
+			return ec.marshalNFloat2float64(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_LiquityCollBalanceUpdatedEvent_newBalanceValue(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("LiquityCollBalanceUpdatedEvent", field, false, false, "Float")
+}
+
 func (ec *executionContext) _LiquityCollSentEvent_id(ctx context.Context, field graphql.CollectedField, obj *model.LiquityCollSentEvent) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
@@ -11606,6 +12373,29 @@ func (ec *executionContext) _LiquityCollSentEvent_amount(ctx context.Context, fi
 }
 func (ec *executionContext) fieldContext_LiquityCollSentEvent_amount(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	return graphql.NewScalarFieldContext("LiquityCollSentEvent", field, false, false, "String")
+}
+
+func (ec *executionContext) _LiquityCollSentEvent_amountValue(ctx context.Context, field graphql.CollectedField, obj *model.LiquityCollSentEvent) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_LiquityCollSentEvent_amountValue(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.AmountValue, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v float64) graphql.Marshaler {
+			return ec.marshalNFloat2float64(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_LiquityCollSentEvent_amountValue(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("LiquityCollSentEvent", field, false, false, "Float")
 }
 
 func (ec *executionContext) _LiquityCollSurplusPoolAddressChangedEvent_id(ctx context.Context, field graphql.CollectedField, obj *model.LiquityCollSurplusPoolAddressChangedEvent) (ret graphql.Marshaler) {
@@ -12413,6 +13203,29 @@ func (ec *executionContext) fieldContext_LiquityDefaultPoolBoldDebtUpdatedEvent_
 	return graphql.NewScalarFieldContext("LiquityDefaultPoolBoldDebtUpdatedEvent", field, false, false, "String")
 }
 
+func (ec *executionContext) _LiquityDefaultPoolBoldDebtUpdatedEvent_boldDebtValue(ctx context.Context, field graphql.CollectedField, obj *model.LiquityDefaultPoolBoldDebtUpdatedEvent) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_LiquityDefaultPoolBoldDebtUpdatedEvent_boldDebtValue(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.BoldDebtValue, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v float64) graphql.Marshaler {
+			return ec.marshalNFloat2float64(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_LiquityDefaultPoolBoldDebtUpdatedEvent_boldDebtValue(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("LiquityDefaultPoolBoldDebtUpdatedEvent", field, false, false, "Float")
+}
+
 func (ec *executionContext) _LiquityDefaultPoolCollBalanceUpdatedEvent_id(ctx context.Context, field graphql.CollectedField, obj *model.LiquityDefaultPoolCollBalanceUpdatedEvent) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
@@ -12572,6 +13385,29 @@ func (ec *executionContext) _LiquityDefaultPoolCollBalanceUpdatedEvent_collBalan
 }
 func (ec *executionContext) fieldContext_LiquityDefaultPoolCollBalanceUpdatedEvent_collBalance(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	return graphql.NewScalarFieldContext("LiquityDefaultPoolCollBalanceUpdatedEvent", field, false, false, "String")
+}
+
+func (ec *executionContext) _LiquityDefaultPoolCollBalanceUpdatedEvent_collBalanceValue(ctx context.Context, field graphql.CollectedField, obj *model.LiquityDefaultPoolCollBalanceUpdatedEvent) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_LiquityDefaultPoolCollBalanceUpdatedEvent_collBalanceValue(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.CollBalanceValue, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v float64) graphql.Marshaler {
+			return ec.marshalNFloat2float64(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_LiquityDefaultPoolCollBalanceUpdatedEvent_collBalanceValue(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("LiquityDefaultPoolCollBalanceUpdatedEvent", field, false, false, "Float")
 }
 
 func (ec *executionContext) _LiquityDepositOperationEvent_id(ctx context.Context, field graphql.CollectedField, obj *model.LiquityDepositOperationEvent) (ret graphql.Marshaler) {
@@ -12781,6 +13617,29 @@ func (ec *executionContext) fieldContext_LiquityDepositOperationEvent_depositLos
 	return graphql.NewScalarFieldContext("LiquityDepositOperationEvent", field, false, false, "String")
 }
 
+func (ec *executionContext) _LiquityDepositOperationEvent_depositLossSinceLastOperationValue(ctx context.Context, field graphql.CollectedField, obj *model.LiquityDepositOperationEvent) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_LiquityDepositOperationEvent_depositLossSinceLastOperationValue(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.DepositLossSinceLastOperationValue, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v float64) graphql.Marshaler {
+			return ec.marshalNFloat2float64(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_LiquityDepositOperationEvent_depositLossSinceLastOperationValue(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("LiquityDepositOperationEvent", field, false, false, "Float")
+}
+
 func (ec *executionContext) _LiquityDepositOperationEvent_topUpOrWithdrawal(ctx context.Context, field graphql.CollectedField, obj *model.LiquityDepositOperationEvent) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
@@ -12802,6 +13661,29 @@ func (ec *executionContext) _LiquityDepositOperationEvent_topUpOrWithdrawal(ctx 
 }
 func (ec *executionContext) fieldContext_LiquityDepositOperationEvent_topUpOrWithdrawal(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	return graphql.NewScalarFieldContext("LiquityDepositOperationEvent", field, false, false, "String")
+}
+
+func (ec *executionContext) _LiquityDepositOperationEvent_topUpOrWithdrawalValue(ctx context.Context, field graphql.CollectedField, obj *model.LiquityDepositOperationEvent) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_LiquityDepositOperationEvent_topUpOrWithdrawalValue(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.TopUpOrWithdrawalValue, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v float64) graphql.Marshaler {
+			return ec.marshalNFloat2float64(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_LiquityDepositOperationEvent_topUpOrWithdrawalValue(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("LiquityDepositOperationEvent", field, false, false, "Float")
 }
 
 func (ec *executionContext) _LiquityDepositOperationEvent_yieldGainSinceLastOperation(ctx context.Context, field graphql.CollectedField, obj *model.LiquityDepositOperationEvent) (ret graphql.Marshaler) {
@@ -12827,6 +13709,29 @@ func (ec *executionContext) fieldContext_LiquityDepositOperationEvent_yieldGainS
 	return graphql.NewScalarFieldContext("LiquityDepositOperationEvent", field, false, false, "String")
 }
 
+func (ec *executionContext) _LiquityDepositOperationEvent_yieldGainSinceLastOperationValue(ctx context.Context, field graphql.CollectedField, obj *model.LiquityDepositOperationEvent) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_LiquityDepositOperationEvent_yieldGainSinceLastOperationValue(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.YieldGainSinceLastOperationValue, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v float64) graphql.Marshaler {
+			return ec.marshalNFloat2float64(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_LiquityDepositOperationEvent_yieldGainSinceLastOperationValue(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("LiquityDepositOperationEvent", field, false, false, "Float")
+}
+
 func (ec *executionContext) _LiquityDepositOperationEvent_yieldGainClaimed(ctx context.Context, field graphql.CollectedField, obj *model.LiquityDepositOperationEvent) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
@@ -12848,6 +13753,29 @@ func (ec *executionContext) _LiquityDepositOperationEvent_yieldGainClaimed(ctx c
 }
 func (ec *executionContext) fieldContext_LiquityDepositOperationEvent_yieldGainClaimed(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	return graphql.NewScalarFieldContext("LiquityDepositOperationEvent", field, false, false, "String")
+}
+
+func (ec *executionContext) _LiquityDepositOperationEvent_yieldGainClaimedValue(ctx context.Context, field graphql.CollectedField, obj *model.LiquityDepositOperationEvent) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_LiquityDepositOperationEvent_yieldGainClaimedValue(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.YieldGainClaimedValue, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v float64) graphql.Marshaler {
+			return ec.marshalNFloat2float64(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_LiquityDepositOperationEvent_yieldGainClaimedValue(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("LiquityDepositOperationEvent", field, false, false, "Float")
 }
 
 func (ec *executionContext) _LiquityDepositOperationEvent_ethGainSinceLastOperation(ctx context.Context, field graphql.CollectedField, obj *model.LiquityDepositOperationEvent) (ret graphql.Marshaler) {
@@ -12873,6 +13801,29 @@ func (ec *executionContext) fieldContext_LiquityDepositOperationEvent_ethGainSin
 	return graphql.NewScalarFieldContext("LiquityDepositOperationEvent", field, false, false, "String")
 }
 
+func (ec *executionContext) _LiquityDepositOperationEvent_ethGainSinceLastOperationValue(ctx context.Context, field graphql.CollectedField, obj *model.LiquityDepositOperationEvent) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_LiquityDepositOperationEvent_ethGainSinceLastOperationValue(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.EthGainSinceLastOperationValue, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v float64) graphql.Marshaler {
+			return ec.marshalNFloat2float64(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_LiquityDepositOperationEvent_ethGainSinceLastOperationValue(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("LiquityDepositOperationEvent", field, false, false, "Float")
+}
+
 func (ec *executionContext) _LiquityDepositOperationEvent_ethGainClaimed(ctx context.Context, field graphql.CollectedField, obj *model.LiquityDepositOperationEvent) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
@@ -12894,6 +13845,29 @@ func (ec *executionContext) _LiquityDepositOperationEvent_ethGainClaimed(ctx con
 }
 func (ec *executionContext) fieldContext_LiquityDepositOperationEvent_ethGainClaimed(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	return graphql.NewScalarFieldContext("LiquityDepositOperationEvent", field, false, false, "String")
+}
+
+func (ec *executionContext) _LiquityDepositOperationEvent_ethGainClaimedValue(ctx context.Context, field graphql.CollectedField, obj *model.LiquityDepositOperationEvent) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_LiquityDepositOperationEvent_ethGainClaimedValue(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.EthGainClaimedValue, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v float64) graphql.Marshaler {
+			return ec.marshalNFloat2float64(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_LiquityDepositOperationEvent_ethGainClaimedValue(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("LiquityDepositOperationEvent", field, false, false, "Float")
 }
 
 func (ec *executionContext) _LiquityDepositUpdatedEvent_id(ctx context.Context, field graphql.CollectedField, obj *model.LiquityDepositUpdatedEvent) (ret graphql.Marshaler) {
@@ -13080,6 +14054,29 @@ func (ec *executionContext) fieldContext_LiquityDepositUpdatedEvent_newDeposit(_
 	return graphql.NewScalarFieldContext("LiquityDepositUpdatedEvent", field, false, false, "String")
 }
 
+func (ec *executionContext) _LiquityDepositUpdatedEvent_newDepositValue(ctx context.Context, field graphql.CollectedField, obj *model.LiquityDepositUpdatedEvent) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_LiquityDepositUpdatedEvent_newDepositValue(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.NewDepositValue, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v float64) graphql.Marshaler {
+			return ec.marshalNFloat2float64(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_LiquityDepositUpdatedEvent_newDepositValue(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("LiquityDepositUpdatedEvent", field, false, false, "Float")
+}
+
 func (ec *executionContext) _LiquityDepositUpdatedEvent_stashedColl(ctx context.Context, field graphql.CollectedField, obj *model.LiquityDepositUpdatedEvent) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
@@ -13101,6 +14098,29 @@ func (ec *executionContext) _LiquityDepositUpdatedEvent_stashedColl(ctx context.
 }
 func (ec *executionContext) fieldContext_LiquityDepositUpdatedEvent_stashedColl(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	return graphql.NewScalarFieldContext("LiquityDepositUpdatedEvent", field, false, false, "String")
+}
+
+func (ec *executionContext) _LiquityDepositUpdatedEvent_stashedCollValue(ctx context.Context, field graphql.CollectedField, obj *model.LiquityDepositUpdatedEvent) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_LiquityDepositUpdatedEvent_stashedCollValue(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.StashedCollValue, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v float64) graphql.Marshaler {
+			return ec.marshalNFloat2float64(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_LiquityDepositUpdatedEvent_stashedCollValue(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("LiquityDepositUpdatedEvent", field, false, false, "Float")
 }
 
 func (ec *executionContext) _LiquityDepositUpdatedEvent_snapshotP(ctx context.Context, field graphql.CollectedField, obj *model.LiquityDepositUpdatedEvent) (ret graphql.Marshaler) {
@@ -14000,6 +15020,29 @@ func (ec *executionContext) fieldContext_LiquityLastGoodPriceUpdatedEvent_lastGo
 	return graphql.NewScalarFieldContext("LiquityLastGoodPriceUpdatedEvent", field, false, false, "String")
 }
 
+func (ec *executionContext) _LiquityLastGoodPriceUpdatedEvent_lastGoodPriceValue(ctx context.Context, field graphql.CollectedField, obj *model.LiquityLastGoodPriceUpdatedEvent) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_LiquityLastGoodPriceUpdatedEvent_lastGoodPriceValue(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.LastGoodPriceValue, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v float64) graphql.Marshaler {
+			return ec.marshalNFloat2float64(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_LiquityLastGoodPriceUpdatedEvent_lastGoodPriceValue(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("LiquityLastGoodPriceUpdatedEvent", field, false, false, "Float")
+}
+
 func (ec *executionContext) _LiquityLiquidationEvent_id(ctx context.Context, field graphql.CollectedField, obj *model.LiquityLiquidationEvent) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
@@ -14161,6 +15204,29 @@ func (ec *executionContext) fieldContext_LiquityLiquidationEvent_debtOffsetBySp(
 	return graphql.NewScalarFieldContext("LiquityLiquidationEvent", field, false, false, "String")
 }
 
+func (ec *executionContext) _LiquityLiquidationEvent_debtOffsetBySpValue(ctx context.Context, field graphql.CollectedField, obj *model.LiquityLiquidationEvent) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_LiquityLiquidationEvent_debtOffsetBySpValue(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.DebtOffsetBySpValue, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v float64) graphql.Marshaler {
+			return ec.marshalNFloat2float64(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_LiquityLiquidationEvent_debtOffsetBySpValue(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("LiquityLiquidationEvent", field, false, false, "Float")
+}
+
 func (ec *executionContext) _LiquityLiquidationEvent_debtRedistributed(ctx context.Context, field graphql.CollectedField, obj *model.LiquityLiquidationEvent) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
@@ -14182,6 +15248,29 @@ func (ec *executionContext) _LiquityLiquidationEvent_debtRedistributed(ctx conte
 }
 func (ec *executionContext) fieldContext_LiquityLiquidationEvent_debtRedistributed(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	return graphql.NewScalarFieldContext("LiquityLiquidationEvent", field, false, false, "String")
+}
+
+func (ec *executionContext) _LiquityLiquidationEvent_debtRedistributedValue(ctx context.Context, field graphql.CollectedField, obj *model.LiquityLiquidationEvent) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_LiquityLiquidationEvent_debtRedistributedValue(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.DebtRedistributedValue, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v float64) graphql.Marshaler {
+			return ec.marshalNFloat2float64(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_LiquityLiquidationEvent_debtRedistributedValue(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("LiquityLiquidationEvent", field, false, false, "Float")
 }
 
 func (ec *executionContext) _LiquityLiquidationEvent_boldGasCompensation(ctx context.Context, field graphql.CollectedField, obj *model.LiquityLiquidationEvent) (ret graphql.Marshaler) {
@@ -14207,6 +15296,29 @@ func (ec *executionContext) fieldContext_LiquityLiquidationEvent_boldGasCompensa
 	return graphql.NewScalarFieldContext("LiquityLiquidationEvent", field, false, false, "String")
 }
 
+func (ec *executionContext) _LiquityLiquidationEvent_boldGasCompensationValue(ctx context.Context, field graphql.CollectedField, obj *model.LiquityLiquidationEvent) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_LiquityLiquidationEvent_boldGasCompensationValue(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.BoldGasCompensationValue, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v float64) graphql.Marshaler {
+			return ec.marshalNFloat2float64(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_LiquityLiquidationEvent_boldGasCompensationValue(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("LiquityLiquidationEvent", field, false, false, "Float")
+}
+
 func (ec *executionContext) _LiquityLiquidationEvent_collGasCompensation(ctx context.Context, field graphql.CollectedField, obj *model.LiquityLiquidationEvent) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
@@ -14228,6 +15340,29 @@ func (ec *executionContext) _LiquityLiquidationEvent_collGasCompensation(ctx con
 }
 func (ec *executionContext) fieldContext_LiquityLiquidationEvent_collGasCompensation(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	return graphql.NewScalarFieldContext("LiquityLiquidationEvent", field, false, false, "String")
+}
+
+func (ec *executionContext) _LiquityLiquidationEvent_collGasCompensationValue(ctx context.Context, field graphql.CollectedField, obj *model.LiquityLiquidationEvent) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_LiquityLiquidationEvent_collGasCompensationValue(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.CollGasCompensationValue, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v float64) graphql.Marshaler {
+			return ec.marshalNFloat2float64(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_LiquityLiquidationEvent_collGasCompensationValue(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("LiquityLiquidationEvent", field, false, false, "Float")
 }
 
 func (ec *executionContext) _LiquityLiquidationEvent_collSentToSp(ctx context.Context, field graphql.CollectedField, obj *model.LiquityLiquidationEvent) (ret graphql.Marshaler) {
@@ -14253,6 +15388,29 @@ func (ec *executionContext) fieldContext_LiquityLiquidationEvent_collSentToSp(_ 
 	return graphql.NewScalarFieldContext("LiquityLiquidationEvent", field, false, false, "String")
 }
 
+func (ec *executionContext) _LiquityLiquidationEvent_collSentToSpValue(ctx context.Context, field graphql.CollectedField, obj *model.LiquityLiquidationEvent) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_LiquityLiquidationEvent_collSentToSpValue(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.CollSentToSpValue, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v float64) graphql.Marshaler {
+			return ec.marshalNFloat2float64(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_LiquityLiquidationEvent_collSentToSpValue(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("LiquityLiquidationEvent", field, false, false, "Float")
+}
+
 func (ec *executionContext) _LiquityLiquidationEvent_collRedistributed(ctx context.Context, field graphql.CollectedField, obj *model.LiquityLiquidationEvent) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
@@ -14276,6 +15434,29 @@ func (ec *executionContext) fieldContext_LiquityLiquidationEvent_collRedistribut
 	return graphql.NewScalarFieldContext("LiquityLiquidationEvent", field, false, false, "String")
 }
 
+func (ec *executionContext) _LiquityLiquidationEvent_collRedistributedValue(ctx context.Context, field graphql.CollectedField, obj *model.LiquityLiquidationEvent) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_LiquityLiquidationEvent_collRedistributedValue(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.CollRedistributedValue, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v float64) graphql.Marshaler {
+			return ec.marshalNFloat2float64(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_LiquityLiquidationEvent_collRedistributedValue(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("LiquityLiquidationEvent", field, false, false, "Float")
+}
+
 func (ec *executionContext) _LiquityLiquidationEvent_collSurplus(ctx context.Context, field graphql.CollectedField, obj *model.LiquityLiquidationEvent) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
@@ -14297,6 +15478,29 @@ func (ec *executionContext) _LiquityLiquidationEvent_collSurplus(ctx context.Con
 }
 func (ec *executionContext) fieldContext_LiquityLiquidationEvent_collSurplus(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	return graphql.NewScalarFieldContext("LiquityLiquidationEvent", field, false, false, "String")
+}
+
+func (ec *executionContext) _LiquityLiquidationEvent_collSurplusValue(ctx context.Context, field graphql.CollectedField, obj *model.LiquityLiquidationEvent) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_LiquityLiquidationEvent_collSurplusValue(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.CollSurplusValue, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v float64) graphql.Marshaler {
+			return ec.marshalNFloat2float64(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_LiquityLiquidationEvent_collSurplusValue(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("LiquityLiquidationEvent", field, false, false, "Float")
 }
 
 func (ec *executionContext) _LiquityLiquidationEvent_lEth(ctx context.Context, field graphql.CollectedField, obj *model.LiquityLiquidationEvent) (ret graphql.Marshaler) {
@@ -14366,6 +15570,29 @@ func (ec *executionContext) _LiquityLiquidationEvent_price(ctx context.Context, 
 }
 func (ec *executionContext) fieldContext_LiquityLiquidationEvent_price(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	return graphql.NewScalarFieldContext("LiquityLiquidationEvent", field, false, false, "String")
+}
+
+func (ec *executionContext) _LiquityLiquidationEvent_priceValue(ctx context.Context, field graphql.CollectedField, obj *model.LiquityLiquidationEvent) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_LiquityLiquidationEvent_priceValue(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.PriceValue, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v float64) graphql.Marshaler {
+			return ec.marshalNFloat2float64(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_LiquityLiquidationEvent_priceValue(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("LiquityLiquidationEvent", field, false, false, "Float")
 }
 
 func (ec *executionContext) _LiquityMetadataNftAddressChangedEvent_id(ctx context.Context, field graphql.CollectedField, obj *model.LiquityMetadataNftAddressChangedEvent) (ret graphql.Marshaler) {
@@ -15840,6 +17067,29 @@ func (ec *executionContext) fieldContext_LiquityRedemptionEvent_attemptedBoldAmo
 	return graphql.NewScalarFieldContext("LiquityRedemptionEvent", field, false, false, "String")
 }
 
+func (ec *executionContext) _LiquityRedemptionEvent_attemptedBoldAmountValue(ctx context.Context, field graphql.CollectedField, obj *model.LiquityRedemptionEvent) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_LiquityRedemptionEvent_attemptedBoldAmountValue(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.AttemptedBoldAmountValue, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v float64) graphql.Marshaler {
+			return ec.marshalNFloat2float64(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_LiquityRedemptionEvent_attemptedBoldAmountValue(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("LiquityRedemptionEvent", field, false, false, "Float")
+}
+
 func (ec *executionContext) _LiquityRedemptionEvent_actualBoldAmount(ctx context.Context, field graphql.CollectedField, obj *model.LiquityRedemptionEvent) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
@@ -15861,6 +17111,29 @@ func (ec *executionContext) _LiquityRedemptionEvent_actualBoldAmount(ctx context
 }
 func (ec *executionContext) fieldContext_LiquityRedemptionEvent_actualBoldAmount(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	return graphql.NewScalarFieldContext("LiquityRedemptionEvent", field, false, false, "String")
+}
+
+func (ec *executionContext) _LiquityRedemptionEvent_actualBoldAmountValue(ctx context.Context, field graphql.CollectedField, obj *model.LiquityRedemptionEvent) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_LiquityRedemptionEvent_actualBoldAmountValue(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.ActualBoldAmountValue, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v float64) graphql.Marshaler {
+			return ec.marshalNFloat2float64(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_LiquityRedemptionEvent_actualBoldAmountValue(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("LiquityRedemptionEvent", field, false, false, "Float")
 }
 
 func (ec *executionContext) _LiquityRedemptionEvent_ethSent(ctx context.Context, field graphql.CollectedField, obj *model.LiquityRedemptionEvent) (ret graphql.Marshaler) {
@@ -15886,6 +17159,29 @@ func (ec *executionContext) fieldContext_LiquityRedemptionEvent_ethSent(_ contex
 	return graphql.NewScalarFieldContext("LiquityRedemptionEvent", field, false, false, "String")
 }
 
+func (ec *executionContext) _LiquityRedemptionEvent_ethSentValue(ctx context.Context, field graphql.CollectedField, obj *model.LiquityRedemptionEvent) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_LiquityRedemptionEvent_ethSentValue(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.EthSentValue, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v float64) graphql.Marshaler {
+			return ec.marshalNFloat2float64(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_LiquityRedemptionEvent_ethSentValue(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("LiquityRedemptionEvent", field, false, false, "Float")
+}
+
 func (ec *executionContext) _LiquityRedemptionEvent_ethFee(ctx context.Context, field graphql.CollectedField, obj *model.LiquityRedemptionEvent) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
@@ -15907,6 +17203,29 @@ func (ec *executionContext) _LiquityRedemptionEvent_ethFee(ctx context.Context, 
 }
 func (ec *executionContext) fieldContext_LiquityRedemptionEvent_ethFee(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	return graphql.NewScalarFieldContext("LiquityRedemptionEvent", field, false, false, "String")
+}
+
+func (ec *executionContext) _LiquityRedemptionEvent_ethFeeValue(ctx context.Context, field graphql.CollectedField, obj *model.LiquityRedemptionEvent) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_LiquityRedemptionEvent_ethFeeValue(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.EthFeeValue, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v float64) graphql.Marshaler {
+			return ec.marshalNFloat2float64(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_LiquityRedemptionEvent_ethFeeValue(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("LiquityRedemptionEvent", field, false, false, "Float")
 }
 
 func (ec *executionContext) _LiquityRedemptionEvent_price(ctx context.Context, field graphql.CollectedField, obj *model.LiquityRedemptionEvent) (ret graphql.Marshaler) {
@@ -15932,6 +17251,29 @@ func (ec *executionContext) fieldContext_LiquityRedemptionEvent_price(_ context.
 	return graphql.NewScalarFieldContext("LiquityRedemptionEvent", field, false, false, "String")
 }
 
+func (ec *executionContext) _LiquityRedemptionEvent_priceValue(ctx context.Context, field graphql.CollectedField, obj *model.LiquityRedemptionEvent) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_LiquityRedemptionEvent_priceValue(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.PriceValue, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v float64) graphql.Marshaler {
+			return ec.marshalNFloat2float64(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_LiquityRedemptionEvent_priceValue(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("LiquityRedemptionEvent", field, false, false, "Float")
+}
+
 func (ec *executionContext) _LiquityRedemptionEvent_redemptionPrice(ctx context.Context, field graphql.CollectedField, obj *model.LiquityRedemptionEvent) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
@@ -15953,6 +17295,29 @@ func (ec *executionContext) _LiquityRedemptionEvent_redemptionPrice(ctx context.
 }
 func (ec *executionContext) fieldContext_LiquityRedemptionEvent_redemptionPrice(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	return graphql.NewScalarFieldContext("LiquityRedemptionEvent", field, false, false, "String")
+}
+
+func (ec *executionContext) _LiquityRedemptionEvent_redemptionPriceValue(ctx context.Context, field graphql.CollectedField, obj *model.LiquityRedemptionEvent) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_LiquityRedemptionEvent_redemptionPriceValue(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.RedemptionPriceValue, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v float64) graphql.Marshaler {
+			return ec.marshalNFloat2float64(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_LiquityRedemptionEvent_redemptionPriceValue(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("LiquityRedemptionEvent", field, false, false, "Float")
 }
 
 func (ec *executionContext) _LiquityRedemptionFeePaidToTroveEvent_id(ctx context.Context, field graphql.CollectedField, obj *model.LiquityRedemptionFeePaidToTroveEvent) (ret graphql.Marshaler) {
@@ -16137,6 +17502,29 @@ func (ec *executionContext) _LiquityRedemptionFeePaidToTroveEvent_ethFee(ctx con
 }
 func (ec *executionContext) fieldContext_LiquityRedemptionFeePaidToTroveEvent_ethFee(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	return graphql.NewScalarFieldContext("LiquityRedemptionFeePaidToTroveEvent", field, false, false, "String")
+}
+
+func (ec *executionContext) _LiquityRedemptionFeePaidToTroveEvent_ethFeeValue(ctx context.Context, field graphql.CollectedField, obj *model.LiquityRedemptionFeePaidToTroveEvent) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_LiquityRedemptionFeePaidToTroveEvent_ethFeeValue(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.EthFeeValue, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v float64) graphql.Marshaler {
+			return ec.marshalNFloat2float64(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_LiquityRedemptionFeePaidToTroveEvent_ethFeeValue(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("LiquityRedemptionFeePaidToTroveEvent", field, false, false, "Float")
 }
 
 func (ec *executionContext) _LiquityRemoveManagerAndReceiverUpdatedEvent_id(ctx context.Context, field graphql.CollectedField, obj *model.LiquityRemoveManagerAndReceiverUpdatedEvent) (ret graphql.Marshaler) {
@@ -17496,6 +18884,29 @@ func (ec *executionContext) fieldContext_LiquityStabilityPoolBoldBalanceUpdatedE
 	return graphql.NewScalarFieldContext("LiquityStabilityPoolBoldBalanceUpdatedEvent", field, false, false, "String")
 }
 
+func (ec *executionContext) _LiquityStabilityPoolBoldBalanceUpdatedEvent_newBalanceValue(ctx context.Context, field graphql.CollectedField, obj *model.LiquityStabilityPoolBoldBalanceUpdatedEvent) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_LiquityStabilityPoolBoldBalanceUpdatedEvent_newBalanceValue(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.NewBalanceValue, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v float64) graphql.Marshaler {
+			return ec.marshalNFloat2float64(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_LiquityStabilityPoolBoldBalanceUpdatedEvent_newBalanceValue(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("LiquityStabilityPoolBoldBalanceUpdatedEvent", field, false, false, "Float")
+}
+
 func (ec *executionContext) _LiquityStabilityPoolCollBalanceUpdatedEvent_id(ctx context.Context, field graphql.CollectedField, obj *model.LiquityStabilityPoolCollBalanceUpdatedEvent) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
@@ -17655,6 +19066,29 @@ func (ec *executionContext) _LiquityStabilityPoolCollBalanceUpdatedEvent_newBala
 }
 func (ec *executionContext) fieldContext_LiquityStabilityPoolCollBalanceUpdatedEvent_newBalance(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	return graphql.NewScalarFieldContext("LiquityStabilityPoolCollBalanceUpdatedEvent", field, false, false, "String")
+}
+
+func (ec *executionContext) _LiquityStabilityPoolCollBalanceUpdatedEvent_newBalanceValue(ctx context.Context, field graphql.CollectedField, obj *model.LiquityStabilityPoolCollBalanceUpdatedEvent) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_LiquityStabilityPoolCollBalanceUpdatedEvent_newBalanceValue(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.NewBalanceValue, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v float64) graphql.Marshaler {
+			return ec.marshalNFloat2float64(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_LiquityStabilityPoolCollBalanceUpdatedEvent_newBalanceValue(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("LiquityStabilityPoolCollBalanceUpdatedEvent", field, false, false, "Float")
 }
 
 func (ec *executionContext) _LiquityStorageWipedEvent_id(ctx context.Context, field graphql.CollectedField, obj *model.LiquityStorageWipedEvent) (ret graphql.Marshaler) {
@@ -19106,6 +20540,29 @@ func (ec *executionContext) fieldContext_LiquityTroveOperationEvent_annualIntere
 	return graphql.NewScalarFieldContext("LiquityTroveOperationEvent", field, false, false, "String")
 }
 
+func (ec *executionContext) _LiquityTroveOperationEvent_annualInterestRateHumanPct(ctx context.Context, field graphql.CollectedField, obj *model.LiquityTroveOperationEvent) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_LiquityTroveOperationEvent_annualInterestRateHumanPct(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.AnnualInterestRateHumanPct, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v float64) graphql.Marshaler {
+			return ec.marshalNFloat2float64(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_LiquityTroveOperationEvent_annualInterestRateHumanPct(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("LiquityTroveOperationEvent", field, false, false, "Float")
+}
+
 func (ec *executionContext) _LiquityTroveOperationEvent_debtIncreaseFromRedist(ctx context.Context, field graphql.CollectedField, obj *model.LiquityTroveOperationEvent) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
@@ -19127,6 +20584,29 @@ func (ec *executionContext) _LiquityTroveOperationEvent_debtIncreaseFromRedist(c
 }
 func (ec *executionContext) fieldContext_LiquityTroveOperationEvent_debtIncreaseFromRedist(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	return graphql.NewScalarFieldContext("LiquityTroveOperationEvent", field, false, false, "String")
+}
+
+func (ec *executionContext) _LiquityTroveOperationEvent_debtIncreaseFromRedistValue(ctx context.Context, field graphql.CollectedField, obj *model.LiquityTroveOperationEvent) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_LiquityTroveOperationEvent_debtIncreaseFromRedistValue(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.DebtIncreaseFromRedistValue, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v float64) graphql.Marshaler {
+			return ec.marshalNFloat2float64(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_LiquityTroveOperationEvent_debtIncreaseFromRedistValue(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("LiquityTroveOperationEvent", field, false, false, "Float")
 }
 
 func (ec *executionContext) _LiquityTroveOperationEvent_debtIncreaseFromUpfrontFee(ctx context.Context, field graphql.CollectedField, obj *model.LiquityTroveOperationEvent) (ret graphql.Marshaler) {
@@ -19152,6 +20632,29 @@ func (ec *executionContext) fieldContext_LiquityTroveOperationEvent_debtIncrease
 	return graphql.NewScalarFieldContext("LiquityTroveOperationEvent", field, false, false, "String")
 }
 
+func (ec *executionContext) _LiquityTroveOperationEvent_debtIncreaseFromUpfrontFeeValue(ctx context.Context, field graphql.CollectedField, obj *model.LiquityTroveOperationEvent) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_LiquityTroveOperationEvent_debtIncreaseFromUpfrontFeeValue(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.DebtIncreaseFromUpfrontFeeValue, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v float64) graphql.Marshaler {
+			return ec.marshalNFloat2float64(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_LiquityTroveOperationEvent_debtIncreaseFromUpfrontFeeValue(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("LiquityTroveOperationEvent", field, false, false, "Float")
+}
+
 func (ec *executionContext) _LiquityTroveOperationEvent_debtChangeFromOperation(ctx context.Context, field graphql.CollectedField, obj *model.LiquityTroveOperationEvent) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
@@ -19173,6 +20676,29 @@ func (ec *executionContext) _LiquityTroveOperationEvent_debtChangeFromOperation(
 }
 func (ec *executionContext) fieldContext_LiquityTroveOperationEvent_debtChangeFromOperation(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	return graphql.NewScalarFieldContext("LiquityTroveOperationEvent", field, false, false, "String")
+}
+
+func (ec *executionContext) _LiquityTroveOperationEvent_debtChangeFromOperationValue(ctx context.Context, field graphql.CollectedField, obj *model.LiquityTroveOperationEvent) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_LiquityTroveOperationEvent_debtChangeFromOperationValue(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.DebtChangeFromOperationValue, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v float64) graphql.Marshaler {
+			return ec.marshalNFloat2float64(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_LiquityTroveOperationEvent_debtChangeFromOperationValue(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("LiquityTroveOperationEvent", field, false, false, "Float")
 }
 
 func (ec *executionContext) _LiquityTroveOperationEvent_collIncreaseFromRedist(ctx context.Context, field graphql.CollectedField, obj *model.LiquityTroveOperationEvent) (ret graphql.Marshaler) {
@@ -19198,6 +20724,29 @@ func (ec *executionContext) fieldContext_LiquityTroveOperationEvent_collIncrease
 	return graphql.NewScalarFieldContext("LiquityTroveOperationEvent", field, false, false, "String")
 }
 
+func (ec *executionContext) _LiquityTroveOperationEvent_collIncreaseFromRedistValue(ctx context.Context, field graphql.CollectedField, obj *model.LiquityTroveOperationEvent) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_LiquityTroveOperationEvent_collIncreaseFromRedistValue(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.CollIncreaseFromRedistValue, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v float64) graphql.Marshaler {
+			return ec.marshalNFloat2float64(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_LiquityTroveOperationEvent_collIncreaseFromRedistValue(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("LiquityTroveOperationEvent", field, false, false, "Float")
+}
+
 func (ec *executionContext) _LiquityTroveOperationEvent_collChangeFromOperation(ctx context.Context, field graphql.CollectedField, obj *model.LiquityTroveOperationEvent) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
@@ -19219,6 +20768,29 @@ func (ec *executionContext) _LiquityTroveOperationEvent_collChangeFromOperation(
 }
 func (ec *executionContext) fieldContext_LiquityTroveOperationEvent_collChangeFromOperation(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	return graphql.NewScalarFieldContext("LiquityTroveOperationEvent", field, false, false, "String")
+}
+
+func (ec *executionContext) _LiquityTroveOperationEvent_collChangeFromOperationValue(ctx context.Context, field graphql.CollectedField, obj *model.LiquityTroveOperationEvent) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_LiquityTroveOperationEvent_collChangeFromOperationValue(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.CollChangeFromOperationValue, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v float64) graphql.Marshaler {
+			return ec.marshalNFloat2float64(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_LiquityTroveOperationEvent_collChangeFromOperationValue(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("LiquityTroveOperationEvent", field, false, false, "Float")
 }
 
 func (ec *executionContext) _LiquityTroveUpdatedEvent_id(ctx context.Context, field graphql.CollectedField, obj *model.LiquityTroveUpdatedEvent) (ret graphql.Marshaler) {
@@ -19405,6 +20977,29 @@ func (ec *executionContext) fieldContext_LiquityTroveUpdatedEvent_debt(_ context
 	return graphql.NewScalarFieldContext("LiquityTroveUpdatedEvent", field, false, false, "String")
 }
 
+func (ec *executionContext) _LiquityTroveUpdatedEvent_debtValue(ctx context.Context, field graphql.CollectedField, obj *model.LiquityTroveUpdatedEvent) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_LiquityTroveUpdatedEvent_debtValue(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.DebtValue, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v float64) graphql.Marshaler {
+			return ec.marshalNFloat2float64(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_LiquityTroveUpdatedEvent_debtValue(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("LiquityTroveUpdatedEvent", field, false, false, "Float")
+}
+
 func (ec *executionContext) _LiquityTroveUpdatedEvent_coll(ctx context.Context, field graphql.CollectedField, obj *model.LiquityTroveUpdatedEvent) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
@@ -19426,6 +21021,29 @@ func (ec *executionContext) _LiquityTroveUpdatedEvent_coll(ctx context.Context, 
 }
 func (ec *executionContext) fieldContext_LiquityTroveUpdatedEvent_coll(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	return graphql.NewScalarFieldContext("LiquityTroveUpdatedEvent", field, false, false, "String")
+}
+
+func (ec *executionContext) _LiquityTroveUpdatedEvent_collValue(ctx context.Context, field graphql.CollectedField, obj *model.LiquityTroveUpdatedEvent) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_LiquityTroveUpdatedEvent_collValue(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.CollValue, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v float64) graphql.Marshaler {
+			return ec.marshalNFloat2float64(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_LiquityTroveUpdatedEvent_collValue(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("LiquityTroveUpdatedEvent", field, false, false, "Float")
 }
 
 func (ec *executionContext) _LiquityTroveUpdatedEvent_stake(ctx context.Context, field graphql.CollectedField, obj *model.LiquityTroveUpdatedEvent) (ret graphql.Marshaler) {
@@ -19451,6 +21069,29 @@ func (ec *executionContext) fieldContext_LiquityTroveUpdatedEvent_stake(_ contex
 	return graphql.NewScalarFieldContext("LiquityTroveUpdatedEvent", field, false, false, "String")
 }
 
+func (ec *executionContext) _LiquityTroveUpdatedEvent_stakeValue(ctx context.Context, field graphql.CollectedField, obj *model.LiquityTroveUpdatedEvent) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_LiquityTroveUpdatedEvent_stakeValue(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.StakeValue, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v float64) graphql.Marshaler {
+			return ec.marshalNFloat2float64(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_LiquityTroveUpdatedEvent_stakeValue(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("LiquityTroveUpdatedEvent", field, false, false, "Float")
+}
+
 func (ec *executionContext) _LiquityTroveUpdatedEvent_annualInterestRate(ctx context.Context, field graphql.CollectedField, obj *model.LiquityTroveUpdatedEvent) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
@@ -19472,6 +21113,29 @@ func (ec *executionContext) _LiquityTroveUpdatedEvent_annualInterestRate(ctx con
 }
 func (ec *executionContext) fieldContext_LiquityTroveUpdatedEvent_annualInterestRate(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	return graphql.NewScalarFieldContext("LiquityTroveUpdatedEvent", field, false, false, "String")
+}
+
+func (ec *executionContext) _LiquityTroveUpdatedEvent_annualInterestRateHumanPct(ctx context.Context, field graphql.CollectedField, obj *model.LiquityTroveUpdatedEvent) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_LiquityTroveUpdatedEvent_annualInterestRateHumanPct(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.AnnualInterestRateHumanPct, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v float64) graphql.Marshaler {
+			return ec.marshalNFloat2float64(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_LiquityTroveUpdatedEvent_annualInterestRateHumanPct(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("LiquityTroveUpdatedEvent", field, false, false, "Float")
 }
 
 func (ec *executionContext) _LiquityTroveUpdatedEvent_snapshotOfTotalCollRedist(ctx context.Context, field graphql.CollectedField, obj *model.LiquityTroveUpdatedEvent) (ret graphql.Marshaler) {
@@ -28791,6 +30455,11 @@ func (ec *executionContext) _LiquityActivePoolBoldDebtUpdatedEvent(ctx context.C
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
+		case "recordedDebtSumValue":
+			out.Values[i] = ec._LiquityActivePoolBoldDebtUpdatedEvent_recordedDebtSumValue(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
 		default:
 			panic("unknown field " + strconv.Quote(field.Name))
 		}
@@ -28851,6 +30520,11 @@ func (ec *executionContext) _LiquityActivePoolCollBalanceUpdatedEvent(ctx contex
 			}
 		case "collBalance":
 			out.Values[i] = ec._LiquityActivePoolCollBalanceUpdatedEvent_collBalance(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "collBalanceValue":
+			out.Values[i] = ec._LiquityActivePoolCollBalanceUpdatedEvent_collBalanceValue(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
@@ -29053,6 +30727,11 @@ func (ec *executionContext) _LiquityBaseRateUpdatedEvent(ctx context.Context, se
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
+		case "baseRateHumanPct":
+			out.Values[i] = ec._LiquityBaseRateUpdatedEvent_baseRateHumanPct(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
 		default:
 			panic("unknown field " + strconv.Quote(field.Name))
 		}
@@ -29126,8 +30805,18 @@ func (ec *executionContext) _LiquityBatchUpdatedEvent(ctx context.Context, sel a
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
+		case "debtValue":
+			out.Values[i] = ec._LiquityBatchUpdatedEvent_debtValue(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
 		case "coll":
 			out.Values[i] = ec._LiquityBatchUpdatedEvent_coll(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "collValue":
+			out.Values[i] = ec._LiquityBatchUpdatedEvent_collValue(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
@@ -29136,8 +30825,18 @@ func (ec *executionContext) _LiquityBatchUpdatedEvent(ctx context.Context, sel a
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
+		case "annualInterestRateHumanPct":
+			out.Values[i] = ec._LiquityBatchUpdatedEvent_annualInterestRateHumanPct(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
 		case "annualManagementFee":
 			out.Values[i] = ec._LiquityBatchUpdatedEvent_annualManagementFee(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "annualManagementFeeHumanPct":
+			out.Values[i] = ec._LiquityBatchUpdatedEvent_annualManagementFeeHumanPct(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
@@ -29148,6 +30847,11 @@ func (ec *executionContext) _LiquityBatchUpdatedEvent(ctx context.Context, sel a
 			}
 		case "debtIncreaseFromUpfrontFee":
 			out.Values[i] = ec._LiquityBatchUpdatedEvent_debtIncreaseFromUpfrontFee(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "debtIncreaseFromUpfrontFeeValue":
+			out.Values[i] = ec._LiquityBatchUpdatedEvent_debtIncreaseFromUpfrontFeeValue(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
@@ -29229,8 +30933,18 @@ func (ec *executionContext) _LiquityBatchedTroveUpdatedEvent(ctx context.Context
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
+		case "collValue":
+			out.Values[i] = ec._LiquityBatchedTroveUpdatedEvent_collValue(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
 		case "stake":
 			out.Values[i] = ec._LiquityBatchedTroveUpdatedEvent_stake(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "stakeValue":
+			out.Values[i] = ec._LiquityBatchedTroveUpdatedEvent_stakeValue(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
@@ -29380,6 +31094,11 @@ func (ec *executionContext) _LiquityBoldTokenApprovalEvent(ctx context.Context, 
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
+		case "valueValue":
+			out.Values[i] = ec._LiquityBoldTokenApprovalEvent_valueValue(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
 		default:
 			panic("unknown field " + strconv.Quote(field.Name))
 		}
@@ -29450,6 +31169,11 @@ func (ec *executionContext) _LiquityBoldTokenTransferEvent(ctx context.Context, 
 			}
 		case "value":
 			out.Values[i] = ec._LiquityBoldTokenTransferEvent_value(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "valueValue":
+			out.Values[i] = ec._LiquityBoldTokenTransferEvent_valueValue(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
@@ -29647,6 +31371,11 @@ func (ec *executionContext) _LiquityCollBalanceUpdatedEvent(ctx context.Context,
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
+		case "newBalanceValue":
+			out.Values[i] = ec._LiquityCollBalanceUpdatedEvent_newBalanceValue(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
 		default:
 			panic("unknown field " + strconv.Quote(field.Name))
 		}
@@ -29712,6 +31441,11 @@ func (ec *executionContext) _LiquityCollSentEvent(ctx context.Context, sel ast.S
 			}
 		case "amount":
 			out.Values[i] = ec._LiquityCollSentEvent_amount(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "amountValue":
+			out.Values[i] = ec._LiquityCollSentEvent_amountValue(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
@@ -30030,6 +31764,11 @@ func (ec *executionContext) _LiquityDefaultPoolBoldDebtUpdatedEvent(ctx context.
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
+		case "boldDebtValue":
+			out.Values[i] = ec._LiquityDefaultPoolBoldDebtUpdatedEvent_boldDebtValue(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
 		default:
 			panic("unknown field " + strconv.Quote(field.Name))
 		}
@@ -30090,6 +31829,11 @@ func (ec *executionContext) _LiquityDefaultPoolCollBalanceUpdatedEvent(ctx conte
 			}
 		case "collBalance":
 			out.Values[i] = ec._LiquityDefaultPoolCollBalanceUpdatedEvent_collBalance(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "collBalanceValue":
+			out.Values[i] = ec._LiquityDefaultPoolCollBalanceUpdatedEvent_collBalanceValue(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
@@ -30166,8 +31910,18 @@ func (ec *executionContext) _LiquityDepositOperationEvent(ctx context.Context, s
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
+		case "depositLossSinceLastOperationValue":
+			out.Values[i] = ec._LiquityDepositOperationEvent_depositLossSinceLastOperationValue(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
 		case "topUpOrWithdrawal":
 			out.Values[i] = ec._LiquityDepositOperationEvent_topUpOrWithdrawal(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "topUpOrWithdrawalValue":
+			out.Values[i] = ec._LiquityDepositOperationEvent_topUpOrWithdrawalValue(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
@@ -30176,8 +31930,18 @@ func (ec *executionContext) _LiquityDepositOperationEvent(ctx context.Context, s
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
+		case "yieldGainSinceLastOperationValue":
+			out.Values[i] = ec._LiquityDepositOperationEvent_yieldGainSinceLastOperationValue(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
 		case "yieldGainClaimed":
 			out.Values[i] = ec._LiquityDepositOperationEvent_yieldGainClaimed(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "yieldGainClaimedValue":
+			out.Values[i] = ec._LiquityDepositOperationEvent_yieldGainClaimedValue(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
@@ -30186,8 +31950,18 @@ func (ec *executionContext) _LiquityDepositOperationEvent(ctx context.Context, s
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
+		case "ethGainSinceLastOperationValue":
+			out.Values[i] = ec._LiquityDepositOperationEvent_ethGainSinceLastOperationValue(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
 		case "ethGainClaimed":
 			out.Values[i] = ec._LiquityDepositOperationEvent_ethGainClaimed(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "ethGainClaimedValue":
+			out.Values[i] = ec._LiquityDepositOperationEvent_ethGainClaimedValue(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
@@ -30259,8 +32033,18 @@ func (ec *executionContext) _LiquityDepositUpdatedEvent(ctx context.Context, sel
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
+		case "newDepositValue":
+			out.Values[i] = ec._LiquityDepositUpdatedEvent_newDepositValue(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
 		case "stashedColl":
 			out.Values[i] = ec._LiquityDepositUpdatedEvent_stashedColl(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "stashedCollValue":
+			out.Values[i] = ec._LiquityDepositUpdatedEvent_stashedCollValue(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
@@ -30599,6 +32383,11 @@ func (ec *executionContext) _LiquityLastGoodPriceUpdatedEvent(ctx context.Contex
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
+		case "lastGoodPriceValue":
+			out.Values[i] = ec._LiquityLastGoodPriceUpdatedEvent_lastGoodPriceValue(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
 		default:
 			panic("unknown field " + strconv.Quote(field.Name))
 		}
@@ -30662,8 +32451,18 @@ func (ec *executionContext) _LiquityLiquidationEvent(ctx context.Context, sel as
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
+		case "debtOffsetBySpValue":
+			out.Values[i] = ec._LiquityLiquidationEvent_debtOffsetBySpValue(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
 		case "debtRedistributed":
 			out.Values[i] = ec._LiquityLiquidationEvent_debtRedistributed(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "debtRedistributedValue":
+			out.Values[i] = ec._LiquityLiquidationEvent_debtRedistributedValue(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
@@ -30672,8 +32471,18 @@ func (ec *executionContext) _LiquityLiquidationEvent(ctx context.Context, sel as
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
+		case "boldGasCompensationValue":
+			out.Values[i] = ec._LiquityLiquidationEvent_boldGasCompensationValue(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
 		case "collGasCompensation":
 			out.Values[i] = ec._LiquityLiquidationEvent_collGasCompensation(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "collGasCompensationValue":
+			out.Values[i] = ec._LiquityLiquidationEvent_collGasCompensationValue(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
@@ -30682,13 +32491,28 @@ func (ec *executionContext) _LiquityLiquidationEvent(ctx context.Context, sel as
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
+		case "collSentToSpValue":
+			out.Values[i] = ec._LiquityLiquidationEvent_collSentToSpValue(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
 		case "collRedistributed":
 			out.Values[i] = ec._LiquityLiquidationEvent_collRedistributed(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
+		case "collRedistributedValue":
+			out.Values[i] = ec._LiquityLiquidationEvent_collRedistributedValue(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
 		case "collSurplus":
 			out.Values[i] = ec._LiquityLiquidationEvent_collSurplus(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "collSurplusValue":
+			out.Values[i] = ec._LiquityLiquidationEvent_collSurplusValue(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
@@ -30704,6 +32528,11 @@ func (ec *executionContext) _LiquityLiquidationEvent(ctx context.Context, sel as
 			}
 		case "price":
 			out.Values[i] = ec._LiquityLiquidationEvent_price(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "priceValue":
+			out.Values[i] = ec._LiquityLiquidationEvent_priceValue(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
@@ -31279,8 +33108,18 @@ func (ec *executionContext) _LiquityRedemptionEvent(ctx context.Context, sel ast
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
+		case "attemptedBoldAmountValue":
+			out.Values[i] = ec._LiquityRedemptionEvent_attemptedBoldAmountValue(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
 		case "actualBoldAmount":
 			out.Values[i] = ec._LiquityRedemptionEvent_actualBoldAmount(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "actualBoldAmountValue":
+			out.Values[i] = ec._LiquityRedemptionEvent_actualBoldAmountValue(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
@@ -31289,8 +33128,18 @@ func (ec *executionContext) _LiquityRedemptionEvent(ctx context.Context, sel ast
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
+		case "ethSentValue":
+			out.Values[i] = ec._LiquityRedemptionEvent_ethSentValue(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
 		case "ethFee":
 			out.Values[i] = ec._LiquityRedemptionEvent_ethFee(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "ethFeeValue":
+			out.Values[i] = ec._LiquityRedemptionEvent_ethFeeValue(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
@@ -31299,8 +33148,18 @@ func (ec *executionContext) _LiquityRedemptionEvent(ctx context.Context, sel ast
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
+		case "priceValue":
+			out.Values[i] = ec._LiquityRedemptionEvent_priceValue(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
 		case "redemptionPrice":
 			out.Values[i] = ec._LiquityRedemptionEvent_redemptionPrice(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "redemptionPriceValue":
+			out.Values[i] = ec._LiquityRedemptionEvent_redemptionPriceValue(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
@@ -31369,6 +33228,11 @@ func (ec *executionContext) _LiquityRedemptionFeePaidToTroveEvent(ctx context.Co
 			}
 		case "ethFee":
 			out.Values[i] = ec._LiquityRedemptionFeePaidToTroveEvent_ethFee(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "ethFeeValue":
+			out.Values[i] = ec._LiquityRedemptionFeePaidToTroveEvent_ethFeeValue(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
@@ -31891,6 +33755,11 @@ func (ec *executionContext) _LiquityStabilityPoolBoldBalanceUpdatedEvent(ctx con
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
+		case "newBalanceValue":
+			out.Values[i] = ec._LiquityStabilityPoolBoldBalanceUpdatedEvent_newBalanceValue(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
 		default:
 			panic("unknown field " + strconv.Quote(field.Name))
 		}
@@ -31951,6 +33820,11 @@ func (ec *executionContext) _LiquityStabilityPoolCollBalanceUpdatedEvent(ctx con
 			}
 		case "newBalance":
 			out.Values[i] = ec._LiquityStabilityPoolCollBalanceUpdatedEvent_newBalance(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "newBalanceValue":
+			out.Values[i] = ec._LiquityStabilityPoolCollBalanceUpdatedEvent_newBalanceValue(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
@@ -32493,8 +34367,18 @@ func (ec *executionContext) _LiquityTroveOperationEvent(ctx context.Context, sel
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
+		case "annualInterestRateHumanPct":
+			out.Values[i] = ec._LiquityTroveOperationEvent_annualInterestRateHumanPct(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
 		case "debtIncreaseFromRedist":
 			out.Values[i] = ec._LiquityTroveOperationEvent_debtIncreaseFromRedist(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "debtIncreaseFromRedistValue":
+			out.Values[i] = ec._LiquityTroveOperationEvent_debtIncreaseFromRedistValue(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
@@ -32503,8 +34387,18 @@ func (ec *executionContext) _LiquityTroveOperationEvent(ctx context.Context, sel
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
+		case "debtIncreaseFromUpfrontFeeValue":
+			out.Values[i] = ec._LiquityTroveOperationEvent_debtIncreaseFromUpfrontFeeValue(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
 		case "debtChangeFromOperation":
 			out.Values[i] = ec._LiquityTroveOperationEvent_debtChangeFromOperation(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "debtChangeFromOperationValue":
+			out.Values[i] = ec._LiquityTroveOperationEvent_debtChangeFromOperationValue(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
@@ -32513,8 +34407,18 @@ func (ec *executionContext) _LiquityTroveOperationEvent(ctx context.Context, sel
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
+		case "collIncreaseFromRedistValue":
+			out.Values[i] = ec._LiquityTroveOperationEvent_collIncreaseFromRedistValue(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
 		case "collChangeFromOperation":
 			out.Values[i] = ec._LiquityTroveOperationEvent_collChangeFromOperation(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "collChangeFromOperationValue":
+			out.Values[i] = ec._LiquityTroveOperationEvent_collChangeFromOperationValue(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
@@ -32586,8 +34490,18 @@ func (ec *executionContext) _LiquityTroveUpdatedEvent(ctx context.Context, sel a
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
+		case "debtValue":
+			out.Values[i] = ec._LiquityTroveUpdatedEvent_debtValue(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
 		case "coll":
 			out.Values[i] = ec._LiquityTroveUpdatedEvent_coll(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "collValue":
+			out.Values[i] = ec._LiquityTroveUpdatedEvent_collValue(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
@@ -32596,8 +34510,18 @@ func (ec *executionContext) _LiquityTroveUpdatedEvent(ctx context.Context, sel a
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
+		case "stakeValue":
+			out.Values[i] = ec._LiquityTroveUpdatedEvent_stakeValue(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
 		case "annualInterestRate":
 			out.Values[i] = ec._LiquityTroveUpdatedEvent_annualInterestRate(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "annualInterestRateHumanPct":
+			out.Values[i] = ec._LiquityTroveUpdatedEvent_annualInterestRateHumanPct(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
