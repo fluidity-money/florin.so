@@ -45,6 +45,20 @@ type BorrowDetails {
 }
 
 """
+Borrow details as human-unit numbers rather than formatted strings.
+Float values are approximate and have no K, M or percent suffixes.
+"""
+type BorrowDetailsSupport {
+  collateral: Collateral!
+  """Debt-weighted annual interest rate in percentage points."""
+  avgRatePa: Float!
+  """Deposited collateral in whole-token units (raw amount divided by 1e18)."""
+  deposited: Float!
+  """Issued FUSD in whole-token units (raw amount divided by 1e18)."""
+  debtIssued: Float!
+}
+
+"""
 An open Florin borrowing position owned by an address.
 """
 type Position {
@@ -82,11 +96,1439 @@ input Permit {
   permitS: String!
 }
 
+"""
+Filters for selecting support transactions. Provided filters are combined with AND;
+block-number bounds are inclusive.
+"""
+input EventFilter {
+  emitterAddr: Address
+  blockHash: Hash
+  transactionHash: Hash
+  fromBlock: Int
+  toBlock: Int
+}
+
+# Event payload HUGEINT columns are exact decimal strings in their original raw
+# units, including IDs, rates and signed changes; no token or percent scaling.
+# createdBy is a nullable database insertion timestamp, not a block timestamp.
+# Event types are exposed only through supportTransactionsDetails.
+# Events have no stored log index; their ordering cannot establish EVM log order.
+
+"""
+Event row from liquity_events_active_pool_address_added.
+"""
+type LiquityActivePoolAddressAddedEvent {
+  id: Int!
+  createdBy: String
+  blockHash: Hash!
+  transactionHash: Hash!
+  blockNumber: Int!
+  emitterAddr: Address!
+  newActivePoolAddress: Address!
+}
+
+"""
+Event row from liquity_events_active_pool_address_changed.
+"""
+type LiquityActivePoolAddressChangedEvent {
+  id: Int!
+  createdBy: String
+  blockHash: Hash!
+  transactionHash: Hash!
+  blockNumber: Int!
+  emitterAddr: Address!
+  newActivePoolAddress: Address!
+}
+
+"""
+Event row from liquity_events_active_pool_bold_debt_updated.
+"""
+type LiquityActivePoolBoldDebtUpdatedEvent {
+  id: Int!
+  createdBy: String
+  blockHash: Hash!
+  transactionHash: Hash!
+  blockNumber: Int!
+  emitterAddr: Address!
+  recordedDebtSum: String!
+}
+
+"""
+Event row from liquity_events_active_pool_coll_balance_updated.
+"""
+type LiquityActivePoolCollBalanceUpdatedEvent {
+  id: Int!
+  createdBy: String
+  blockHash: Hash!
+  transactionHash: Hash!
+  blockNumber: Int!
+  emitterAddr: Address!
+  collBalance: String!
+}
+
+"""
+Event row from liquity_events_add_manager_updated.
+"""
+type LiquityAddManagerUpdatedEvent {
+  id: Int!
+  createdBy: String
+  blockHash: Hash!
+  transactionHash: Hash!
+  blockNumber: Int!
+  emitterAddr: Address!
+  troveId: String!
+  newAddManager: Address!
+}
+
+"""
+Event row from liquity_events_b_updated.
+"""
+type LiquityBUpdatedEvent {
+  id: Int!
+  createdBy: String
+  blockHash: Hash!
+  transactionHash: Hash!
+  blockNumber: Int!
+  emitterAddr: Address!
+  b: String!
+  scale: String!
+}
+
+"""
+Event row from liquity_events_base_rate_updated.
+"""
+type LiquityBaseRateUpdatedEvent {
+  id: Int!
+  createdBy: String
+  blockHash: Hash!
+  transactionHash: Hash!
+  blockNumber: Int!
+  emitterAddr: Address!
+  baseRate: String!
+}
+
+"""
+Event row from liquity_events_batch_updated.
+"""
+type LiquityBatchUpdatedEvent {
+  id: Int!
+  createdBy: String
+  blockHash: Hash!
+  transactionHash: Hash!
+  blockNumber: Int!
+  emitterAddr: Address!
+  interestBatchManager: Address!
+  operation: Int!
+  debt: String!
+  coll: String!
+  annualInterestRate: String!
+  annualManagementFee: String!
+  totalDebtShares: String!
+  debtIncreaseFromUpfrontFee: String!
+}
+
+"""
+Event row from liquity_events_batched_trove_updated.
+"""
+type LiquityBatchedTroveUpdatedEvent {
+  id: Int!
+  createdBy: String
+  blockHash: Hash!
+  transactionHash: Hash!
+  blockNumber: Int!
+  emitterAddr: Address!
+  troveId: String!
+  interestBatchManager: Address!
+  batchDebtShares: String!
+  coll: String!
+  stake: String!
+  snapshotOfTotalCollRedist: String!
+  snapshotOfTotalDebtRedist: String!
+}
+
+"""
+Event row from liquity_events_bold_token_address_changed.
+"""
+type LiquityBoldTokenAddressChangedEvent {
+  id: Int!
+  createdBy: String
+  blockHash: Hash!
+  transactionHash: Hash!
+  blockNumber: Int!
+  emitterAddr: Address!
+  newBoldTokenAddress: Address!
+}
+
+"""
+Event row from liquity_events_bold_token_approval.
+"""
+type LiquityBoldTokenApprovalEvent {
+  id: Int!
+  createdBy: String
+  blockHash: Hash!
+  transactionHash: Hash!
+  blockNumber: Int!
+  emitterAddr: Address!
+  owner: Address!
+  spender: Address!
+  value: String!
+}
+
+"""
+Event row from liquity_events_bold_token_transfer.
+"""
+type LiquityBoldTokenTransferEvent {
+  id: Int!
+  createdBy: String
+  blockHash: Hash!
+  transactionHash: Hash!
+  blockNumber: Int!
+  emitterAddr: Address!
+  fromAddress: Address!
+  toAddress: Address!
+  value: String!
+}
+
+"""
+Event row from liquity_events_borrower_operations_address_added.
+"""
+type LiquityBorrowerOperationsAddressAddedEvent {
+  id: Int!
+  createdBy: String
+  blockHash: Hash!
+  transactionHash: Hash!
+  blockNumber: Int!
+  emitterAddr: Address!
+  newBorrowerOperationsAddress: Address!
+}
+
+"""
+Event row from liquity_events_borrower_operations_address_changed.
+"""
+type LiquityBorrowerOperationsAddressChangedEvent {
+  id: Int!
+  createdBy: String
+  blockHash: Hash!
+  transactionHash: Hash!
+  blockNumber: Int!
+  emitterAddr: Address!
+  newBorrowerOperationsAddress: Address!
+}
+
+"""
+Event row from liquity_events_coll_balance_updated.
+"""
+type LiquityCollBalanceUpdatedEvent {
+  id: Int!
+  createdBy: String
+  blockHash: Hash!
+  transactionHash: Hash!
+  blockNumber: Int!
+  emitterAddr: Address!
+  account: Address!
+  newBalance: String!
+}
+
+"""
+Event row from liquity_events_coll_sent.
+"""
+type LiquityCollSentEvent {
+  id: Int!
+  createdBy: String
+  blockHash: Hash!
+  transactionHash: Hash!
+  blockNumber: Int!
+  emitterAddr: Address!
+  toAddress: Address!
+  amount: String!
+}
+
+"""
+Event row from liquity_events_coll_surplus_pool_address_changed.
+"""
+type LiquityCollSurplusPoolAddressChangedEvent {
+  id: Int!
+  createdBy: String
+  blockHash: Hash!
+  transactionHash: Hash!
+  blockNumber: Int!
+  emitterAddr: Address!
+  collSurplusPoolAddress: Address!
+}
+
+"""
+Event row from liquity_events_coll_token_address_changed.
+"""
+type LiquityCollTokenAddressChangedEvent {
+  id: Int!
+  createdBy: String
+  blockHash: Hash!
+  transactionHash: Hash!
+  blockNumber: Int!
+  emitterAddr: Address!
+  newCollTokenAddress: Address!
+}
+
+"""
+Event row from liquity_events_collateral_registry_address_changed.
+"""
+type LiquityCollateralRegistryAddressChangedEvent {
+  id: Int!
+  createdBy: String
+  blockHash: Hash!
+  transactionHash: Hash!
+  blockNumber: Int!
+  emitterAddr: Address!
+  collateralRegistryAddress: Address!
+}
+
+"""
+Event row from liquity_events_default_pool_address_changed.
+"""
+type LiquityDefaultPoolAddressChangedEvent {
+  id: Int!
+  createdBy: String
+  blockHash: Hash!
+  transactionHash: Hash!
+  blockNumber: Int!
+  emitterAddr: Address!
+  newDefaultPoolAddress: Address!
+}
+
+"""
+Event row from liquity_events_default_pool_bold_debt_updated.
+"""
+type LiquityDefaultPoolBoldDebtUpdatedEvent {
+  id: Int!
+  createdBy: String
+  blockHash: Hash!
+  transactionHash: Hash!
+  blockNumber: Int!
+  emitterAddr: Address!
+  boldDebt: String!
+}
+
+"""
+Event row from liquity_events_default_pool_coll_balance_updated.
+"""
+type LiquityDefaultPoolCollBalanceUpdatedEvent {
+  id: Int!
+  createdBy: String
+  blockHash: Hash!
+  transactionHash: Hash!
+  blockNumber: Int!
+  emitterAddr: Address!
+  collBalance: String!
+}
+
+"""
+Event row from liquity_events_deposit_operation.
+"""
+type LiquityDepositOperationEvent {
+  id: Int!
+  createdBy: String
+  blockHash: Hash!
+  transactionHash: Hash!
+  blockNumber: Int!
+  emitterAddr: Address!
+  depositor: Address!
+  operation: Int!
+  depositLossSinceLastOperation: String!
+  topUpOrWithdrawal: String!
+  yieldGainSinceLastOperation: String!
+  yieldGainClaimed: String!
+  ethGainSinceLastOperation: String!
+  ethGainClaimed: String!
+}
+
+"""
+Event row from liquity_events_deposit_updated.
+"""
+type LiquityDepositUpdatedEvent {
+  id: Int!
+  createdBy: String
+  blockHash: Hash!
+  transactionHash: Hash!
+  blockNumber: Int!
+  emitterAddr: Address!
+  depositor: Address!
+  newDeposit: String!
+  stashedColl: String!
+  snapshotP: String!
+  snapshotS: String!
+  snapshotB: String!
+  snapshotScale: String!
+}
+
+"""
+Event row from liquity_events_gas_pool_address_changed.
+"""
+type LiquityGasPoolAddressChangedEvent {
+  id: Int!
+  createdBy: String
+  blockHash: Hash!
+  transactionHash: Hash!
+  blockNumber: Int!
+  emitterAddr: Address!
+  gasPoolAddress: Address!
+}
+
+"""
+Event row from liquity_events_hint_helpers_address_changed.
+"""
+type LiquityHintHelpersAddressChangedEvent {
+  id: Int!
+  createdBy: String
+  blockHash: Hash!
+  transactionHash: Hash!
+  blockNumber: Int!
+  emitterAddr: Address!
+  hintHelpersAddress: Address!
+}
+
+"""
+Event row from liquity_events_interest_router_address_changed.
+"""
+type LiquityInterestRouterAddressChangedEvent {
+  id: Int!
+  createdBy: String
+  blockHash: Hash!
+  transactionHash: Hash!
+  blockNumber: Int!
+  emitterAddr: Address!
+  interestRouterAddress: Address!
+}
+
+"""
+Event row from liquity_events_last_fee_op_time_updated.
+"""
+type LiquityLastFeeOpTimeUpdatedEvent {
+  id: Int!
+  createdBy: String
+  blockHash: Hash!
+  transactionHash: Hash!
+  blockNumber: Int!
+  emitterAddr: Address!
+  lastFeeOpTime: String!
+}
+
+"""
+Event row from liquity_events_last_good_price_updated.
+"""
+type LiquityLastGoodPriceUpdatedEvent {
+  id: Int!
+  createdBy: String
+  blockHash: Hash!
+  transactionHash: Hash!
+  blockNumber: Int!
+  emitterAddr: Address!
+  lastGoodPrice: String!
+}
+
+"""
+Event row from liquity_events_liquidation.
+"""
+type LiquityLiquidationEvent {
+  id: Int!
+  createdBy: String
+  blockHash: Hash!
+  transactionHash: Hash!
+  blockNumber: Int!
+  emitterAddr: Address!
+  debtOffsetBySp: String!
+  debtRedistributed: String!
+  boldGasCompensation: String!
+  collGasCompensation: String!
+  collSentToSp: String!
+  collRedistributed: String!
+  collSurplus: String!
+  lEth: String!
+  lBoldDebt: String!
+  price: String!
+}
+
+"""
+Event row from liquity_events_metadata_nft_address_changed.
+"""
+type LiquityMetadataNftAddressChangedEvent {
+  id: Int!
+  createdBy: String
+  blockHash: Hash!
+  transactionHash: Hash!
+  blockNumber: Int!
+  emitterAddr: Address!
+  metadataNftAddress: Address!
+}
+
+"""
+Event row from liquity_events_multi_trove_getter_address_changed.
+"""
+type LiquityMultiTroveGetterAddressChangedEvent {
+  id: Int!
+  createdBy: String
+  blockHash: Hash!
+  transactionHash: Hash!
+  blockNumber: Int!
+  emitterAddr: Address!
+  multiTroveGetterAddress: Address!
+}
+
+"""
+Event row from liquity_events_operation_cancelled.
+"""
+type LiquityOperationCancelledEvent {
+  id: Int!
+  createdBy: String
+  blockHash: Hash!
+  transactionHash: Hash!
+  blockNumber: Int!
+  emitterAddr: Address!
+  digest: Hash!
+}
+
+"""
+Event row from liquity_events_operation_executed.
+"""
+type LiquityOperationExecutedEvent {
+  id: Int!
+  createdBy: String
+  blockHash: Hash!
+  transactionHash: Hash!
+  blockNumber: Int!
+  emitterAddr: Address!
+  digest: Hash!
+}
+
+"""
+Event row from liquity_events_operation_queued.
+"""
+type LiquityOperationQueuedEvent {
+  id: Int!
+  createdBy: String
+  blockHash: Hash!
+  transactionHash: Hash!
+  blockNumber: Int!
+  emitterAddr: Address!
+  digest: Hash!
+}
+
+"""
+Event row from liquity_events_ownership_transferred.
+"""
+type LiquityOwnershipTransferredEvent {
+  id: Int!
+  createdBy: String
+  blockHash: Hash!
+  transactionHash: Hash!
+  blockNumber: Int!
+  emitterAddr: Address!
+  previousOwner: Address!
+  newOwner: Address!
+}
+
+"""
+Event row from liquity_events_p_updated.
+"""
+type LiquityPUpdatedEvent {
+  id: Int!
+  createdBy: String
+  blockHash: Hash!
+  transactionHash: Hash!
+  blockNumber: Int!
+  emitterAddr: Address!
+  p: String!
+}
+
+"""
+Event row from liquity_events_price_feed_address_changed.
+"""
+type LiquityPriceFeedAddressChangedEvent {
+  id: Int!
+  createdBy: String
+  blockHash: Hash!
+  transactionHash: Hash!
+  blockNumber: Int!
+  emitterAddr: Address!
+  newPriceFeedAddress: Address!
+}
+
+"""
+Event row from liquity_events_redemption.
+"""
+type LiquityRedemptionEvent {
+  id: Int!
+  createdBy: String
+  blockHash: Hash!
+  transactionHash: Hash!
+  blockNumber: Int!
+  emitterAddr: Address!
+  attemptedBoldAmount: String!
+  actualBoldAmount: String!
+  ethSent: String!
+  ethFee: String!
+  price: String!
+  redemptionPrice: String!
+}
+
+"""
+Event row from liquity_events_redemption_fee_paid_to_trove.
+"""
+type LiquityRedemptionFeePaidToTroveEvent {
+  id: Int!
+  createdBy: String
+  blockHash: Hash!
+  transactionHash: Hash!
+  blockNumber: Int!
+  emitterAddr: Address!
+  troveId: String!
+  ethFee: String!
+}
+
+"""
+Event row from liquity_events_remove_manager_and_receiver_updated.
+"""
+type LiquityRemoveManagerAndReceiverUpdatedEvent {
+  id: Int!
+  createdBy: String
+  blockHash: Hash!
+  transactionHash: Hash!
+  blockNumber: Int!
+  emitterAddr: Address!
+  troveId: String!
+  newRemoveManager: Address!
+  newReceiver: Address!
+}
+
+"""
+Event row from liquity_events_s_updated.
+"""
+type LiquitySUpdatedEvent {
+  id: Int!
+  createdBy: String
+  blockHash: Hash!
+  transactionHash: Hash!
+  blockNumber: Int!
+  emitterAddr: Address!
+  s: String!
+  scale: String!
+}
+
+"""
+Event row from liquity_events_scale_updated.
+"""
+type LiquityScaleUpdatedEvent {
+  id: Int!
+  createdBy: String
+  blockHash: Hash!
+  transactionHash: Hash!
+  blockNumber: Int!
+  emitterAddr: Address!
+  currentScale: String!
+}
+
+"""
+Event row from liquity_events_shut_down_from_oracle_failure.
+"""
+type LiquityShutDownFromOracleFailureEvent {
+  id: Int!
+  createdBy: String
+  blockHash: Hash!
+  transactionHash: Hash!
+  blockNumber: Int!
+  emitterAddr: Address!
+  failedOracleAddr: Address!
+}
+
+"""
+Event row from liquity_events_sorted_troves_address_changed.
+"""
+type LiquitySortedTrovesAddressChangedEvent {
+  id: Int!
+  createdBy: String
+  blockHash: Hash!
+  transactionHash: Hash!
+  blockNumber: Int!
+  emitterAddr: Address!
+  sortedTrovesAddress: Address!
+}
+
+"""
+Event row from liquity_events_stability_pool_address_added.
+"""
+type LiquityStabilityPoolAddressAddedEvent {
+  id: Int!
+  createdBy: String
+  blockHash: Hash!
+  transactionHash: Hash!
+  blockNumber: Int!
+  emitterAddr: Address!
+  newStabilityPoolAddress: Address!
+}
+
+"""
+Event row from liquity_events_stability_pool_address_changed.
+"""
+type LiquityStabilityPoolAddressChangedEvent {
+  id: Int!
+  createdBy: String
+  blockHash: Hash!
+  transactionHash: Hash!
+  blockNumber: Int!
+  emitterAddr: Address!
+  stabilityPoolAddress: Address!
+}
+
+"""
+Event row from liquity_events_stability_pool_bold_balance_updated.
+"""
+type LiquityStabilityPoolBoldBalanceUpdatedEvent {
+  id: Int!
+  createdBy: String
+  blockHash: Hash!
+  transactionHash: Hash!
+  blockNumber: Int!
+  emitterAddr: Address!
+  newBalance: String!
+}
+
+"""
+Event row from liquity_events_stability_pool_coll_balance_updated.
+"""
+type LiquityStabilityPoolCollBalanceUpdatedEvent {
+  id: Int!
+  createdBy: String
+  blockHash: Hash!
+  transactionHash: Hash!
+  blockNumber: Int!
+  emitterAddr: Address!
+  newBalance: String!
+}
+
+"""
+Event row from liquity_events_storage_wiped.
+"""
+type LiquityStorageWipedEvent {
+  id: Int!
+  createdBy: String
+  blockHash: Hash!
+  transactionHash: Hash!
+  blockNumber: Int!
+  emitterAddr: Address!
+}
+
+"""
+Event row from liquity_events_trove_manager_address_added.
+"""
+type LiquityTroveManagerAddressAddedEvent {
+  id: Int!
+  createdBy: String
+  blockHash: Hash!
+  transactionHash: Hash!
+  blockNumber: Int!
+  emitterAddr: Address!
+  newTroveManagerAddress: Address!
+}
+
+"""
+Event row from liquity_events_trove_manager_address_changed.
+"""
+type LiquityTroveManagerAddressChangedEvent {
+  id: Int!
+  createdBy: String
+  blockHash: Hash!
+  transactionHash: Hash!
+  blockNumber: Int!
+  emitterAddr: Address!
+  newTroveManagerAddress: Address!
+}
+
+"""
+Event row from liquity_events_trove_nft_address_changed.
+"""
+type LiquityTroveNftAddressChangedEvent {
+  id: Int!
+  createdBy: String
+  blockHash: Hash!
+  transactionHash: Hash!
+  blockNumber: Int!
+  emitterAddr: Address!
+  newTroveNftAddress: Address!
+}
+
+"""
+Event row from liquity_events_trove_nft_approval.
+"""
+type LiquityTroveNftApprovalEvent {
+  id: Int!
+  createdBy: String
+  blockHash: Hash!
+  transactionHash: Hash!
+  blockNumber: Int!
+  emitterAddr: Address!
+  owner: Address!
+  approved: Address!
+  tokenId: String!
+}
+
+"""
+Event row from liquity_events_trove_nft_approval_for_all.
+"""
+type LiquityTroveNftApprovalForAllEvent {
+  id: Int!
+  createdBy: String
+  blockHash: Hash!
+  transactionHash: Hash!
+  blockNumber: Int!
+  emitterAddr: Address!
+  owner: Address!
+  operator: Address!
+  approved: Boolean!
+}
+
+"""
+Event row from liquity_events_trove_nft_transfer.
+"""
+type LiquityTroveNftTransferEvent {
+  id: Int!
+  createdBy: String
+  blockHash: Hash!
+  transactionHash: Hash!
+  blockNumber: Int!
+  emitterAddr: Address!
+  fromAddress: Address!
+  toAddress: Address!
+  tokenId: String!
+}
+
+"""
+Event row from liquity_events_trove_operation.
+"""
+type LiquityTroveOperationEvent {
+  id: Int!
+  createdBy: String
+  blockHash: Hash!
+  transactionHash: Hash!
+  blockNumber: Int!
+  emitterAddr: Address!
+  troveId: String!
+  operation: Int!
+  annualInterestRate: String!
+  debtIncreaseFromRedist: String!
+  debtIncreaseFromUpfrontFee: String!
+  debtChangeFromOperation: String!
+  collIncreaseFromRedist: String!
+  collChangeFromOperation: String!
+}
+
+"""
+Event row from liquity_events_trove_updated.
+"""
+type LiquityTroveUpdatedEvent {
+  id: Int!
+  createdBy: String
+  blockHash: Hash!
+  transactionHash: Hash!
+  blockNumber: Int!
+  emitterAddr: Address!
+  troveId: String!
+  debt: String!
+  coll: String!
+  stake: String!
+  annualInterestRate: String!
+  snapshotOfTotalCollRedist: String!
+  snapshotOfTotalDebtRedist: String!
+}
+
+"""
+Event row from liquity_events_upgraded.
+"""
+type LiquityUpgradedEvent {
+  id: Int!
+  createdBy: String
+  blockHash: Hash!
+  transactionHash: Hash!
+  blockNumber: Int!
+  emitterAddr: Address!
+  implementation: Address!
+}
+
+"""
+Event row from liquity_events_weth_address_changed.
+"""
+type LiquityWethAddressChangedEvent {
+  id: Int!
+  createdBy: String
+  blockHash: Hash!
+  transactionHash: Hash!
+  blockNumber: Int!
+  emitterAddr: Address!
+  wethAddress: Address!
+}
+
+"""
+Event row from yearn_events_approval.
+"""
+type YearnApprovalEvent {
+  id: Int!
+  createdBy: String
+  blockHash: Hash!
+  transactionHash: Hash!
+  blockNumber: Int!
+  emitterAddr: Address!
+  owner: Address!
+  spender: Address!
+  value: String!
+}
+
+"""
+Event row from yearn_events_debt_purchased.
+"""
+type YearnDebtPurchasedEvent {
+  id: Int!
+  createdBy: String
+  blockHash: Hash!
+  transactionHash: Hash!
+  blockNumber: Int!
+  emitterAddr: Address!
+  strategy: Address!
+  amount: String!
+}
+
+"""
+Event row from yearn_events_debt_updated.
+"""
+type YearnDebtUpdatedEvent {
+  id: Int!
+  createdBy: String
+  blockHash: Hash!
+  transactionHash: Hash!
+  blockNumber: Int!
+  emitterAddr: Address!
+  strategy: Address!
+  currentDebt: String!
+  newDebt: String!
+}
+
+"""
+Event row from yearn_events_deposit.
+"""
+type YearnDepositEvent {
+  id: Int!
+  createdBy: String
+  blockHash: Hash!
+  transactionHash: Hash!
+  blockNumber: Int!
+  emitterAddr: Address!
+  sender: Address!
+  owner: Address!
+  assets: String!
+  shares: String!
+}
+
+"""
+Event row from yearn_events_factory_shutdown.
+"""
+type YearnFactoryShutdownEvent {
+  id: Int!
+  createdBy: String
+  blockHash: Hash!
+  transactionHash: Hash!
+  blockNumber: Int!
+  emitterAddr: Address!
+}
+
+"""
+Event row from yearn_events_governance_transferred.
+"""
+type YearnGovernanceTransferredEvent {
+  id: Int!
+  createdBy: String
+  blockHash: Hash!
+  transactionHash: Hash!
+  blockNumber: Int!
+  emitterAddr: Address!
+  previousGovernance: Address!
+  newGovernance: Address!
+}
+
+"""
+Event row from yearn_events_new_vault.
+"""
+type YearnNewVaultEvent {
+  id: Int!
+  createdBy: String
+  blockHash: Hash!
+  transactionHash: Hash!
+  blockNumber: Int!
+  emitterAddr: Address!
+  vaultAddress: Address!
+  asset: Address!
+}
+
+"""
+Event row from yearn_events_removed_custom_protocol_fee.
+"""
+type YearnRemovedCustomProtocolFeeEvent {
+  id: Int!
+  createdBy: String
+  blockHash: Hash!
+  transactionHash: Hash!
+  blockNumber: Int!
+  emitterAddr: Address!
+  vault: Address!
+}
+
+"""
+Event row from yearn_events_role_set.
+"""
+type YearnRoleSetEvent {
+  id: Int!
+  createdBy: String
+  blockHash: Hash!
+  transactionHash: Hash!
+  blockNumber: Int!
+  emitterAddr: Address!
+  account: Address!
+  role: String!
+}
+
+"""
+Event row from yearn_events_shutdown.
+"""
+type YearnShutdownEvent {
+  id: Int!
+  createdBy: String
+  blockHash: Hash!
+  transactionHash: Hash!
+  blockNumber: Int!
+  emitterAddr: Address!
+}
+
+"""
+Event row from yearn_events_strategy_changed.
+"""
+type YearnStrategyChangedEvent {
+  id: Int!
+  createdBy: String
+  blockHash: Hash!
+  transactionHash: Hash!
+  blockNumber: Int!
+  emitterAddr: Address!
+  strategy: Address!
+  changeType: String!
+}
+
+"""
+Event row from yearn_events_strategy_reported.
+"""
+type YearnStrategyReportedEvent {
+  id: Int!
+  createdBy: String
+  blockHash: Hash!
+  transactionHash: Hash!
+  blockNumber: Int!
+  emitterAddr: Address!
+  strategy: Address!
+  gain: String!
+  loss: String!
+  currentDebt: String!
+  protocolFees: String!
+  totalFees: String!
+  totalRefunds: String!
+}
+
+"""
+Event row from yearn_events_transfer.
+"""
+type YearnTransferEvent {
+  id: Int!
+  createdBy: String
+  blockHash: Hash!
+  transactionHash: Hash!
+  blockNumber: Int!
+  emitterAddr: Address!
+  sender: Address!
+  receiver: Address!
+  value: String!
+}
+
+"""
+Event row from yearn_events_update_accountant.
+"""
+type YearnUpdateAccountantEvent {
+  id: Int!
+  createdBy: String
+  blockHash: Hash!
+  transactionHash: Hash!
+  blockNumber: Int!
+  emitterAddr: Address!
+  accountant: Address!
+}
+
+"""
+Event row from yearn_events_update_auto_allocate.
+"""
+type YearnUpdateAutoAllocateEvent {
+  id: Int!
+  createdBy: String
+  blockHash: Hash!
+  transactionHash: Hash!
+  blockNumber: Int!
+  emitterAddr: Address!
+  autoAllocate: Boolean!
+}
+
+"""
+Event row from yearn_events_update_custom_protocol_fee.
+"""
+type YearnUpdateCustomProtocolFeeEvent {
+  id: Int!
+  createdBy: String
+  blockHash: Hash!
+  transactionHash: Hash!
+  blockNumber: Int!
+  emitterAddr: Address!
+  vault: Address!
+  newCustomProtocolFee: Int!
+}
+
+"""
+Event row from yearn_events_update_default_queue.
+"""
+type YearnUpdateDefaultQueueEvent {
+  id: Int!
+  createdBy: String
+  blockHash: Hash!
+  transactionHash: Hash!
+  blockNumber: Int!
+  emitterAddr: Address!
+  newDefaultQueue: [Address!]!
+}
+
+"""
+Event row from yearn_events_update_deposit_hook.
+"""
+type YearnUpdateDepositHookEvent {
+  id: Int!
+  createdBy: String
+  blockHash: Hash!
+  transactionHash: Hash!
+  blockNumber: Int!
+  emitterAddr: Address!
+  depositHook: Address!
+}
+
+"""
+Event row from yearn_events_update_deposit_limit.
+"""
+type YearnUpdateDepositLimitEvent {
+  id: Int!
+  createdBy: String
+  blockHash: Hash!
+  transactionHash: Hash!
+  blockNumber: Int!
+  emitterAddr: Address!
+  depositLimit: String!
+}
+
+"""
+Event row from yearn_events_update_future_role_manager.
+"""
+type YearnUpdateFutureRoleManagerEvent {
+  id: Int!
+  createdBy: String
+  blockHash: Hash!
+  transactionHash: Hash!
+  blockNumber: Int!
+  emitterAddr: Address!
+  futureRoleManager: Address!
+}
+
+"""
+Event row from yearn_events_update_minimum_total_idle.
+"""
+type YearnUpdateMinimumTotalIdleEvent {
+  id: Int!
+  createdBy: String
+  blockHash: Hash!
+  transactionHash: Hash!
+  blockNumber: Int!
+  emitterAddr: Address!
+  minimumTotalIdle: String!
+}
+
+"""
+Event row from yearn_events_update_paused.
+"""
+type YearnUpdatePausedEvent {
+  id: Int!
+  createdBy: String
+  blockHash: Hash!
+  transactionHash: Hash!
+  blockNumber: Int!
+  emitterAddr: Address!
+  paused: Boolean!
+}
+
+"""
+Event row from yearn_events_update_pending_governance.
+"""
+type YearnUpdatePendingGovernanceEvent {
+  id: Int!
+  createdBy: String
+  blockHash: Hash!
+  transactionHash: Hash!
+  blockNumber: Int!
+  emitterAddr: Address!
+  newPendingGovernance: Address!
+}
+
+"""
+Event row from yearn_events_update_profit_max_unlock_time.
+"""
+type YearnUpdateProfitMaxUnlockTimeEvent {
+  id: Int!
+  createdBy: String
+  blockHash: Hash!
+  transactionHash: Hash!
+  blockNumber: Int!
+  emitterAddr: Address!
+  profitMaxUnlockTime: String!
+}
+
+"""
+Event row from yearn_events_update_protocol_fee_bps.
+"""
+type YearnUpdateProtocolFeeBpsEvent {
+  id: Int!
+  createdBy: String
+  blockHash: Hash!
+  transactionHash: Hash!
+  blockNumber: Int!
+  emitterAddr: Address!
+  oldFeeBps: Int!
+  newFeeBps: Int!
+}
+
+"""
+Event row from yearn_events_update_protocol_fee_recipient.
+"""
+type YearnUpdateProtocolFeeRecipientEvent {
+  id: Int!
+  createdBy: String
+  blockHash: Hash!
+  transactionHash: Hash!
+  blockNumber: Int!
+  emitterAddr: Address!
+  oldFeeRecipient: Address!
+  newFeeRecipient: Address!
+}
+
+"""
+Event row from yearn_events_update_role_manager.
+"""
+type YearnUpdateRoleManagerEvent {
+  id: Int!
+  createdBy: String
+  blockHash: Hash!
+  transactionHash: Hash!
+  blockNumber: Int!
+  emitterAddr: Address!
+  roleManager: Address!
+}
+
+"""
+Event row from yearn_events_update_transfer_hook.
+"""
+type YearnUpdateTransferHookEvent {
+  id: Int!
+  createdBy: String
+  blockHash: Hash!
+  transactionHash: Hash!
+  blockNumber: Int!
+  emitterAddr: Address!
+  transferHook: Address!
+}
+
+"""
+Event row from yearn_events_update_use_default_queue.
+"""
+type YearnUpdateUseDefaultQueueEvent {
+  id: Int!
+  createdBy: String
+  blockHash: Hash!
+  transactionHash: Hash!
+  blockNumber: Int!
+  emitterAddr: Address!
+  useDefaultQueue: Boolean!
+}
+
+"""
+Event row from yearn_events_update_withdraw_hook.
+"""
+type YearnUpdateWithdrawHookEvent {
+  id: Int!
+  createdBy: String
+  blockHash: Hash!
+  transactionHash: Hash!
+  blockNumber: Int!
+  emitterAddr: Address!
+  withdrawHook: Address!
+}
+
+"""
+Event row from yearn_events_updated_max_debt_for_strategy.
+"""
+type YearnUpdatedMaxDebtForStrategyEvent {
+  id: Int!
+  createdBy: String
+  blockHash: Hash!
+  transactionHash: Hash!
+  blockNumber: Int!
+  emitterAddr: Address!
+  sender: Address!
+  strategy: Address!
+  newDebt: String!
+}
+
+"""
+Event row from yearn_events_withdraw.
+"""
+type YearnWithdrawEvent {
+  id: Int!
+  createdBy: String
+  blockHash: Hash!
+  transactionHash: Hash!
+  blockNumber: Int!
+  emitterAddr: Address!
+  sender: Address!
+  receiver: Address!
+  owner: Address!
+  assets: String!
+  shares: String!
+}
+
+"""
+A transaction selected by a matching event participant, with all its indexed events.
+Events are ordered by concrete type name, then table-local id ascending, not by
+execution order. Only events stored by the indexer are included.
+"""
+type SupportTransactionDetails {
+  transactionHash: Hash!
+  blockHash: Hash!
+  blockNumber: Int!
+  events: [SupportTransactionEvent!]!
+}
+
+"""
+Any indexed event belonging to a selected transaction. Use __typename and inline
+fragments to select the fields of each concrete event type. Event ids are local
+to their source table, not globally unique.
+"""
+union SupportTransactionEvent =
+  LiquityActivePoolAddressAddedEvent
+  | LiquityActivePoolAddressChangedEvent
+  | LiquityActivePoolBoldDebtUpdatedEvent
+  | LiquityActivePoolCollBalanceUpdatedEvent
+  | LiquityAddManagerUpdatedEvent
+  | LiquityBUpdatedEvent
+  | LiquityBaseRateUpdatedEvent
+  | LiquityBatchUpdatedEvent
+  | LiquityBatchedTroveUpdatedEvent
+  | LiquityBoldTokenAddressChangedEvent
+  | LiquityBoldTokenApprovalEvent
+  | LiquityBoldTokenTransferEvent
+  | LiquityBorrowerOperationsAddressAddedEvent
+  | LiquityBorrowerOperationsAddressChangedEvent
+  | LiquityCollBalanceUpdatedEvent
+  | LiquityCollSentEvent
+  | LiquityCollSurplusPoolAddressChangedEvent
+  | LiquityCollTokenAddressChangedEvent
+  | LiquityCollateralRegistryAddressChangedEvent
+  | LiquityDefaultPoolAddressChangedEvent
+  | LiquityDefaultPoolBoldDebtUpdatedEvent
+  | LiquityDefaultPoolCollBalanceUpdatedEvent
+  | LiquityDepositOperationEvent
+  | LiquityDepositUpdatedEvent
+  | LiquityGasPoolAddressChangedEvent
+  | LiquityHintHelpersAddressChangedEvent
+  | LiquityInterestRouterAddressChangedEvent
+  | LiquityLastFeeOpTimeUpdatedEvent
+  | LiquityLastGoodPriceUpdatedEvent
+  | LiquityLiquidationEvent
+  | LiquityMetadataNftAddressChangedEvent
+  | LiquityMultiTroveGetterAddressChangedEvent
+  | LiquityOperationCancelledEvent
+  | LiquityOperationExecutedEvent
+  | LiquityOperationQueuedEvent
+  | LiquityOwnershipTransferredEvent
+  | LiquityPUpdatedEvent
+  | LiquityPriceFeedAddressChangedEvent
+  | LiquityRedemptionEvent
+  | LiquityRedemptionFeePaidToTroveEvent
+  | LiquityRemoveManagerAndReceiverUpdatedEvent
+  | LiquitySUpdatedEvent
+  | LiquityScaleUpdatedEvent
+  | LiquityShutDownFromOracleFailureEvent
+  | LiquitySortedTrovesAddressChangedEvent
+  | LiquityStabilityPoolAddressAddedEvent
+  | LiquityStabilityPoolAddressChangedEvent
+  | LiquityStabilityPoolBoldBalanceUpdatedEvent
+  | LiquityStabilityPoolCollBalanceUpdatedEvent
+  | LiquityStorageWipedEvent
+  | LiquityTroveManagerAddressAddedEvent
+  | LiquityTroveManagerAddressChangedEvent
+  | LiquityTroveNftAddressChangedEvent
+  | LiquityTroveNftApprovalEvent
+  | LiquityTroveNftApprovalForAllEvent
+  | LiquityTroveNftTransferEvent
+  | LiquityTroveOperationEvent
+  | LiquityTroveUpdatedEvent
+  | LiquityUpgradedEvent
+  | LiquityWethAddressChangedEvent
+  | YearnApprovalEvent
+  | YearnDebtPurchasedEvent
+  | YearnDebtUpdatedEvent
+  | YearnDepositEvent
+  | YearnFactoryShutdownEvent
+  | YearnGovernanceTransferredEvent
+  | YearnNewVaultEvent
+  | YearnRemovedCustomProtocolFeeEvent
+  | YearnRoleSetEvent
+  | YearnShutdownEvent
+  | YearnStrategyChangedEvent
+  | YearnStrategyReportedEvent
+  | YearnTransferEvent
+  | YearnUpdateAccountantEvent
+  | YearnUpdateAutoAllocateEvent
+  | YearnUpdateCustomProtocolFeeEvent
+  | YearnUpdateDefaultQueueEvent
+  | YearnUpdateDepositHookEvent
+  | YearnUpdateDepositLimitEvent
+  | YearnUpdateFutureRoleManagerEvent
+  | YearnUpdateMinimumTotalIdleEvent
+  | YearnUpdatePausedEvent
+  | YearnUpdatePendingGovernanceEvent
+  | YearnUpdateProfitMaxUnlockTimeEvent
+  | YearnUpdateProtocolFeeBpsEvent
+  | YearnUpdateProtocolFeeRecipientEvent
+  | YearnUpdateRoleManagerEvent
+  | YearnUpdateTransferHookEvent
+  | YearnUpdateUseDefaultQueueEvent
+  | YearnUpdateWithdrawHookEvent
+  | YearnUpdatedMaxDebtForStrategyEvent
+  | YearnWithdrawEvent
+
 type Query {
   """
   Details of the borrowed amount of SPY in circulation with FUSD.
   """
   borrowDetails: [BorrowDetails!],
+
+  """
+  The same borrowing metrics as borrowDetails, returned as human-unit numbers.
+  """
+  borrowDetailsSupport: [BorrowDetailsSupport!]
 
   """
   Earn rewards details.
@@ -102,6 +1544,28 @@ type Query {
   The stability pool APR for the SPY asset for the last 30 days.
   """
   stabilityPoolApr: [Percent!]
+
+  """
+  Transactions involving address through an indexed event's sender/fromAddress
+  or receiver/toAddress field (case-insensitive address equality). This matches
+  event participants, not the transaction signer; emitterAddr alone is not a match.
+
+  Each result includes every indexed event sharing the matching transactionHash
+  and blockHash, including events that do not themselves contain the address.
+  A transaction is returned once even if multiple events or both sides match.
+
+  Filters apply to the address-matching events used to select transactions, not
+  to the complete event list returned for each selected transaction.
+  Results are ordered by blockNumber descending, then transactionHash and
+  blockHash ascending. limit must be positive and offset nonnegative; pagination
+  applies to transactions, not individual events.
+  """
+  supportTransactionsDetails(
+    address: Address!
+    filter: EventFilter
+    limit: Int! = 100
+    offset: Int! = 0
+  ): [SupportTransactionDetails!]!
 }
 
 type CreateAccountExec {
