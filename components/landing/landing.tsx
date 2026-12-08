@@ -3,7 +3,8 @@
 import Link from 'next/link';
 import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import { OpenPositionForm } from '../open-position-form';
-import { parseDisplayNumber, parseDisplayPercent, spyMarket, type FlorinMarkets } from '../../lib/florin-markets';
+import { MarketsClient } from '../markets-client';
+import { parseDisplayNumber, spyMarket, type FlorinMarkets } from '../../lib/florin-markets';
 import { useFlorinMarkets } from '../../lib/use-florin-markets';
 import { useSpyPrice } from '../../lib/use-spy-price';
 import { captureEvent } from '../../lib/analytics';
@@ -28,8 +29,6 @@ function big(n: number): string {
 	return `$${n.toFixed(0)}`;
 }
 
-const percent = (n: number | null) => (n === null ? '—' : `${(n * 100).toFixed(2)}%`);
-
 const FAUCET = 'https://faucet.florin.so';
 
 // Borrow-first landing: the real borrow form opens the page, and everything
@@ -39,7 +38,6 @@ export function Landing({ markets, initialSpyPrice }: { markets: FlorinMarkets; 
 	const live = useFlorinMarkets(markets);
 	const { borrow, earn } = spyMarket(live);
 	const { price } = useSpyPrice(initialSpyPrice);
-	const borrowRate = parseDisplayPercent(borrow?.avgRatePa);
 	const earnApr = aprFraction(earn?.apr7dAvg);
 	const deposited = parseDisplayNumber(borrow?.deposited);
 
@@ -47,11 +45,11 @@ export function Landing({ markets, initialSpyPrice }: { markets: FlorinMarkets; 
 		{ label: 'Collateral deposited', value: deposited !== null && price > 0 ? deposited * price : null, format: big },
 		{ label: 'FUSD borrowed', value: parseDisplayNumber(borrow?.debtIssued), format: big },
 		{ label: 'In the Stability Pool', value: parseDisplayNumber(earn?.poolSize), format: big },
-		{ label: 'Average borrow rate', value: borrowRate, format: (n) => percent(n) },
-		{ label: 'Earn APR, 7-day average', value: earnApr, format: (n) => percent(n) },
 	];
 
 	const faucetClick = (source: string) => () => captureEvent('faucet_link_clicked', { source, destination_host: 'faucet.florin.so' });
+	const productClick = (product: string, source: string, destination: string) => () =>
+		captureEvent('product_cta_clicked', { product, source, destination });
 	const borrowClick = (source: string) => (event: MouseEvent) => {
 		event.preventDefault();
 		captureEvent('product_cta_clicked', { product: 'borrow', source, destination: '#borrow' });
@@ -61,7 +59,7 @@ export function Landing({ markets, initialSpyPrice }: { markets: FlorinMarkets; 
 	return (
 		<div className={s.page}>
 			<section className={s.hero} id="borrow" aria-label="Borrow FUSD against SPY">
-				<OpenPositionForm initialMarkets={markets} showNotes={false} />
+				<OpenPositionForm initialMarkets={markets} showNotes={false} collapsible />
 				<div className={s.heroLinks}>
 					<a href={FAUCET} onClick={faucetClick('landing_hero')}>No SPY yet? Get 100 free testnet SPY ↗</a>
 					<a href="#calculators">See what you could earn ↓</a>
@@ -70,26 +68,47 @@ export function Landing({ markets, initialSpyPrice }: { markets: FlorinMarkets; 
 
 			<section className={s.section} aria-labelledby="landing-stats">
 				<div>
-					<p className={s.kicker}>Live on Robinhood Chain testnet</p>
 					<h2 className={s.h2} id="landing-stats">People are already borrowing.</h2>
+					<div className={s.ctaRow}>
+						<Link className={s.btn} href="/open" onClick={productClick('borrow', 'landing_stats', '/open')}>Start borrowing →</Link>
+					</div>
 				</div>
 				<Stats items={stats} />
 			</section>
 
+			<nav className="home-action-grid" aria-label="Products">
+				<Link href="/open" className="card home-action" onClick={productClick('borrow', 'landing_cards', '/open')}>
+					<span className="card__row">
+						<span className="card__title">Borrow</span>
+						<span className="card__arrow">→</span>
+					</span>
+					<span className="card__body">Mint FUSD against your collateral at whatever interest rate you want</span>
+				</Link>
+				<Link href="/multiply" className="card home-action" onClick={productClick('multiply', 'landing_cards', '/multiply')}>
+					<span className="card__row">
+						<span className="card__title">Multiply</span>
+						<span className="card__arrow">→</span>
+					</span>
+					<span className="card__body">Increase your exposure to tokenized equities and their dividends with a single click</span>
+				</Link>
+				<Link href="/stability" className="card home-action" onClick={productClick('earn', 'landing_cards', '/stability')}>
+					<span className="card__row">
+						<span className="card__title">Earn with FUSD</span>
+						<span className="card__arrow">→</span>
+					</span>
+					<span className="card__body">Deposit FUSD to earn protocol revenues and liquidation proceeds</span>
+				</Link>
+			</nav>
+
+			<MarketsClient initialData={markets} />
+
 			<section className={s.section} id="calculators" aria-labelledby="landing-calc">
-				<div>
-					<p className={s.kicker}>Calculators</p>
-					<h2 className={s.h2} id="landing-calc">Do the math before you connect.</h2>
-					<p className={s.sub}>Move the sliders to see what you could earn or multiply at today&apos;s numbers.</p>
-				</div>
+				<h2 className={s.h2} id="landing-calc">Do the math before you connect.</h2>
 				<Calculators spyPrice={price} earnApr={earnApr} />
 			</section>
 
 			<section className={s.section} aria-labelledby="landing-steps">
-				<div>
-					<p className={s.kicker}>Get started</p>
-					<h2 className={s.h2} id="landing-steps">Three steps. A few minutes.</h2>
-				</div>
+				<h2 className={s.h2} id="landing-steps">Three steps.</h2>
 				<ol className={s.steps}>
 					<li className={s.step}>
 						<span className={s.stepNum}>01</span>
@@ -112,20 +131,39 @@ export function Landing({ markets, initialSpyPrice }: { markets: FlorinMarkets; 
 						<h3>Earn or Multiply</h3>
 						<p>Put your FUSD to work in the Stability Pool, or turn your SPY into up to 6x SPY exposure.</p>
 						<div className={s.ctaRow}>
-							<Link className={`${s.btn} ${s.btnGhost}`} href="/stability" onClick={() => captureEvent('product_cta_clicked', { product: 'earn', source: 'landing_steps', destination: '/stability' })}>Earn</Link>
-							<Link className={`${s.btn} ${s.btnGhost}`} href="/multiply" onClick={() => captureEvent('product_cta_clicked', { product: 'multiply', source: 'landing_steps', destination: '/multiply' })}>Multiply</Link>
+							<Link className={`${s.btn} ${s.btnGhost}`} href="/stability" onClick={productClick('earn', 'landing_steps', '/stability')}>Earn</Link>
+							<Link className={`${s.btn} ${s.btnGhost}`} href="/multiply" onClick={productClick('multiply', 'landing_steps', '/multiply')}>Multiply</Link>
 						</div>
 					</li>
 				</ol>
 			</section>
 
-			<section className={s.closer} aria-labelledby="landing-closer">
-				<div className={s.paint} aria-hidden="true" />
-				<h2 className={s.title} id="landing-closer">Never sell a share.</h2>
-				<p className={s.lead}>Borrow dollars against your SPY in one transaction. Keep the upside and the dividends.</p>
-				<div className={s.ctaRow}>
-					<a className={`${s.btn} ${s.btnLight}`} href="#borrow" onClick={borrowClick('landing_closer')}>Borrow against SPY ↑</a>
-					<a className={`${s.btn} ${s.btnGlass}`} href={FAUCET} onClick={faucetClick('landing_closer')}>Get free testnet SPY ↗</a>
+			{/* The original home hero, kept as the closing band: same painting, scrim and copy. */}
+			<section className={`hero ${s.closer}`} aria-labelledby="landing-closer">
+				<div className="hero__bg" aria-hidden="true" />
+				<div className="hero__scrim" aria-hidden="true" />
+				<div className="hero__inner">
+					<span className="hero__badge">
+						Built on
+						<img className="hero__badge-logo" src="/robinhood-chain.svg" alt="Robinhood Chain" />
+					</span>
+					<h2 className="hero__title" id="landing-closer">Never sell a share.</h2>
+					<p className="hero__lead">
+						Florin is a lending market for tokenized equities. Deposit SPY as
+						collateral, mint FUSD, and borrow dollars without giving up your
+						position or the dividends it pays.
+					</p>
+					<div className="hero__cta">
+						<div className="hero__cta-row">
+							<a className="hero__btn hero__btn--solid" href="#borrow" onClick={borrowClick('landing_closer')}>Borrow</a>
+							<Link className="hero__btn hero__btn--ghost" href="/stability" onClick={productClick('earn', 'landing_closer', '/stability')}>Earn with FUSD</Link>
+							<a className="hero__btn hero__btn--faucet" href={FAUCET} onClick={faucetClick('landing_closer')}>
+								<span className="hero__btn-spark" aria-hidden="true">✦</span>
+								Florin SPY Faucet
+								<span className="hero__btn-arrow" aria-hidden="true">↗</span>
+							</a>
+						</div>
+					</div>
 				</div>
 			</section>
 		</div>
