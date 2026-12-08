@@ -9,12 +9,31 @@ import (
 	"strconv"
 )
 
+// Any indexed event belonging to a selected transaction. Use __typename and inline
+// fragments to select the fields of each concrete event type. Event ids are local
+// to their source table, not globally unique.
+type SupportTransactionEvent interface {
+	IsSupportTransactionEvent()
+}
+
 // Borrow details in circulation.
 type BorrowDetails struct {
 	Collateral *Collateral `json:"collateral"`
 	AvgRatePa  string      `json:"avgRatePa"`
 	Deposited  string      `json:"deposited"`
 	DebtIssued string      `json:"debtIssued"`
+}
+
+// Borrow details as human-unit numbers rather than formatted strings.
+// Float values are approximate and have no K, M or percent suffixes.
+type BorrowDetailsSupport struct {
+	Collateral *Collateral `json:"collateral"`
+	// Debt-weighted annual interest rate in percentage points.
+	AvgRatePa float64 `json:"avgRatePa"`
+	// Deposited collateral in whole-token units (raw amount divided by 1e18).
+	Deposited float64 `json:"deposited"`
+	// Issued FUSD in whole-token units (raw amount divided by 1e18).
+	DebtIssued float64 `json:"debtIssued"`
 }
 
 type Collateral struct {
@@ -45,6 +64,16 @@ type EarnRewards struct {
 	Coverage  string `json:"coverage"`
 }
 
+// Filters for selecting support transactions. Provided filters are combined with AND;
+// block-number bounds are inclusive.
+type EventFilter struct {
+	EmitterAddr     *string `json:"emitterAddr,omitempty"`
+	BlockHash       *string `json:"blockHash,omitempty"`
+	TransactionHash *string `json:"transactionHash,omitempty"`
+	FromBlock       *int    `json:"fromBlock,omitempty"`
+	ToBlock         *int    `json:"toBlock,omitempty"`
+}
+
 type FlorinOpenPosition struct {
 	Owner string `json:"owner"`
 	// The asset to start the open position interaction from. At first, this will convert using
@@ -66,6 +95,857 @@ type FlorinOpenPosition struct {
 type FlorinOpenPositionResult struct {
 	Hash string `json:"hash"`
 }
+
+// Event row from liquity_events_active_pool_address_added.
+type LiquityActivePoolAddressAddedEvent struct {
+	ID                   int     `json:"id"`
+	CreatedBy            *string `json:"createdBy,omitempty"`
+	BlockHash            string  `json:"blockHash"`
+	TransactionHash      string  `json:"transactionHash"`
+	BlockNumber          int     `json:"blockNumber"`
+	EmitterAddr          string  `json:"emitterAddr"`
+	NewActivePoolAddress string  `json:"newActivePoolAddress"`
+}
+
+func (LiquityActivePoolAddressAddedEvent) IsSupportTransactionEvent() {}
+
+// Event row from liquity_events_active_pool_address_changed.
+type LiquityActivePoolAddressChangedEvent struct {
+	ID                   int     `json:"id"`
+	CreatedBy            *string `json:"createdBy,omitempty"`
+	BlockHash            string  `json:"blockHash"`
+	TransactionHash      string  `json:"transactionHash"`
+	BlockNumber          int     `json:"blockNumber"`
+	EmitterAddr          string  `json:"emitterAddr"`
+	NewActivePoolAddress string  `json:"newActivePoolAddress"`
+}
+
+func (LiquityActivePoolAddressChangedEvent) IsSupportTransactionEvent() {}
+
+// Event row from liquity_events_active_pool_bold_debt_updated.
+type LiquityActivePoolBoldDebtUpdatedEvent struct {
+	ID              int     `json:"id"`
+	CreatedBy       *string `json:"createdBy,omitempty"`
+	BlockHash       string  `json:"blockHash"`
+	TransactionHash string  `json:"transactionHash"`
+	BlockNumber     int     `json:"blockNumber"`
+	EmitterAddr     string  `json:"emitterAddr"`
+	RecordedDebtSum string  `json:"recordedDebtSum"`
+}
+
+func (LiquityActivePoolBoldDebtUpdatedEvent) IsSupportTransactionEvent() {}
+
+// Event row from liquity_events_active_pool_coll_balance_updated.
+type LiquityActivePoolCollBalanceUpdatedEvent struct {
+	ID              int     `json:"id"`
+	CreatedBy       *string `json:"createdBy,omitempty"`
+	BlockHash       string  `json:"blockHash"`
+	TransactionHash string  `json:"transactionHash"`
+	BlockNumber     int     `json:"blockNumber"`
+	EmitterAddr     string  `json:"emitterAddr"`
+	CollBalance     string  `json:"collBalance"`
+}
+
+func (LiquityActivePoolCollBalanceUpdatedEvent) IsSupportTransactionEvent() {}
+
+// Event row from liquity_events_add_manager_updated.
+type LiquityAddManagerUpdatedEvent struct {
+	ID              int     `json:"id"`
+	CreatedBy       *string `json:"createdBy,omitempty"`
+	BlockHash       string  `json:"blockHash"`
+	TransactionHash string  `json:"transactionHash"`
+	BlockNumber     int     `json:"blockNumber"`
+	EmitterAddr     string  `json:"emitterAddr"`
+	TroveID         string  `json:"troveId"`
+	NewAddManager   string  `json:"newAddManager"`
+}
+
+func (LiquityAddManagerUpdatedEvent) IsSupportTransactionEvent() {}
+
+// Event row from liquity_events_b_updated.
+type LiquityBUpdatedEvent struct {
+	ID              int     `json:"id"`
+	CreatedBy       *string `json:"createdBy,omitempty"`
+	BlockHash       string  `json:"blockHash"`
+	TransactionHash string  `json:"transactionHash"`
+	BlockNumber     int     `json:"blockNumber"`
+	EmitterAddr     string  `json:"emitterAddr"`
+	B               string  `json:"b"`
+	Scale           string  `json:"scale"`
+}
+
+func (LiquityBUpdatedEvent) IsSupportTransactionEvent() {}
+
+// Event row from liquity_events_base_rate_updated.
+type LiquityBaseRateUpdatedEvent struct {
+	ID              int     `json:"id"`
+	CreatedBy       *string `json:"createdBy,omitempty"`
+	BlockHash       string  `json:"blockHash"`
+	TransactionHash string  `json:"transactionHash"`
+	BlockNumber     int     `json:"blockNumber"`
+	EmitterAddr     string  `json:"emitterAddr"`
+	BaseRate        string  `json:"baseRate"`
+}
+
+func (LiquityBaseRateUpdatedEvent) IsSupportTransactionEvent() {}
+
+// Event row from liquity_events_batch_updated.
+type LiquityBatchUpdatedEvent struct {
+	ID                         int     `json:"id"`
+	CreatedBy                  *string `json:"createdBy,omitempty"`
+	BlockHash                  string  `json:"blockHash"`
+	TransactionHash            string  `json:"transactionHash"`
+	BlockNumber                int     `json:"blockNumber"`
+	EmitterAddr                string  `json:"emitterAddr"`
+	InterestBatchManager       string  `json:"interestBatchManager"`
+	Operation                  int     `json:"operation"`
+	Debt                       string  `json:"debt"`
+	Coll                       string  `json:"coll"`
+	AnnualInterestRate         string  `json:"annualInterestRate"`
+	AnnualManagementFee        string  `json:"annualManagementFee"`
+	TotalDebtShares            string  `json:"totalDebtShares"`
+	DebtIncreaseFromUpfrontFee string  `json:"debtIncreaseFromUpfrontFee"`
+}
+
+func (LiquityBatchUpdatedEvent) IsSupportTransactionEvent() {}
+
+// Event row from liquity_events_batched_trove_updated.
+type LiquityBatchedTroveUpdatedEvent struct {
+	ID                        int     `json:"id"`
+	CreatedBy                 *string `json:"createdBy,omitempty"`
+	BlockHash                 string  `json:"blockHash"`
+	TransactionHash           string  `json:"transactionHash"`
+	BlockNumber               int     `json:"blockNumber"`
+	EmitterAddr               string  `json:"emitterAddr"`
+	TroveID                   string  `json:"troveId"`
+	InterestBatchManager      string  `json:"interestBatchManager"`
+	BatchDebtShares           string  `json:"batchDebtShares"`
+	Coll                      string  `json:"coll"`
+	Stake                     string  `json:"stake"`
+	SnapshotOfTotalCollRedist string  `json:"snapshotOfTotalCollRedist"`
+	SnapshotOfTotalDebtRedist string  `json:"snapshotOfTotalDebtRedist"`
+}
+
+func (LiquityBatchedTroveUpdatedEvent) IsSupportTransactionEvent() {}
+
+// Event row from liquity_events_bold_token_address_changed.
+type LiquityBoldTokenAddressChangedEvent struct {
+	ID                  int     `json:"id"`
+	CreatedBy           *string `json:"createdBy,omitempty"`
+	BlockHash           string  `json:"blockHash"`
+	TransactionHash     string  `json:"transactionHash"`
+	BlockNumber         int     `json:"blockNumber"`
+	EmitterAddr         string  `json:"emitterAddr"`
+	NewBoldTokenAddress string  `json:"newBoldTokenAddress"`
+}
+
+func (LiquityBoldTokenAddressChangedEvent) IsSupportTransactionEvent() {}
+
+// Event row from liquity_events_bold_token_approval.
+type LiquityBoldTokenApprovalEvent struct {
+	ID              int     `json:"id"`
+	CreatedBy       *string `json:"createdBy,omitempty"`
+	BlockHash       string  `json:"blockHash"`
+	TransactionHash string  `json:"transactionHash"`
+	BlockNumber     int     `json:"blockNumber"`
+	EmitterAddr     string  `json:"emitterAddr"`
+	Owner           string  `json:"owner"`
+	Spender         string  `json:"spender"`
+	Value           string  `json:"value"`
+}
+
+func (LiquityBoldTokenApprovalEvent) IsSupportTransactionEvent() {}
+
+// Event row from liquity_events_bold_token_transfer.
+type LiquityBoldTokenTransferEvent struct {
+	ID              int     `json:"id"`
+	CreatedBy       *string `json:"createdBy,omitempty"`
+	BlockHash       string  `json:"blockHash"`
+	TransactionHash string  `json:"transactionHash"`
+	BlockNumber     int     `json:"blockNumber"`
+	EmitterAddr     string  `json:"emitterAddr"`
+	FromAddress     string  `json:"fromAddress"`
+	ToAddress       string  `json:"toAddress"`
+	Value           string  `json:"value"`
+}
+
+func (LiquityBoldTokenTransferEvent) IsSupportTransactionEvent() {}
+
+// Event row from liquity_events_borrower_operations_address_added.
+type LiquityBorrowerOperationsAddressAddedEvent struct {
+	ID                           int     `json:"id"`
+	CreatedBy                    *string `json:"createdBy,omitempty"`
+	BlockHash                    string  `json:"blockHash"`
+	TransactionHash              string  `json:"transactionHash"`
+	BlockNumber                  int     `json:"blockNumber"`
+	EmitterAddr                  string  `json:"emitterAddr"`
+	NewBorrowerOperationsAddress string  `json:"newBorrowerOperationsAddress"`
+}
+
+func (LiquityBorrowerOperationsAddressAddedEvent) IsSupportTransactionEvent() {}
+
+// Event row from liquity_events_borrower_operations_address_changed.
+type LiquityBorrowerOperationsAddressChangedEvent struct {
+	ID                           int     `json:"id"`
+	CreatedBy                    *string `json:"createdBy,omitempty"`
+	BlockHash                    string  `json:"blockHash"`
+	TransactionHash              string  `json:"transactionHash"`
+	BlockNumber                  int     `json:"blockNumber"`
+	EmitterAddr                  string  `json:"emitterAddr"`
+	NewBorrowerOperationsAddress string  `json:"newBorrowerOperationsAddress"`
+}
+
+func (LiquityBorrowerOperationsAddressChangedEvent) IsSupportTransactionEvent() {}
+
+// Event row from liquity_events_coll_balance_updated.
+type LiquityCollBalanceUpdatedEvent struct {
+	ID              int     `json:"id"`
+	CreatedBy       *string `json:"createdBy,omitempty"`
+	BlockHash       string  `json:"blockHash"`
+	TransactionHash string  `json:"transactionHash"`
+	BlockNumber     int     `json:"blockNumber"`
+	EmitterAddr     string  `json:"emitterAddr"`
+	Account         string  `json:"account"`
+	NewBalance      string  `json:"newBalance"`
+}
+
+func (LiquityCollBalanceUpdatedEvent) IsSupportTransactionEvent() {}
+
+// Event row from liquity_events_coll_sent.
+type LiquityCollSentEvent struct {
+	ID              int     `json:"id"`
+	CreatedBy       *string `json:"createdBy,omitempty"`
+	BlockHash       string  `json:"blockHash"`
+	TransactionHash string  `json:"transactionHash"`
+	BlockNumber     int     `json:"blockNumber"`
+	EmitterAddr     string  `json:"emitterAddr"`
+	ToAddress       string  `json:"toAddress"`
+	Amount          string  `json:"amount"`
+}
+
+func (LiquityCollSentEvent) IsSupportTransactionEvent() {}
+
+// Event row from liquity_events_coll_surplus_pool_address_changed.
+type LiquityCollSurplusPoolAddressChangedEvent struct {
+	ID                     int     `json:"id"`
+	CreatedBy              *string `json:"createdBy,omitempty"`
+	BlockHash              string  `json:"blockHash"`
+	TransactionHash        string  `json:"transactionHash"`
+	BlockNumber            int     `json:"blockNumber"`
+	EmitterAddr            string  `json:"emitterAddr"`
+	CollSurplusPoolAddress string  `json:"collSurplusPoolAddress"`
+}
+
+func (LiquityCollSurplusPoolAddressChangedEvent) IsSupportTransactionEvent() {}
+
+// Event row from liquity_events_coll_token_address_changed.
+type LiquityCollTokenAddressChangedEvent struct {
+	ID                  int     `json:"id"`
+	CreatedBy           *string `json:"createdBy,omitempty"`
+	BlockHash           string  `json:"blockHash"`
+	TransactionHash     string  `json:"transactionHash"`
+	BlockNumber         int     `json:"blockNumber"`
+	EmitterAddr         string  `json:"emitterAddr"`
+	NewCollTokenAddress string  `json:"newCollTokenAddress"`
+}
+
+func (LiquityCollTokenAddressChangedEvent) IsSupportTransactionEvent() {}
+
+// Event row from liquity_events_collateral_registry_address_changed.
+type LiquityCollateralRegistryAddressChangedEvent struct {
+	ID                        int     `json:"id"`
+	CreatedBy                 *string `json:"createdBy,omitempty"`
+	BlockHash                 string  `json:"blockHash"`
+	TransactionHash           string  `json:"transactionHash"`
+	BlockNumber               int     `json:"blockNumber"`
+	EmitterAddr               string  `json:"emitterAddr"`
+	CollateralRegistryAddress string  `json:"collateralRegistryAddress"`
+}
+
+func (LiquityCollateralRegistryAddressChangedEvent) IsSupportTransactionEvent() {}
+
+// Event row from liquity_events_default_pool_address_changed.
+type LiquityDefaultPoolAddressChangedEvent struct {
+	ID                    int     `json:"id"`
+	CreatedBy             *string `json:"createdBy,omitempty"`
+	BlockHash             string  `json:"blockHash"`
+	TransactionHash       string  `json:"transactionHash"`
+	BlockNumber           int     `json:"blockNumber"`
+	EmitterAddr           string  `json:"emitterAddr"`
+	NewDefaultPoolAddress string  `json:"newDefaultPoolAddress"`
+}
+
+func (LiquityDefaultPoolAddressChangedEvent) IsSupportTransactionEvent() {}
+
+// Event row from liquity_events_default_pool_bold_debt_updated.
+type LiquityDefaultPoolBoldDebtUpdatedEvent struct {
+	ID              int     `json:"id"`
+	CreatedBy       *string `json:"createdBy,omitempty"`
+	BlockHash       string  `json:"blockHash"`
+	TransactionHash string  `json:"transactionHash"`
+	BlockNumber     int     `json:"blockNumber"`
+	EmitterAddr     string  `json:"emitterAddr"`
+	BoldDebt        string  `json:"boldDebt"`
+}
+
+func (LiquityDefaultPoolBoldDebtUpdatedEvent) IsSupportTransactionEvent() {}
+
+// Event row from liquity_events_default_pool_coll_balance_updated.
+type LiquityDefaultPoolCollBalanceUpdatedEvent struct {
+	ID              int     `json:"id"`
+	CreatedBy       *string `json:"createdBy,omitempty"`
+	BlockHash       string  `json:"blockHash"`
+	TransactionHash string  `json:"transactionHash"`
+	BlockNumber     int     `json:"blockNumber"`
+	EmitterAddr     string  `json:"emitterAddr"`
+	CollBalance     string  `json:"collBalance"`
+}
+
+func (LiquityDefaultPoolCollBalanceUpdatedEvent) IsSupportTransactionEvent() {}
+
+// Event row from liquity_events_deposit_operation.
+type LiquityDepositOperationEvent struct {
+	ID                            int     `json:"id"`
+	CreatedBy                     *string `json:"createdBy,omitempty"`
+	BlockHash                     string  `json:"blockHash"`
+	TransactionHash               string  `json:"transactionHash"`
+	BlockNumber                   int     `json:"blockNumber"`
+	EmitterAddr                   string  `json:"emitterAddr"`
+	Depositor                     string  `json:"depositor"`
+	Operation                     int     `json:"operation"`
+	DepositLossSinceLastOperation string  `json:"depositLossSinceLastOperation"`
+	TopUpOrWithdrawal             string  `json:"topUpOrWithdrawal"`
+	YieldGainSinceLastOperation   string  `json:"yieldGainSinceLastOperation"`
+	YieldGainClaimed              string  `json:"yieldGainClaimed"`
+	EthGainSinceLastOperation     string  `json:"ethGainSinceLastOperation"`
+	EthGainClaimed                string  `json:"ethGainClaimed"`
+}
+
+func (LiquityDepositOperationEvent) IsSupportTransactionEvent() {}
+
+// Event row from liquity_events_deposit_updated.
+type LiquityDepositUpdatedEvent struct {
+	ID              int     `json:"id"`
+	CreatedBy       *string `json:"createdBy,omitempty"`
+	BlockHash       string  `json:"blockHash"`
+	TransactionHash string  `json:"transactionHash"`
+	BlockNumber     int     `json:"blockNumber"`
+	EmitterAddr     string  `json:"emitterAddr"`
+	Depositor       string  `json:"depositor"`
+	NewDeposit      string  `json:"newDeposit"`
+	StashedColl     string  `json:"stashedColl"`
+	SnapshotP       string  `json:"snapshotP"`
+	SnapshotS       string  `json:"snapshotS"`
+	SnapshotB       string  `json:"snapshotB"`
+	SnapshotScale   string  `json:"snapshotScale"`
+}
+
+func (LiquityDepositUpdatedEvent) IsSupportTransactionEvent() {}
+
+// Event row from liquity_events_gas_pool_address_changed.
+type LiquityGasPoolAddressChangedEvent struct {
+	ID              int     `json:"id"`
+	CreatedBy       *string `json:"createdBy,omitempty"`
+	BlockHash       string  `json:"blockHash"`
+	TransactionHash string  `json:"transactionHash"`
+	BlockNumber     int     `json:"blockNumber"`
+	EmitterAddr     string  `json:"emitterAddr"`
+	GasPoolAddress  string  `json:"gasPoolAddress"`
+}
+
+func (LiquityGasPoolAddressChangedEvent) IsSupportTransactionEvent() {}
+
+// Event row from liquity_events_hint_helpers_address_changed.
+type LiquityHintHelpersAddressChangedEvent struct {
+	ID                 int     `json:"id"`
+	CreatedBy          *string `json:"createdBy,omitempty"`
+	BlockHash          string  `json:"blockHash"`
+	TransactionHash    string  `json:"transactionHash"`
+	BlockNumber        int     `json:"blockNumber"`
+	EmitterAddr        string  `json:"emitterAddr"`
+	HintHelpersAddress string  `json:"hintHelpersAddress"`
+}
+
+func (LiquityHintHelpersAddressChangedEvent) IsSupportTransactionEvent() {}
+
+// Event row from liquity_events_interest_router_address_changed.
+type LiquityInterestRouterAddressChangedEvent struct {
+	ID                    int     `json:"id"`
+	CreatedBy             *string `json:"createdBy,omitempty"`
+	BlockHash             string  `json:"blockHash"`
+	TransactionHash       string  `json:"transactionHash"`
+	BlockNumber           int     `json:"blockNumber"`
+	EmitterAddr           string  `json:"emitterAddr"`
+	InterestRouterAddress string  `json:"interestRouterAddress"`
+}
+
+func (LiquityInterestRouterAddressChangedEvent) IsSupportTransactionEvent() {}
+
+// Event row from liquity_events_last_fee_op_time_updated.
+type LiquityLastFeeOpTimeUpdatedEvent struct {
+	ID              int     `json:"id"`
+	CreatedBy       *string `json:"createdBy,omitempty"`
+	BlockHash       string  `json:"blockHash"`
+	TransactionHash string  `json:"transactionHash"`
+	BlockNumber     int     `json:"blockNumber"`
+	EmitterAddr     string  `json:"emitterAddr"`
+	LastFeeOpTime   string  `json:"lastFeeOpTime"`
+}
+
+func (LiquityLastFeeOpTimeUpdatedEvent) IsSupportTransactionEvent() {}
+
+// Event row from liquity_events_last_good_price_updated.
+type LiquityLastGoodPriceUpdatedEvent struct {
+	ID              int     `json:"id"`
+	CreatedBy       *string `json:"createdBy,omitempty"`
+	BlockHash       string  `json:"blockHash"`
+	TransactionHash string  `json:"transactionHash"`
+	BlockNumber     int     `json:"blockNumber"`
+	EmitterAddr     string  `json:"emitterAddr"`
+	LastGoodPrice   string  `json:"lastGoodPrice"`
+}
+
+func (LiquityLastGoodPriceUpdatedEvent) IsSupportTransactionEvent() {}
+
+// Event row from liquity_events_liquidation.
+type LiquityLiquidationEvent struct {
+	ID                  int     `json:"id"`
+	CreatedBy           *string `json:"createdBy,omitempty"`
+	BlockHash           string  `json:"blockHash"`
+	TransactionHash     string  `json:"transactionHash"`
+	BlockNumber         int     `json:"blockNumber"`
+	EmitterAddr         string  `json:"emitterAddr"`
+	DebtOffsetBySp      string  `json:"debtOffsetBySp"`
+	DebtRedistributed   string  `json:"debtRedistributed"`
+	BoldGasCompensation string  `json:"boldGasCompensation"`
+	CollGasCompensation string  `json:"collGasCompensation"`
+	CollSentToSp        string  `json:"collSentToSp"`
+	CollRedistributed   string  `json:"collRedistributed"`
+	CollSurplus         string  `json:"collSurplus"`
+	LEth                string  `json:"lEth"`
+	LBoldDebt           string  `json:"lBoldDebt"`
+	Price               string  `json:"price"`
+}
+
+func (LiquityLiquidationEvent) IsSupportTransactionEvent() {}
+
+// Event row from liquity_events_metadata_nft_address_changed.
+type LiquityMetadataNftAddressChangedEvent struct {
+	ID                 int     `json:"id"`
+	CreatedBy          *string `json:"createdBy,omitempty"`
+	BlockHash          string  `json:"blockHash"`
+	TransactionHash    string  `json:"transactionHash"`
+	BlockNumber        int     `json:"blockNumber"`
+	EmitterAddr        string  `json:"emitterAddr"`
+	MetadataNftAddress string  `json:"metadataNftAddress"`
+}
+
+func (LiquityMetadataNftAddressChangedEvent) IsSupportTransactionEvent() {}
+
+// Event row from liquity_events_multi_trove_getter_address_changed.
+type LiquityMultiTroveGetterAddressChangedEvent struct {
+	ID                      int     `json:"id"`
+	CreatedBy               *string `json:"createdBy,omitempty"`
+	BlockHash               string  `json:"blockHash"`
+	TransactionHash         string  `json:"transactionHash"`
+	BlockNumber             int     `json:"blockNumber"`
+	EmitterAddr             string  `json:"emitterAddr"`
+	MultiTroveGetterAddress string  `json:"multiTroveGetterAddress"`
+}
+
+func (LiquityMultiTroveGetterAddressChangedEvent) IsSupportTransactionEvent() {}
+
+// Event row from liquity_events_operation_cancelled.
+type LiquityOperationCancelledEvent struct {
+	ID              int     `json:"id"`
+	CreatedBy       *string `json:"createdBy,omitempty"`
+	BlockHash       string  `json:"blockHash"`
+	TransactionHash string  `json:"transactionHash"`
+	BlockNumber     int     `json:"blockNumber"`
+	EmitterAddr     string  `json:"emitterAddr"`
+	Digest          string  `json:"digest"`
+}
+
+func (LiquityOperationCancelledEvent) IsSupportTransactionEvent() {}
+
+// Event row from liquity_events_operation_executed.
+type LiquityOperationExecutedEvent struct {
+	ID              int     `json:"id"`
+	CreatedBy       *string `json:"createdBy,omitempty"`
+	BlockHash       string  `json:"blockHash"`
+	TransactionHash string  `json:"transactionHash"`
+	BlockNumber     int     `json:"blockNumber"`
+	EmitterAddr     string  `json:"emitterAddr"`
+	Digest          string  `json:"digest"`
+}
+
+func (LiquityOperationExecutedEvent) IsSupportTransactionEvent() {}
+
+// Event row from liquity_events_operation_queued.
+type LiquityOperationQueuedEvent struct {
+	ID              int     `json:"id"`
+	CreatedBy       *string `json:"createdBy,omitempty"`
+	BlockHash       string  `json:"blockHash"`
+	TransactionHash string  `json:"transactionHash"`
+	BlockNumber     int     `json:"blockNumber"`
+	EmitterAddr     string  `json:"emitterAddr"`
+	Digest          string  `json:"digest"`
+}
+
+func (LiquityOperationQueuedEvent) IsSupportTransactionEvent() {}
+
+// Event row from liquity_events_ownership_transferred.
+type LiquityOwnershipTransferredEvent struct {
+	ID              int     `json:"id"`
+	CreatedBy       *string `json:"createdBy,omitempty"`
+	BlockHash       string  `json:"blockHash"`
+	TransactionHash string  `json:"transactionHash"`
+	BlockNumber     int     `json:"blockNumber"`
+	EmitterAddr     string  `json:"emitterAddr"`
+	PreviousOwner   string  `json:"previousOwner"`
+	NewOwner        string  `json:"newOwner"`
+}
+
+func (LiquityOwnershipTransferredEvent) IsSupportTransactionEvent() {}
+
+// Event row from liquity_events_p_updated.
+type LiquityPUpdatedEvent struct {
+	ID              int     `json:"id"`
+	CreatedBy       *string `json:"createdBy,omitempty"`
+	BlockHash       string  `json:"blockHash"`
+	TransactionHash string  `json:"transactionHash"`
+	BlockNumber     int     `json:"blockNumber"`
+	EmitterAddr     string  `json:"emitterAddr"`
+	P               string  `json:"p"`
+}
+
+func (LiquityPUpdatedEvent) IsSupportTransactionEvent() {}
+
+// Event row from liquity_events_price_feed_address_changed.
+type LiquityPriceFeedAddressChangedEvent struct {
+	ID                  int     `json:"id"`
+	CreatedBy           *string `json:"createdBy,omitempty"`
+	BlockHash           string  `json:"blockHash"`
+	TransactionHash     string  `json:"transactionHash"`
+	BlockNumber         int     `json:"blockNumber"`
+	EmitterAddr         string  `json:"emitterAddr"`
+	NewPriceFeedAddress string  `json:"newPriceFeedAddress"`
+}
+
+func (LiquityPriceFeedAddressChangedEvent) IsSupportTransactionEvent() {}
+
+// Event row from liquity_events_redemption.
+type LiquityRedemptionEvent struct {
+	ID                  int     `json:"id"`
+	CreatedBy           *string `json:"createdBy,omitempty"`
+	BlockHash           string  `json:"blockHash"`
+	TransactionHash     string  `json:"transactionHash"`
+	BlockNumber         int     `json:"blockNumber"`
+	EmitterAddr         string  `json:"emitterAddr"`
+	AttemptedBoldAmount string  `json:"attemptedBoldAmount"`
+	ActualBoldAmount    string  `json:"actualBoldAmount"`
+	EthSent             string  `json:"ethSent"`
+	EthFee              string  `json:"ethFee"`
+	Price               string  `json:"price"`
+	RedemptionPrice     string  `json:"redemptionPrice"`
+}
+
+func (LiquityRedemptionEvent) IsSupportTransactionEvent() {}
+
+// Event row from liquity_events_redemption_fee_paid_to_trove.
+type LiquityRedemptionFeePaidToTroveEvent struct {
+	ID              int     `json:"id"`
+	CreatedBy       *string `json:"createdBy,omitempty"`
+	BlockHash       string  `json:"blockHash"`
+	TransactionHash string  `json:"transactionHash"`
+	BlockNumber     int     `json:"blockNumber"`
+	EmitterAddr     string  `json:"emitterAddr"`
+	TroveID         string  `json:"troveId"`
+	EthFee          string  `json:"ethFee"`
+}
+
+func (LiquityRedemptionFeePaidToTroveEvent) IsSupportTransactionEvent() {}
+
+// Event row from liquity_events_remove_manager_and_receiver_updated.
+type LiquityRemoveManagerAndReceiverUpdatedEvent struct {
+	ID               int     `json:"id"`
+	CreatedBy        *string `json:"createdBy,omitempty"`
+	BlockHash        string  `json:"blockHash"`
+	TransactionHash  string  `json:"transactionHash"`
+	BlockNumber      int     `json:"blockNumber"`
+	EmitterAddr      string  `json:"emitterAddr"`
+	TroveID          string  `json:"troveId"`
+	NewRemoveManager string  `json:"newRemoveManager"`
+	NewReceiver      string  `json:"newReceiver"`
+}
+
+func (LiquityRemoveManagerAndReceiverUpdatedEvent) IsSupportTransactionEvent() {}
+
+// Event row from liquity_events_s_updated.
+type LiquitySUpdatedEvent struct {
+	ID              int     `json:"id"`
+	CreatedBy       *string `json:"createdBy,omitempty"`
+	BlockHash       string  `json:"blockHash"`
+	TransactionHash string  `json:"transactionHash"`
+	BlockNumber     int     `json:"blockNumber"`
+	EmitterAddr     string  `json:"emitterAddr"`
+	S               string  `json:"s"`
+	Scale           string  `json:"scale"`
+}
+
+func (LiquitySUpdatedEvent) IsSupportTransactionEvent() {}
+
+// Event row from liquity_events_scale_updated.
+type LiquityScaleUpdatedEvent struct {
+	ID              int     `json:"id"`
+	CreatedBy       *string `json:"createdBy,omitempty"`
+	BlockHash       string  `json:"blockHash"`
+	TransactionHash string  `json:"transactionHash"`
+	BlockNumber     int     `json:"blockNumber"`
+	EmitterAddr     string  `json:"emitterAddr"`
+	CurrentScale    string  `json:"currentScale"`
+}
+
+func (LiquityScaleUpdatedEvent) IsSupportTransactionEvent() {}
+
+// Event row from liquity_events_shut_down_from_oracle_failure.
+type LiquityShutDownFromOracleFailureEvent struct {
+	ID               int     `json:"id"`
+	CreatedBy        *string `json:"createdBy,omitempty"`
+	BlockHash        string  `json:"blockHash"`
+	TransactionHash  string  `json:"transactionHash"`
+	BlockNumber      int     `json:"blockNumber"`
+	EmitterAddr      string  `json:"emitterAddr"`
+	FailedOracleAddr string  `json:"failedOracleAddr"`
+}
+
+func (LiquityShutDownFromOracleFailureEvent) IsSupportTransactionEvent() {}
+
+// Event row from liquity_events_sorted_troves_address_changed.
+type LiquitySortedTrovesAddressChangedEvent struct {
+	ID                  int     `json:"id"`
+	CreatedBy           *string `json:"createdBy,omitempty"`
+	BlockHash           string  `json:"blockHash"`
+	TransactionHash     string  `json:"transactionHash"`
+	BlockNumber         int     `json:"blockNumber"`
+	EmitterAddr         string  `json:"emitterAddr"`
+	SortedTrovesAddress string  `json:"sortedTrovesAddress"`
+}
+
+func (LiquitySortedTrovesAddressChangedEvent) IsSupportTransactionEvent() {}
+
+// Event row from liquity_events_stability_pool_address_added.
+type LiquityStabilityPoolAddressAddedEvent struct {
+	ID                      int     `json:"id"`
+	CreatedBy               *string `json:"createdBy,omitempty"`
+	BlockHash               string  `json:"blockHash"`
+	TransactionHash         string  `json:"transactionHash"`
+	BlockNumber             int     `json:"blockNumber"`
+	EmitterAddr             string  `json:"emitterAddr"`
+	NewStabilityPoolAddress string  `json:"newStabilityPoolAddress"`
+}
+
+func (LiquityStabilityPoolAddressAddedEvent) IsSupportTransactionEvent() {}
+
+// Event row from liquity_events_stability_pool_address_changed.
+type LiquityStabilityPoolAddressChangedEvent struct {
+	ID                   int     `json:"id"`
+	CreatedBy            *string `json:"createdBy,omitempty"`
+	BlockHash            string  `json:"blockHash"`
+	TransactionHash      string  `json:"transactionHash"`
+	BlockNumber          int     `json:"blockNumber"`
+	EmitterAddr          string  `json:"emitterAddr"`
+	StabilityPoolAddress string  `json:"stabilityPoolAddress"`
+}
+
+func (LiquityStabilityPoolAddressChangedEvent) IsSupportTransactionEvent() {}
+
+// Event row from liquity_events_stability_pool_bold_balance_updated.
+type LiquityStabilityPoolBoldBalanceUpdatedEvent struct {
+	ID              int     `json:"id"`
+	CreatedBy       *string `json:"createdBy,omitempty"`
+	BlockHash       string  `json:"blockHash"`
+	TransactionHash string  `json:"transactionHash"`
+	BlockNumber     int     `json:"blockNumber"`
+	EmitterAddr     string  `json:"emitterAddr"`
+	NewBalance      string  `json:"newBalance"`
+}
+
+func (LiquityStabilityPoolBoldBalanceUpdatedEvent) IsSupportTransactionEvent() {}
+
+// Event row from liquity_events_stability_pool_coll_balance_updated.
+type LiquityStabilityPoolCollBalanceUpdatedEvent struct {
+	ID              int     `json:"id"`
+	CreatedBy       *string `json:"createdBy,omitempty"`
+	BlockHash       string  `json:"blockHash"`
+	TransactionHash string  `json:"transactionHash"`
+	BlockNumber     int     `json:"blockNumber"`
+	EmitterAddr     string  `json:"emitterAddr"`
+	NewBalance      string  `json:"newBalance"`
+}
+
+func (LiquityStabilityPoolCollBalanceUpdatedEvent) IsSupportTransactionEvent() {}
+
+// Event row from liquity_events_storage_wiped.
+type LiquityStorageWipedEvent struct {
+	ID              int     `json:"id"`
+	CreatedBy       *string `json:"createdBy,omitempty"`
+	BlockHash       string  `json:"blockHash"`
+	TransactionHash string  `json:"transactionHash"`
+	BlockNumber     int     `json:"blockNumber"`
+	EmitterAddr     string  `json:"emitterAddr"`
+}
+
+func (LiquityStorageWipedEvent) IsSupportTransactionEvent() {}
+
+// Event row from liquity_events_trove_manager_address_added.
+type LiquityTroveManagerAddressAddedEvent struct {
+	ID                     int     `json:"id"`
+	CreatedBy              *string `json:"createdBy,omitempty"`
+	BlockHash              string  `json:"blockHash"`
+	TransactionHash        string  `json:"transactionHash"`
+	BlockNumber            int     `json:"blockNumber"`
+	EmitterAddr            string  `json:"emitterAddr"`
+	NewTroveManagerAddress string  `json:"newTroveManagerAddress"`
+}
+
+func (LiquityTroveManagerAddressAddedEvent) IsSupportTransactionEvent() {}
+
+// Event row from liquity_events_trove_manager_address_changed.
+type LiquityTroveManagerAddressChangedEvent struct {
+	ID                     int     `json:"id"`
+	CreatedBy              *string `json:"createdBy,omitempty"`
+	BlockHash              string  `json:"blockHash"`
+	TransactionHash        string  `json:"transactionHash"`
+	BlockNumber            int     `json:"blockNumber"`
+	EmitterAddr            string  `json:"emitterAddr"`
+	NewTroveManagerAddress string  `json:"newTroveManagerAddress"`
+}
+
+func (LiquityTroveManagerAddressChangedEvent) IsSupportTransactionEvent() {}
+
+// Event row from liquity_events_trove_nft_address_changed.
+type LiquityTroveNftAddressChangedEvent struct {
+	ID                 int     `json:"id"`
+	CreatedBy          *string `json:"createdBy,omitempty"`
+	BlockHash          string  `json:"blockHash"`
+	TransactionHash    string  `json:"transactionHash"`
+	BlockNumber        int     `json:"blockNumber"`
+	EmitterAddr        string  `json:"emitterAddr"`
+	NewTroveNftAddress string  `json:"newTroveNftAddress"`
+}
+
+func (LiquityTroveNftAddressChangedEvent) IsSupportTransactionEvent() {}
+
+// Event row from liquity_events_trove_nft_approval.
+type LiquityTroveNftApprovalEvent struct {
+	ID              int     `json:"id"`
+	CreatedBy       *string `json:"createdBy,omitempty"`
+	BlockHash       string  `json:"blockHash"`
+	TransactionHash string  `json:"transactionHash"`
+	BlockNumber     int     `json:"blockNumber"`
+	EmitterAddr     string  `json:"emitterAddr"`
+	Owner           string  `json:"owner"`
+	Approved        string  `json:"approved"`
+	TokenID         string  `json:"tokenId"`
+}
+
+func (LiquityTroveNftApprovalEvent) IsSupportTransactionEvent() {}
+
+// Event row from liquity_events_trove_nft_approval_for_all.
+type LiquityTroveNftApprovalForAllEvent struct {
+	ID              int     `json:"id"`
+	CreatedBy       *string `json:"createdBy,omitempty"`
+	BlockHash       string  `json:"blockHash"`
+	TransactionHash string  `json:"transactionHash"`
+	BlockNumber     int     `json:"blockNumber"`
+	EmitterAddr     string  `json:"emitterAddr"`
+	Owner           string  `json:"owner"`
+	Operator        string  `json:"operator"`
+	Approved        bool    `json:"approved"`
+}
+
+func (LiquityTroveNftApprovalForAllEvent) IsSupportTransactionEvent() {}
+
+// Event row from liquity_events_trove_nft_transfer.
+type LiquityTroveNftTransferEvent struct {
+	ID              int     `json:"id"`
+	CreatedBy       *string `json:"createdBy,omitempty"`
+	BlockHash       string  `json:"blockHash"`
+	TransactionHash string  `json:"transactionHash"`
+	BlockNumber     int     `json:"blockNumber"`
+	EmitterAddr     string  `json:"emitterAddr"`
+	FromAddress     string  `json:"fromAddress"`
+	ToAddress       string  `json:"toAddress"`
+	TokenID         string  `json:"tokenId"`
+}
+
+func (LiquityTroveNftTransferEvent) IsSupportTransactionEvent() {}
+
+// Event row from liquity_events_trove_operation.
+type LiquityTroveOperationEvent struct {
+	ID                         int     `json:"id"`
+	CreatedBy                  *string `json:"createdBy,omitempty"`
+	BlockHash                  string  `json:"blockHash"`
+	TransactionHash            string  `json:"transactionHash"`
+	BlockNumber                int     `json:"blockNumber"`
+	EmitterAddr                string  `json:"emitterAddr"`
+	TroveID                    string  `json:"troveId"`
+	Operation                  int     `json:"operation"`
+	AnnualInterestRate         string  `json:"annualInterestRate"`
+	DebtIncreaseFromRedist     string  `json:"debtIncreaseFromRedist"`
+	DebtIncreaseFromUpfrontFee string  `json:"debtIncreaseFromUpfrontFee"`
+	DebtChangeFromOperation    string  `json:"debtChangeFromOperation"`
+	CollIncreaseFromRedist     string  `json:"collIncreaseFromRedist"`
+	CollChangeFromOperation    string  `json:"collChangeFromOperation"`
+}
+
+func (LiquityTroveOperationEvent) IsSupportTransactionEvent() {}
+
+// Event row from liquity_events_trove_updated.
+type LiquityTroveUpdatedEvent struct {
+	ID                        int     `json:"id"`
+	CreatedBy                 *string `json:"createdBy,omitempty"`
+	BlockHash                 string  `json:"blockHash"`
+	TransactionHash           string  `json:"transactionHash"`
+	BlockNumber               int     `json:"blockNumber"`
+	EmitterAddr               string  `json:"emitterAddr"`
+	TroveID                   string  `json:"troveId"`
+	Debt                      string  `json:"debt"`
+	Coll                      string  `json:"coll"`
+	Stake                     string  `json:"stake"`
+	AnnualInterestRate        string  `json:"annualInterestRate"`
+	SnapshotOfTotalCollRedist string  `json:"snapshotOfTotalCollRedist"`
+	SnapshotOfTotalDebtRedist string  `json:"snapshotOfTotalDebtRedist"`
+}
+
+func (LiquityTroveUpdatedEvent) IsSupportTransactionEvent() {}
+
+// Event row from liquity_events_upgraded.
+type LiquityUpgradedEvent struct {
+	ID              int     `json:"id"`
+	CreatedBy       *string `json:"createdBy,omitempty"`
+	BlockHash       string  `json:"blockHash"`
+	TransactionHash string  `json:"transactionHash"`
+	BlockNumber     int     `json:"blockNumber"`
+	EmitterAddr     string  `json:"emitterAddr"`
+	Implementation  string  `json:"implementation"`
+}
+
+func (LiquityUpgradedEvent) IsSupportTransactionEvent() {}
+
+// Event row from liquity_events_weth_address_changed.
+type LiquityWethAddressChangedEvent struct {
+	ID              int     `json:"id"`
+	CreatedBy       *string `json:"createdBy,omitempty"`
+	BlockHash       string  `json:"blockHash"`
+	TransactionHash string  `json:"transactionHash"`
+	BlockNumber     int     `json:"blockNumber"`
+	EmitterAddr     string  `json:"emitterAddr"`
+	WethAddress     string  `json:"wethAddress"`
+}
+
+func (LiquityWethAddressChangedEvent) IsSupportTransactionEvent() {}
 
 type Mutation struct {
 }
@@ -91,6 +971,459 @@ type Position struct {
 
 type Query struct {
 }
+
+// A transaction selected by a matching event participant, with all its indexed events.
+// Events are ordered by concrete type name, then table-local id ascending, not by
+// execution order. Only events stored by the indexer are included.
+type SupportTransactionDetails struct {
+	TransactionHash string                    `json:"transactionHash"`
+	BlockHash       string                    `json:"blockHash"`
+	BlockNumber     int                       `json:"blockNumber"`
+	Events          []SupportTransactionEvent `json:"events"`
+}
+
+// Event row from yearn_events_approval.
+type YearnApprovalEvent struct {
+	ID              int     `json:"id"`
+	CreatedBy       *string `json:"createdBy,omitempty"`
+	BlockHash       string  `json:"blockHash"`
+	TransactionHash string  `json:"transactionHash"`
+	BlockNumber     int     `json:"blockNumber"`
+	EmitterAddr     string  `json:"emitterAddr"`
+	Owner           string  `json:"owner"`
+	Spender         string  `json:"spender"`
+	Value           string  `json:"value"`
+}
+
+func (YearnApprovalEvent) IsSupportTransactionEvent() {}
+
+// Event row from yearn_events_debt_purchased.
+type YearnDebtPurchasedEvent struct {
+	ID              int     `json:"id"`
+	CreatedBy       *string `json:"createdBy,omitempty"`
+	BlockHash       string  `json:"blockHash"`
+	TransactionHash string  `json:"transactionHash"`
+	BlockNumber     int     `json:"blockNumber"`
+	EmitterAddr     string  `json:"emitterAddr"`
+	Strategy        string  `json:"strategy"`
+	Amount          string  `json:"amount"`
+}
+
+func (YearnDebtPurchasedEvent) IsSupportTransactionEvent() {}
+
+// Event row from yearn_events_debt_updated.
+type YearnDebtUpdatedEvent struct {
+	ID              int     `json:"id"`
+	CreatedBy       *string `json:"createdBy,omitempty"`
+	BlockHash       string  `json:"blockHash"`
+	TransactionHash string  `json:"transactionHash"`
+	BlockNumber     int     `json:"blockNumber"`
+	EmitterAddr     string  `json:"emitterAddr"`
+	Strategy        string  `json:"strategy"`
+	CurrentDebt     string  `json:"currentDebt"`
+	NewDebt         string  `json:"newDebt"`
+}
+
+func (YearnDebtUpdatedEvent) IsSupportTransactionEvent() {}
+
+// Event row from yearn_events_deposit.
+type YearnDepositEvent struct {
+	ID              int     `json:"id"`
+	CreatedBy       *string `json:"createdBy,omitempty"`
+	BlockHash       string  `json:"blockHash"`
+	TransactionHash string  `json:"transactionHash"`
+	BlockNumber     int     `json:"blockNumber"`
+	EmitterAddr     string  `json:"emitterAddr"`
+	Sender          string  `json:"sender"`
+	Owner           string  `json:"owner"`
+	Assets          string  `json:"assets"`
+	Shares          string  `json:"shares"`
+}
+
+func (YearnDepositEvent) IsSupportTransactionEvent() {}
+
+// Event row from yearn_events_factory_shutdown.
+type YearnFactoryShutdownEvent struct {
+	ID              int     `json:"id"`
+	CreatedBy       *string `json:"createdBy,omitempty"`
+	BlockHash       string  `json:"blockHash"`
+	TransactionHash string  `json:"transactionHash"`
+	BlockNumber     int     `json:"blockNumber"`
+	EmitterAddr     string  `json:"emitterAddr"`
+}
+
+func (YearnFactoryShutdownEvent) IsSupportTransactionEvent() {}
+
+// Event row from yearn_events_governance_transferred.
+type YearnGovernanceTransferredEvent struct {
+	ID                 int     `json:"id"`
+	CreatedBy          *string `json:"createdBy,omitempty"`
+	BlockHash          string  `json:"blockHash"`
+	TransactionHash    string  `json:"transactionHash"`
+	BlockNumber        int     `json:"blockNumber"`
+	EmitterAddr        string  `json:"emitterAddr"`
+	PreviousGovernance string  `json:"previousGovernance"`
+	NewGovernance      string  `json:"newGovernance"`
+}
+
+func (YearnGovernanceTransferredEvent) IsSupportTransactionEvent() {}
+
+// Event row from yearn_events_new_vault.
+type YearnNewVaultEvent struct {
+	ID              int     `json:"id"`
+	CreatedBy       *string `json:"createdBy,omitempty"`
+	BlockHash       string  `json:"blockHash"`
+	TransactionHash string  `json:"transactionHash"`
+	BlockNumber     int     `json:"blockNumber"`
+	EmitterAddr     string  `json:"emitterAddr"`
+	VaultAddress    string  `json:"vaultAddress"`
+	Asset           string  `json:"asset"`
+}
+
+func (YearnNewVaultEvent) IsSupportTransactionEvent() {}
+
+// Event row from yearn_events_removed_custom_protocol_fee.
+type YearnRemovedCustomProtocolFeeEvent struct {
+	ID              int     `json:"id"`
+	CreatedBy       *string `json:"createdBy,omitempty"`
+	BlockHash       string  `json:"blockHash"`
+	TransactionHash string  `json:"transactionHash"`
+	BlockNumber     int     `json:"blockNumber"`
+	EmitterAddr     string  `json:"emitterAddr"`
+	Vault           string  `json:"vault"`
+}
+
+func (YearnRemovedCustomProtocolFeeEvent) IsSupportTransactionEvent() {}
+
+// Event row from yearn_events_role_set.
+type YearnRoleSetEvent struct {
+	ID              int     `json:"id"`
+	CreatedBy       *string `json:"createdBy,omitempty"`
+	BlockHash       string  `json:"blockHash"`
+	TransactionHash string  `json:"transactionHash"`
+	BlockNumber     int     `json:"blockNumber"`
+	EmitterAddr     string  `json:"emitterAddr"`
+	Account         string  `json:"account"`
+	Role            string  `json:"role"`
+}
+
+func (YearnRoleSetEvent) IsSupportTransactionEvent() {}
+
+// Event row from yearn_events_shutdown.
+type YearnShutdownEvent struct {
+	ID              int     `json:"id"`
+	CreatedBy       *string `json:"createdBy,omitempty"`
+	BlockHash       string  `json:"blockHash"`
+	TransactionHash string  `json:"transactionHash"`
+	BlockNumber     int     `json:"blockNumber"`
+	EmitterAddr     string  `json:"emitterAddr"`
+}
+
+func (YearnShutdownEvent) IsSupportTransactionEvent() {}
+
+// Event row from yearn_events_strategy_changed.
+type YearnStrategyChangedEvent struct {
+	ID              int     `json:"id"`
+	CreatedBy       *string `json:"createdBy,omitempty"`
+	BlockHash       string  `json:"blockHash"`
+	TransactionHash string  `json:"transactionHash"`
+	BlockNumber     int     `json:"blockNumber"`
+	EmitterAddr     string  `json:"emitterAddr"`
+	Strategy        string  `json:"strategy"`
+	ChangeType      string  `json:"changeType"`
+}
+
+func (YearnStrategyChangedEvent) IsSupportTransactionEvent() {}
+
+// Event row from yearn_events_strategy_reported.
+type YearnStrategyReportedEvent struct {
+	ID              int     `json:"id"`
+	CreatedBy       *string `json:"createdBy,omitempty"`
+	BlockHash       string  `json:"blockHash"`
+	TransactionHash string  `json:"transactionHash"`
+	BlockNumber     int     `json:"blockNumber"`
+	EmitterAddr     string  `json:"emitterAddr"`
+	Strategy        string  `json:"strategy"`
+	Gain            string  `json:"gain"`
+	Loss            string  `json:"loss"`
+	CurrentDebt     string  `json:"currentDebt"`
+	ProtocolFees    string  `json:"protocolFees"`
+	TotalFees       string  `json:"totalFees"`
+	TotalRefunds    string  `json:"totalRefunds"`
+}
+
+func (YearnStrategyReportedEvent) IsSupportTransactionEvent() {}
+
+// Event row from yearn_events_transfer.
+type YearnTransferEvent struct {
+	ID              int     `json:"id"`
+	CreatedBy       *string `json:"createdBy,omitempty"`
+	BlockHash       string  `json:"blockHash"`
+	TransactionHash string  `json:"transactionHash"`
+	BlockNumber     int     `json:"blockNumber"`
+	EmitterAddr     string  `json:"emitterAddr"`
+	Sender          string  `json:"sender"`
+	Receiver        string  `json:"receiver"`
+	Value           string  `json:"value"`
+}
+
+func (YearnTransferEvent) IsSupportTransactionEvent() {}
+
+// Event row from yearn_events_update_accountant.
+type YearnUpdateAccountantEvent struct {
+	ID              int     `json:"id"`
+	CreatedBy       *string `json:"createdBy,omitempty"`
+	BlockHash       string  `json:"blockHash"`
+	TransactionHash string  `json:"transactionHash"`
+	BlockNumber     int     `json:"blockNumber"`
+	EmitterAddr     string  `json:"emitterAddr"`
+	Accountant      string  `json:"accountant"`
+}
+
+func (YearnUpdateAccountantEvent) IsSupportTransactionEvent() {}
+
+// Event row from yearn_events_update_auto_allocate.
+type YearnUpdateAutoAllocateEvent struct {
+	ID              int     `json:"id"`
+	CreatedBy       *string `json:"createdBy,omitempty"`
+	BlockHash       string  `json:"blockHash"`
+	TransactionHash string  `json:"transactionHash"`
+	BlockNumber     int     `json:"blockNumber"`
+	EmitterAddr     string  `json:"emitterAddr"`
+	AutoAllocate    bool    `json:"autoAllocate"`
+}
+
+func (YearnUpdateAutoAllocateEvent) IsSupportTransactionEvent() {}
+
+// Event row from yearn_events_update_custom_protocol_fee.
+type YearnUpdateCustomProtocolFeeEvent struct {
+	ID                   int     `json:"id"`
+	CreatedBy            *string `json:"createdBy,omitempty"`
+	BlockHash            string  `json:"blockHash"`
+	TransactionHash      string  `json:"transactionHash"`
+	BlockNumber          int     `json:"blockNumber"`
+	EmitterAddr          string  `json:"emitterAddr"`
+	Vault                string  `json:"vault"`
+	NewCustomProtocolFee int     `json:"newCustomProtocolFee"`
+}
+
+func (YearnUpdateCustomProtocolFeeEvent) IsSupportTransactionEvent() {}
+
+// Event row from yearn_events_update_default_queue.
+type YearnUpdateDefaultQueueEvent struct {
+	ID              int      `json:"id"`
+	CreatedBy       *string  `json:"createdBy,omitempty"`
+	BlockHash       string   `json:"blockHash"`
+	TransactionHash string   `json:"transactionHash"`
+	BlockNumber     int      `json:"blockNumber"`
+	EmitterAddr     string   `json:"emitterAddr"`
+	NewDefaultQueue []string `json:"newDefaultQueue"`
+}
+
+func (YearnUpdateDefaultQueueEvent) IsSupportTransactionEvent() {}
+
+// Event row from yearn_events_update_deposit_hook.
+type YearnUpdateDepositHookEvent struct {
+	ID              int     `json:"id"`
+	CreatedBy       *string `json:"createdBy,omitempty"`
+	BlockHash       string  `json:"blockHash"`
+	TransactionHash string  `json:"transactionHash"`
+	BlockNumber     int     `json:"blockNumber"`
+	EmitterAddr     string  `json:"emitterAddr"`
+	DepositHook     string  `json:"depositHook"`
+}
+
+func (YearnUpdateDepositHookEvent) IsSupportTransactionEvent() {}
+
+// Event row from yearn_events_update_deposit_limit.
+type YearnUpdateDepositLimitEvent struct {
+	ID              int     `json:"id"`
+	CreatedBy       *string `json:"createdBy,omitempty"`
+	BlockHash       string  `json:"blockHash"`
+	TransactionHash string  `json:"transactionHash"`
+	BlockNumber     int     `json:"blockNumber"`
+	EmitterAddr     string  `json:"emitterAddr"`
+	DepositLimit    string  `json:"depositLimit"`
+}
+
+func (YearnUpdateDepositLimitEvent) IsSupportTransactionEvent() {}
+
+// Event row from yearn_events_update_future_role_manager.
+type YearnUpdateFutureRoleManagerEvent struct {
+	ID                int     `json:"id"`
+	CreatedBy         *string `json:"createdBy,omitempty"`
+	BlockHash         string  `json:"blockHash"`
+	TransactionHash   string  `json:"transactionHash"`
+	BlockNumber       int     `json:"blockNumber"`
+	EmitterAddr       string  `json:"emitterAddr"`
+	FutureRoleManager string  `json:"futureRoleManager"`
+}
+
+func (YearnUpdateFutureRoleManagerEvent) IsSupportTransactionEvent() {}
+
+// Event row from yearn_events_update_minimum_total_idle.
+type YearnUpdateMinimumTotalIdleEvent struct {
+	ID               int     `json:"id"`
+	CreatedBy        *string `json:"createdBy,omitempty"`
+	BlockHash        string  `json:"blockHash"`
+	TransactionHash  string  `json:"transactionHash"`
+	BlockNumber      int     `json:"blockNumber"`
+	EmitterAddr      string  `json:"emitterAddr"`
+	MinimumTotalIdle string  `json:"minimumTotalIdle"`
+}
+
+func (YearnUpdateMinimumTotalIdleEvent) IsSupportTransactionEvent() {}
+
+// Event row from yearn_events_update_paused.
+type YearnUpdatePausedEvent struct {
+	ID              int     `json:"id"`
+	CreatedBy       *string `json:"createdBy,omitempty"`
+	BlockHash       string  `json:"blockHash"`
+	TransactionHash string  `json:"transactionHash"`
+	BlockNumber     int     `json:"blockNumber"`
+	EmitterAddr     string  `json:"emitterAddr"`
+	Paused          bool    `json:"paused"`
+}
+
+func (YearnUpdatePausedEvent) IsSupportTransactionEvent() {}
+
+// Event row from yearn_events_update_pending_governance.
+type YearnUpdatePendingGovernanceEvent struct {
+	ID                   int     `json:"id"`
+	CreatedBy            *string `json:"createdBy,omitempty"`
+	BlockHash            string  `json:"blockHash"`
+	TransactionHash      string  `json:"transactionHash"`
+	BlockNumber          int     `json:"blockNumber"`
+	EmitterAddr          string  `json:"emitterAddr"`
+	NewPendingGovernance string  `json:"newPendingGovernance"`
+}
+
+func (YearnUpdatePendingGovernanceEvent) IsSupportTransactionEvent() {}
+
+// Event row from yearn_events_update_profit_max_unlock_time.
+type YearnUpdateProfitMaxUnlockTimeEvent struct {
+	ID                  int     `json:"id"`
+	CreatedBy           *string `json:"createdBy,omitempty"`
+	BlockHash           string  `json:"blockHash"`
+	TransactionHash     string  `json:"transactionHash"`
+	BlockNumber         int     `json:"blockNumber"`
+	EmitterAddr         string  `json:"emitterAddr"`
+	ProfitMaxUnlockTime string  `json:"profitMaxUnlockTime"`
+}
+
+func (YearnUpdateProfitMaxUnlockTimeEvent) IsSupportTransactionEvent() {}
+
+// Event row from yearn_events_update_protocol_fee_bps.
+type YearnUpdateProtocolFeeBpsEvent struct {
+	ID              int     `json:"id"`
+	CreatedBy       *string `json:"createdBy,omitempty"`
+	BlockHash       string  `json:"blockHash"`
+	TransactionHash string  `json:"transactionHash"`
+	BlockNumber     int     `json:"blockNumber"`
+	EmitterAddr     string  `json:"emitterAddr"`
+	OldFeeBps       int     `json:"oldFeeBps"`
+	NewFeeBps       int     `json:"newFeeBps"`
+}
+
+func (YearnUpdateProtocolFeeBpsEvent) IsSupportTransactionEvent() {}
+
+// Event row from yearn_events_update_protocol_fee_recipient.
+type YearnUpdateProtocolFeeRecipientEvent struct {
+	ID              int     `json:"id"`
+	CreatedBy       *string `json:"createdBy,omitempty"`
+	BlockHash       string  `json:"blockHash"`
+	TransactionHash string  `json:"transactionHash"`
+	BlockNumber     int     `json:"blockNumber"`
+	EmitterAddr     string  `json:"emitterAddr"`
+	OldFeeRecipient string  `json:"oldFeeRecipient"`
+	NewFeeRecipient string  `json:"newFeeRecipient"`
+}
+
+func (YearnUpdateProtocolFeeRecipientEvent) IsSupportTransactionEvent() {}
+
+// Event row from yearn_events_update_role_manager.
+type YearnUpdateRoleManagerEvent struct {
+	ID              int     `json:"id"`
+	CreatedBy       *string `json:"createdBy,omitempty"`
+	BlockHash       string  `json:"blockHash"`
+	TransactionHash string  `json:"transactionHash"`
+	BlockNumber     int     `json:"blockNumber"`
+	EmitterAddr     string  `json:"emitterAddr"`
+	RoleManager     string  `json:"roleManager"`
+}
+
+func (YearnUpdateRoleManagerEvent) IsSupportTransactionEvent() {}
+
+// Event row from yearn_events_update_transfer_hook.
+type YearnUpdateTransferHookEvent struct {
+	ID              int     `json:"id"`
+	CreatedBy       *string `json:"createdBy,omitempty"`
+	BlockHash       string  `json:"blockHash"`
+	TransactionHash string  `json:"transactionHash"`
+	BlockNumber     int     `json:"blockNumber"`
+	EmitterAddr     string  `json:"emitterAddr"`
+	TransferHook    string  `json:"transferHook"`
+}
+
+func (YearnUpdateTransferHookEvent) IsSupportTransactionEvent() {}
+
+// Event row from yearn_events_update_use_default_queue.
+type YearnUpdateUseDefaultQueueEvent struct {
+	ID              int     `json:"id"`
+	CreatedBy       *string `json:"createdBy,omitempty"`
+	BlockHash       string  `json:"blockHash"`
+	TransactionHash string  `json:"transactionHash"`
+	BlockNumber     int     `json:"blockNumber"`
+	EmitterAddr     string  `json:"emitterAddr"`
+	UseDefaultQueue bool    `json:"useDefaultQueue"`
+}
+
+func (YearnUpdateUseDefaultQueueEvent) IsSupportTransactionEvent() {}
+
+// Event row from yearn_events_update_withdraw_hook.
+type YearnUpdateWithdrawHookEvent struct {
+	ID              int     `json:"id"`
+	CreatedBy       *string `json:"createdBy,omitempty"`
+	BlockHash       string  `json:"blockHash"`
+	TransactionHash string  `json:"transactionHash"`
+	BlockNumber     int     `json:"blockNumber"`
+	EmitterAddr     string  `json:"emitterAddr"`
+	WithdrawHook    string  `json:"withdrawHook"`
+}
+
+func (YearnUpdateWithdrawHookEvent) IsSupportTransactionEvent() {}
+
+// Event row from yearn_events_updated_max_debt_for_strategy.
+type YearnUpdatedMaxDebtForStrategyEvent struct {
+	ID              int     `json:"id"`
+	CreatedBy       *string `json:"createdBy,omitempty"`
+	BlockHash       string  `json:"blockHash"`
+	TransactionHash string  `json:"transactionHash"`
+	BlockNumber     int     `json:"blockNumber"`
+	EmitterAddr     string  `json:"emitterAddr"`
+	Sender          string  `json:"sender"`
+	Strategy        string  `json:"strategy"`
+	NewDebt         string  `json:"newDebt"`
+}
+
+func (YearnUpdatedMaxDebtForStrategyEvent) IsSupportTransactionEvent() {}
+
+// Event row from yearn_events_withdraw.
+type YearnWithdrawEvent struct {
+	ID              int     `json:"id"`
+	CreatedBy       *string `json:"createdBy,omitempty"`
+	BlockHash       string  `json:"blockHash"`
+	TransactionHash string  `json:"transactionHash"`
+	BlockNumber     int     `json:"blockNumber"`
+	EmitterAddr     string  `json:"emitterAddr"`
+	Sender          string  `json:"sender"`
+	Receiver        string  `json:"receiver"`
+	Owner           string  `json:"owner"`
+	Assets          string  `json:"assets"`
+	Shares          string  `json:"shares"`
+}
+
+func (YearnWithdrawEvent) IsSupportTransactionEvent() {}
 
 type Asset string
 

@@ -9,6 +9,7 @@ import (
 	"context"
 	"database/sql"
 	"encoding/hex"
+	"encoding/json"
 	"fmt"
 	"log"
 	"log/slog"
@@ -313,6 +314,31 @@ CROSS JOIN florin_fusd_outstanding_1 fusd`).Scan(
 	}}, nil
 }
 
+// BorrowDetailsSupport is the resolver for the borrowDetailsSupport field.
+func (r *queryResolver) BorrowDetailsSupport(ctx context.Context) ([]*model.BorrowDetailsSupport, error) {
+	var details model.BorrowDetailsSupport
+	err := r.Db.QueryRowContext(ctx, `
+SELECT
+	(collateral.amount / 1e18)::double precision,
+	(fusd.amount / 1e18)::double precision,
+	(COALESCE((
+		SELECT SUM(position.debt * position.annual_interest_rate)
+			/ NULLIF(SUM(position.debt), 0)
+		FROM florin_outstanding_positions_1 position
+	), 0) / 1e16)::double precision
+FROM florin_collateral_deposited_1 collateral
+CROSS JOIN florin_fusd_outstanding_1 fusd`).Scan(
+		&details.Deposited,
+		&details.DebtIssued,
+		&details.AvgRatePa,
+	)
+	if err != nil {
+		return nil, fmt.Errorf("query support borrow details: %w", err)
+	}
+	details.Collateral = &model.Collateral{Name: "SPY"}
+	return []*model.BorrowDetailsSupport{&details}, nil
+}
+
 // EarnRewards is the resolver for the earnRewards field.
 func (r *queryResolver) EarnRewards(ctx context.Context) ([]*model.EarnRewards, error) {
 	// The APRs follow Liquity (api.liquity.org, fetchV2Stats.ts). Each row in
@@ -480,6 +506,252 @@ ORDER BY created_by::DATE ASC`,
 		return nil, fmt.Errorf("iterate stability pool APR: %w", err)
 	}
 	return pcts[:count], nil
+}
+
+// SupportTransactionsDetails is the resolver for the supportTransactionsDetails field.
+func (r *queryResolver) SupportTransactionsDetails(ctx context.Context, address string, filter *model.EventFilter, limit int, offset int) ([]*model.SupportTransactionDetails, error) {
+	normalizedAddress, err := normalizeAddress(address)
+	if err != nil {
+		return nil, fmt.Errorf("invalid support address: %w", err)
+	}
+	if limit <= 0 || offset < 0 {
+		return nil, fmt.Errorf("limit must be positive and offset nonnegative")
+	}
+	if filter == nil {
+		filter = &model.EventFilter{}
+	}
+	if filter.FromBlock != nil && *filter.FromBlock < 0 || filter.ToBlock != nil && *filter.ToBlock < 0 {
+		return nil, fmt.Errorf("block bounds must be nonnegative")
+	}
+	if filter.FromBlock != nil && filter.ToBlock != nil && *filter.FromBlock > *filter.ToBlock {
+		return nil, fmt.Errorf("fromBlock must not exceed toBlock")
+	}
+	rows, err := r.Db.QueryContext(ctx, `
+SELECT transaction_hash, block_hash, block_number, events
+FROM florin_support_transactions_details_1($1, $2, $3, $4, $5, $6, $7, $8)`,
+		normalizedAddress, filter.EmitterAddr, filter.BlockHash, filter.TransactionHash,
+		filter.FromBlock, filter.ToBlock, limit, offset,
+	)
+	if err != nil {
+		return nil, fmt.Errorf("query support transactions: %w", err)
+	}
+	defer rows.Close()
+	transactions := make([]*model.SupportTransactionDetails, 0)
+	for rows.Next() {
+		var transaction model.SupportTransactionDetails
+		var payload []byte
+		if err := rows.Scan(&transaction.TransactionHash, &transaction.BlockHash, &transaction.BlockNumber, &payload); err != nil {
+			return nil, fmt.Errorf("scan support transaction: %w", err)
+		}
+		var events []struct {
+			Type string          `json:"type"`
+			Data json.RawMessage `json:"data"`
+		}
+		if err := json.Unmarshal(payload, &events); err != nil {
+			return nil, fmt.Errorf("decode support transaction events: %w", err)
+		}
+		transaction.Events = make([]model.SupportTransactionEvent, 0, len(events))
+		for _, event := range events {
+			var decoded model.SupportTransactionEvent
+			switch event.Type {
+			case "LiquityActivePoolAddressAddedEvent":
+				decoded = &model.LiquityActivePoolAddressAddedEvent{}
+			case "LiquityActivePoolAddressChangedEvent":
+				decoded = &model.LiquityActivePoolAddressChangedEvent{}
+			case "LiquityActivePoolBoldDebtUpdatedEvent":
+				decoded = &model.LiquityActivePoolBoldDebtUpdatedEvent{}
+			case "LiquityActivePoolCollBalanceUpdatedEvent":
+				decoded = &model.LiquityActivePoolCollBalanceUpdatedEvent{}
+			case "LiquityAddManagerUpdatedEvent":
+				decoded = &model.LiquityAddManagerUpdatedEvent{}
+			case "LiquityBUpdatedEvent":
+				decoded = &model.LiquityBUpdatedEvent{}
+			case "LiquityBaseRateUpdatedEvent":
+				decoded = &model.LiquityBaseRateUpdatedEvent{}
+			case "LiquityBatchUpdatedEvent":
+				decoded = &model.LiquityBatchUpdatedEvent{}
+			case "LiquityBatchedTroveUpdatedEvent":
+				decoded = &model.LiquityBatchedTroveUpdatedEvent{}
+			case "LiquityBoldTokenAddressChangedEvent":
+				decoded = &model.LiquityBoldTokenAddressChangedEvent{}
+			case "LiquityBoldTokenApprovalEvent":
+				decoded = &model.LiquityBoldTokenApprovalEvent{}
+			case "LiquityBoldTokenTransferEvent":
+				decoded = &model.LiquityBoldTokenTransferEvent{}
+			case "LiquityBorrowerOperationsAddressAddedEvent":
+				decoded = &model.LiquityBorrowerOperationsAddressAddedEvent{}
+			case "LiquityBorrowerOperationsAddressChangedEvent":
+				decoded = &model.LiquityBorrowerOperationsAddressChangedEvent{}
+			case "LiquityCollBalanceUpdatedEvent":
+				decoded = &model.LiquityCollBalanceUpdatedEvent{}
+			case "LiquityCollSentEvent":
+				decoded = &model.LiquityCollSentEvent{}
+			case "LiquityCollSurplusPoolAddressChangedEvent":
+				decoded = &model.LiquityCollSurplusPoolAddressChangedEvent{}
+			case "LiquityCollTokenAddressChangedEvent":
+				decoded = &model.LiquityCollTokenAddressChangedEvent{}
+			case "LiquityCollateralRegistryAddressChangedEvent":
+				decoded = &model.LiquityCollateralRegistryAddressChangedEvent{}
+			case "LiquityDefaultPoolAddressChangedEvent":
+				decoded = &model.LiquityDefaultPoolAddressChangedEvent{}
+			case "LiquityDefaultPoolBoldDebtUpdatedEvent":
+				decoded = &model.LiquityDefaultPoolBoldDebtUpdatedEvent{}
+			case "LiquityDefaultPoolCollBalanceUpdatedEvent":
+				decoded = &model.LiquityDefaultPoolCollBalanceUpdatedEvent{}
+			case "LiquityDepositOperationEvent":
+				decoded = &model.LiquityDepositOperationEvent{}
+			case "LiquityDepositUpdatedEvent":
+				decoded = &model.LiquityDepositUpdatedEvent{}
+			case "LiquityGasPoolAddressChangedEvent":
+				decoded = &model.LiquityGasPoolAddressChangedEvent{}
+			case "LiquityHintHelpersAddressChangedEvent":
+				decoded = &model.LiquityHintHelpersAddressChangedEvent{}
+			case "LiquityInterestRouterAddressChangedEvent":
+				decoded = &model.LiquityInterestRouterAddressChangedEvent{}
+			case "LiquityLastFeeOpTimeUpdatedEvent":
+				decoded = &model.LiquityLastFeeOpTimeUpdatedEvent{}
+			case "LiquityLastGoodPriceUpdatedEvent":
+				decoded = &model.LiquityLastGoodPriceUpdatedEvent{}
+			case "LiquityLiquidationEvent":
+				decoded = &model.LiquityLiquidationEvent{}
+			case "LiquityMetadataNftAddressChangedEvent":
+				decoded = &model.LiquityMetadataNftAddressChangedEvent{}
+			case "LiquityMultiTroveGetterAddressChangedEvent":
+				decoded = &model.LiquityMultiTroveGetterAddressChangedEvent{}
+			case "LiquityOperationCancelledEvent":
+				decoded = &model.LiquityOperationCancelledEvent{}
+			case "LiquityOperationExecutedEvent":
+				decoded = &model.LiquityOperationExecutedEvent{}
+			case "LiquityOperationQueuedEvent":
+				decoded = &model.LiquityOperationQueuedEvent{}
+			case "LiquityOwnershipTransferredEvent":
+				decoded = &model.LiquityOwnershipTransferredEvent{}
+			case "LiquityPUpdatedEvent":
+				decoded = &model.LiquityPUpdatedEvent{}
+			case "LiquityPriceFeedAddressChangedEvent":
+				decoded = &model.LiquityPriceFeedAddressChangedEvent{}
+			case "LiquityRedemptionEvent":
+				decoded = &model.LiquityRedemptionEvent{}
+			case "LiquityRedemptionFeePaidToTroveEvent":
+				decoded = &model.LiquityRedemptionFeePaidToTroveEvent{}
+			case "LiquityRemoveManagerAndReceiverUpdatedEvent":
+				decoded = &model.LiquityRemoveManagerAndReceiverUpdatedEvent{}
+			case "LiquitySUpdatedEvent":
+				decoded = &model.LiquitySUpdatedEvent{}
+			case "LiquityScaleUpdatedEvent":
+				decoded = &model.LiquityScaleUpdatedEvent{}
+			case "LiquityShutDownFromOracleFailureEvent":
+				decoded = &model.LiquityShutDownFromOracleFailureEvent{}
+			case "LiquitySortedTrovesAddressChangedEvent":
+				decoded = &model.LiquitySortedTrovesAddressChangedEvent{}
+			case "LiquityStabilityPoolAddressAddedEvent":
+				decoded = &model.LiquityStabilityPoolAddressAddedEvent{}
+			case "LiquityStabilityPoolAddressChangedEvent":
+				decoded = &model.LiquityStabilityPoolAddressChangedEvent{}
+			case "LiquityStabilityPoolBoldBalanceUpdatedEvent":
+				decoded = &model.LiquityStabilityPoolBoldBalanceUpdatedEvent{}
+			case "LiquityStabilityPoolCollBalanceUpdatedEvent":
+				decoded = &model.LiquityStabilityPoolCollBalanceUpdatedEvent{}
+			case "LiquityStorageWipedEvent":
+				decoded = &model.LiquityStorageWipedEvent{}
+			case "LiquityTroveManagerAddressAddedEvent":
+				decoded = &model.LiquityTroveManagerAddressAddedEvent{}
+			case "LiquityTroveManagerAddressChangedEvent":
+				decoded = &model.LiquityTroveManagerAddressChangedEvent{}
+			case "LiquityTroveNftAddressChangedEvent":
+				decoded = &model.LiquityTroveNftAddressChangedEvent{}
+			case "LiquityTroveNftApprovalEvent":
+				decoded = &model.LiquityTroveNftApprovalEvent{}
+			case "LiquityTroveNftApprovalForAllEvent":
+				decoded = &model.LiquityTroveNftApprovalForAllEvent{}
+			case "LiquityTroveNftTransferEvent":
+				decoded = &model.LiquityTroveNftTransferEvent{}
+			case "LiquityTroveOperationEvent":
+				decoded = &model.LiquityTroveOperationEvent{}
+			case "LiquityTroveUpdatedEvent":
+				decoded = &model.LiquityTroveUpdatedEvent{}
+			case "LiquityUpgradedEvent":
+				decoded = &model.LiquityUpgradedEvent{}
+			case "LiquityWethAddressChangedEvent":
+				decoded = &model.LiquityWethAddressChangedEvent{}
+			case "YearnApprovalEvent":
+				decoded = &model.YearnApprovalEvent{}
+			case "YearnDebtPurchasedEvent":
+				decoded = &model.YearnDebtPurchasedEvent{}
+			case "YearnDebtUpdatedEvent":
+				decoded = &model.YearnDebtUpdatedEvent{}
+			case "YearnDepositEvent":
+				decoded = &model.YearnDepositEvent{}
+			case "YearnFactoryShutdownEvent":
+				decoded = &model.YearnFactoryShutdownEvent{}
+			case "YearnGovernanceTransferredEvent":
+				decoded = &model.YearnGovernanceTransferredEvent{}
+			case "YearnNewVaultEvent":
+				decoded = &model.YearnNewVaultEvent{}
+			case "YearnRemovedCustomProtocolFeeEvent":
+				decoded = &model.YearnRemovedCustomProtocolFeeEvent{}
+			case "YearnRoleSetEvent":
+				decoded = &model.YearnRoleSetEvent{}
+			case "YearnShutdownEvent":
+				decoded = &model.YearnShutdownEvent{}
+			case "YearnStrategyChangedEvent":
+				decoded = &model.YearnStrategyChangedEvent{}
+			case "YearnStrategyReportedEvent":
+				decoded = &model.YearnStrategyReportedEvent{}
+			case "YearnTransferEvent":
+				decoded = &model.YearnTransferEvent{}
+			case "YearnUpdateAccountantEvent":
+				decoded = &model.YearnUpdateAccountantEvent{}
+			case "YearnUpdateAutoAllocateEvent":
+				decoded = &model.YearnUpdateAutoAllocateEvent{}
+			case "YearnUpdateCustomProtocolFeeEvent":
+				decoded = &model.YearnUpdateCustomProtocolFeeEvent{}
+			case "YearnUpdateDefaultQueueEvent":
+				decoded = &model.YearnUpdateDefaultQueueEvent{}
+			case "YearnUpdateDepositHookEvent":
+				decoded = &model.YearnUpdateDepositHookEvent{}
+			case "YearnUpdateDepositLimitEvent":
+				decoded = &model.YearnUpdateDepositLimitEvent{}
+			case "YearnUpdateFutureRoleManagerEvent":
+				decoded = &model.YearnUpdateFutureRoleManagerEvent{}
+			case "YearnUpdateMinimumTotalIdleEvent":
+				decoded = &model.YearnUpdateMinimumTotalIdleEvent{}
+			case "YearnUpdatePausedEvent":
+				decoded = &model.YearnUpdatePausedEvent{}
+			case "YearnUpdatePendingGovernanceEvent":
+				decoded = &model.YearnUpdatePendingGovernanceEvent{}
+			case "YearnUpdateProfitMaxUnlockTimeEvent":
+				decoded = &model.YearnUpdateProfitMaxUnlockTimeEvent{}
+			case "YearnUpdateProtocolFeeBpsEvent":
+				decoded = &model.YearnUpdateProtocolFeeBpsEvent{}
+			case "YearnUpdateProtocolFeeRecipientEvent":
+				decoded = &model.YearnUpdateProtocolFeeRecipientEvent{}
+			case "YearnUpdateRoleManagerEvent":
+				decoded = &model.YearnUpdateRoleManagerEvent{}
+			case "YearnUpdateTransferHookEvent":
+				decoded = &model.YearnUpdateTransferHookEvent{}
+			case "YearnUpdateUseDefaultQueueEvent":
+				decoded = &model.YearnUpdateUseDefaultQueueEvent{}
+			case "YearnUpdateWithdrawHookEvent":
+				decoded = &model.YearnUpdateWithdrawHookEvent{}
+			case "YearnUpdatedMaxDebtForStrategyEvent":
+				decoded = &model.YearnUpdatedMaxDebtForStrategyEvent{}
+			case "YearnWithdrawEvent":
+				decoded = &model.YearnWithdrawEvent{}
+			default:
+				return nil, fmt.Errorf("unknown support event type: %s", event.Type)
+			}
+			if err := json.Unmarshal(event.Data, decoded); err != nil {
+				return nil, fmt.Errorf("decode %s: %w", event.Type, err)
+			}
+			transaction.Events = append(transaction.Events, decoded)
+		}
+		transactions = append(transactions, &transaction)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("iterate support transactions: %w", err)
+	}
+	return transactions, nil
 }
 
 // Mutation returns MutationResolver implementation.
