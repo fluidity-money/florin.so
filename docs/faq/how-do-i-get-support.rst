@@ -1,6 +1,8 @@
 :seo-title: Getting support for Florin
-:seo-description: Explore support questions for Florin when you need help with the website, FUSD borrowing, Trove management, Multiply, or Earn.
-:robots: noindex, follow
+:seo-description: Get help with Florin from the support chat on any docs page.
 
 How do I get support?
 =====================
+
+Open the chat in the corner of any page on these docs. It answers most questions right away
+and hands you to the team when it can't.
