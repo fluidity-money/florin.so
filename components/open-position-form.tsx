@@ -111,7 +111,9 @@ async function ensureRobinhoodTestnet(provider: NonNullable<ReturnType<typeof us
 	}
 }
 
-export function OpenPositionForm({ initialMarkets }: { initialMarkets: FlorinMarkets }) {
+// showNotes: the explainers under the button. The landing page leaves them out
+// to keep the form short; /open keeps them.
+export function OpenPositionForm({ initialMarkets, showNotes = true }: { initialMarkets: FlorinMarkets; showNotes?: boolean }) {
 	const wallet = useWallet();
 	const marketClosed = useMarketClosed();
 	const enableAccounts = useFeature('enable-accounts');
@@ -813,26 +815,28 @@ export function OpenPositionForm({ initialMarkets }: { initialMarkets: FlorinMar
 			{renderBorrowInterest()}
 			{renderBorrowWarnings()}
 			{renderBorrowSubmit()}
-			<details className="swap__note swap__note--first">
-				<summary>Redemptions in a nutshell</summary>
-				<p>
-					Redemptions keep FUSD worth a dollar. If your position is redeemed, your collateral and
-					your debt fall by the same value, so you lose some exposure to SPY but no money.
-				</p>
-				<ul>
-					<li>Redemptions happen when FUSD trades below $1.</li>
-					<li>Positions paying the lowest interest rate are redeemed first.</li>
-					<li>Raising your interest rate lowers your redemption risk.</li>
-				</ul>
-			</details>
-			<details className="swap__note">
-				<summary>What happens when you open a position?</summary>
-				{usdgSelected && <p>USDG uses the direct wallet zapper, never the account service. Sign a SPY permit and supply 0.001 ETH plus network fees. The position borrows FUSD and swaps it for at least your requested USDG. Debt, interest, liquidation risk and repayments remain in FUSD. Favorable swap proceeds are forwarded by the replacement zapper; USDG repayment is not supported.</p>}
-				<p>{enableAccounts && !usdgSelected
-					? 'Your account service opens the position with your SPY collateral and mints FUSD.'
-					: 'Sign a permit for the exact SPY collateral, then confirm one transaction with 0.001 ETH for liquidator compensation, plus network fees. The zapper wraps that ETH, deposits your SPY, and mints FUSD. No separate approval or wrapping transactions are needed.'}</p>
-				<p>Max includes the upfront fee and the live branch collateral requirement. It is a boundary, not a guarantee, because price and accrued debt can change before execution. If your amount no longer fits, you must review it before submitting.</p>
-			</details>
+			{showNotes && (<>
+				<details className="swap__note swap__note--first">
+					<summary>Redemptions in a nutshell</summary>
+					<p>
+						Redemptions keep FUSD worth a dollar. If your position is redeemed, your collateral and
+						your debt fall by the same value, so you lose some exposure to SPY but no money.
+					</p>
+					<ul>
+						<li>Redemptions happen when FUSD trades below $1.</li>
+						<li>Positions paying the lowest interest rate are redeemed first.</li>
+						<li>Raising your interest rate lowers your redemption risk.</li>
+					</ul>
+				</details>
+				<details className="swap__note">
+					<summary>What happens when you open a position?</summary>
+					{usdgSelected && <p>USDG uses the direct wallet zapper, never the account service. Sign a SPY permit and supply 0.001 ETH plus network fees. The position borrows FUSD and swaps it for at least your requested USDG. Debt, interest, liquidation risk and repayments remain in FUSD. Favorable swap proceeds are forwarded by the replacement zapper; USDG repayment is not supported.</p>}
+					<p>{enableAccounts && !usdgSelected
+						? 'Your account service opens the position with your SPY collateral and mints FUSD.'
+						: 'Sign a permit for the exact SPY collateral, then confirm one transaction with 0.001 ETH for liquidator compensation, plus network fees. The zapper wraps that ETH, deposits your SPY, and mints FUSD. No separate approval or wrapping transactions are needed.'}</p>
+					<p>Max includes the upfront fee and the live branch collateral requirement. It is a boundary, not a guarantee, because price and accrued debt can change before execution. If your amount no longer fits, you must review it before submitting.</p>
+				</details>
+			</>)}
 		</div>
 	);
 }
