@@ -5,7 +5,7 @@ using Gqlgen for GraphQL.
 
 ## Support
 
-Any issues? Navigate [to the support page](https://docs.florin.so/support.html).
+Any issues? Visit [the docs](https://docs.florin.so) and ask the support chat there.
 
 Want to get in touch with the team? Visit
 [the partnered ecosystems page](https://docs.florin.so/#partnered-ecosystems).
