@@ -3,30 +3,24 @@
 import Link from 'next/link';
 import { useState, type ReactNode } from 'react';
 import { money, xnum } from '../../lib/format';
-import { liquidationRisk } from '../../lib/protocol-math';
 import { MIN_COLLATERAL_RATIO } from '../../lib/protocol-constants';
 import { captureEvent } from '../../lib/analytics';
 import { LineChart } from './line-chart';
 import { goToBorrowForm } from './scroll';
 import s from './landing.module.css';
 
-const MAX_LTV = 1 / MIN_COLLATERAL_RATIO;
-const MIN_LOAN = 1000;
 const usd = (n: number, decimals = 0) => `$${money(n, decimals)}`;
 const signed = (n: number, decimals = 0) => `${n < 0 ? '−' : '+'}${usd(Math.abs(n), decimals)}`;
 const signedPct = (n: number, decimals = 0) => `${n < 0 ? '−' : '+'}${Math.abs(n).toFixed(decimals)}%`;
-const RISK_CLASS = { low: s.ok, medium: s.warn, high: s.bad } as const;
-const RISK_LABEL = { low: 'Low', medium: 'Medium', high: 'High' } as const;
 
-type Tab = 'borrow' | 'earn' | 'multiply';
+type Tab = 'earn' | 'multiply';
 const TABS: { id: Tab; label: string }[] = [
-	{ id: 'borrow', label: 'Borrow' },
 	{ id: 'earn', label: 'Earn' },
 	{ id: 'multiply', label: 'Multiply' },
 ];
 
-export function Calculators({ spyPrice, borrowRate, earnApr }: { spyPrice: number; borrowRate: number | null; earnApr: number | null }) {
-	const [tab, setTab] = useState<Tab>('borrow');
+export function Calculators({ spyPrice, earnApr }: { spyPrice: number; earnApr: number | null }) {
+	const [tab, setTab] = useState<Tab>('earn');
 	return (
 		<>
 			<div className={s.tabs} role="tablist" aria-label="Calculators">
@@ -49,7 +43,6 @@ export function Calculators({ spyPrice, borrowRate, earnApr }: { spyPrice: numbe
 				))}
 			</div>
 			<div id="calc-panel" role="tabpanel" aria-labelledby={`calc-tab-${tab}`}>
-				{tab === 'borrow' && <BorrowCalc price={spyPrice} rate={borrowRate} />}
 				{tab === 'earn' && <EarnCalc apr={earnApr} />}
 				{tab === 'multiply' && <MultiplyCalc price={spyPrice} />}
 			</div>
@@ -115,66 +108,6 @@ function Rows({ items }: { items: [string, ReactNode][] }) {
 				<div key={label}><dt>{label}</dt><dd>{value}</dd></div>
 			))}
 		</dl>
-	);
-}
-
-function BorrowCalc({ price, rate }: { price: number; rate: number | null }) {
-	const [spy, setSpy] = useState('10');
-	const [ltvPct, setLtvPct] = useState(50);
-	const n = xnum(spy);
-	const ltv = ltvPct / 100;
-	const collateral = n * price;
-	const loan = collateral * ltv;
-	const yearly = rate !== null ? loan * rate : null;
-	const liqPrice = price * ltv * MIN_COLLATERAL_RATIO;
-	const drop = 1 - ltv * MIN_COLLATERAL_RATIO;
-	const risk = liquidationRisk(ltv, MAX_LTV);
-	const tooSmall = loan < MIN_LOAN;
-	const riskColor = risk === 'low' ? 'var(--risk-ok)' : risk === 'medium' ? 'var(--risk-warn)' : 'var(--risk-bad)';
-
-	return (
-		<div className={s.calc}>
-			<div className={s.inputs}>
-				<Amount id="calc-borrow-spy" label="I have" value={spy} onChange={setSpy} unit="SPY" min={1} max={500} step={1}
-					hint={price > 0 ? `${usd(price, 2)} per SPY` : undefined} />
-				<Slider id="calc-borrow-ltv" label="Borrow this much of its value" display={`${ltvPct}%`} value={ltvPct} onChange={setLtvPct} min={10} max={85} step={1}
-					chips={[{ label: 'Careful 30%', value: 30 }, { label: 'Balanced 50%', value: 50 }, { label: 'Bold 70%', value: 70 }]} />
-				<div>
-					<div className={s.meter} aria-hidden="true">
-						<div className={s.meterFill} style={{ width: `${ltv * 100}%`, background: riskColor }} />
-						<div className={s.meterLimit} style={{ left: `${MAX_LTV * 100}%` }} />
-					</div>
-					<div className={s.meterLegend}><span>0%</span><span>Liquidation at 90.9%</span></div>
-				</div>
-			</div>
-			<div className={s.result} aria-live="polite">
-				<div className={s.headline}>
-					<span className={s.headlineLabel}>You can borrow</span>
-					<span className={s.headlineValue}>{price > 0 ? usd(loan) : '—'}</span>
-					<span className={s.headlineNote}>in FUSD, against {money(n, n % 1 ? 2 : 0)} SPY worth {usd(collateral)}. You keep the SPY.</span>
-				</div>
-				<Rows items={[
-					['Interest per month', yearly !== null ? usd(yearly / 12, 2) : '—'],
-					['Interest per year', yearly !== null ? `${usd(yearly, 2)} at ${(rate! * 100).toFixed(2)}%` : '—'],
-					['Liquidated if SPY falls below', `${usd(liqPrice, 2)}, a ${(drop * 100).toFixed(0)}% drop`],
-					['Liquidation risk', <span key="r" className={RISK_CLASS[risk]}>{RISK_LABEL[risk]}</span>],
-				]} />
-				<p className={s.headlineNote}>
-					SPY up 10%? Your SPY gains {usd(collateral * 0.1)} while your loan stays at {usd(loan)}.
-				</p>
-				<div className={s.ctaRow}>
-					<a href="#borrow" className={s.btn} onClick={(e) => { e.preventDefault(); captureEvent('product_cta_clicked', { product: 'borrow', source: 'landing_calc_borrow', destination: '#borrow' }); goToBorrowForm(); }}>
-						{tooSmall ? `Borrow from ${usd(MIN_LOAN)}` : `Borrow ${usd(loan)} FUSD`} ↑
-					</a>
-					<a className={s.textLink} href="https://faucet.florin.so" onClick={() => captureEvent('faucet_link_clicked', { source: 'landing_calc_borrow', destination_host: 'faucet.florin.so' })}>
-						Get free testnet SPY ↗
-					</a>
-				</div>
-				<p className={s.fine}>
-					The interest rate shown is the current average. You pick your own rate when you borrow. The minimum loan is 1,000 FUSD.
-				</p>
-			</div>
-		</div>
 	);
 }
 
