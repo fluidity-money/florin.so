@@ -61,31 +61,10 @@ export function Landing({ markets, initialSpyPrice }: { markets: FlorinMarkets; 
 	return (
 		<div className={s.page}>
 			<section className={s.hero} id="borrow" aria-label="Borrow FUSD against SPY">
-				<div className={s.pitch}>
-					<div className={s.paint} aria-hidden="true" />
-					<div>
-						<span className={s.badge}>
-							Built on
-							<img src="/robinhood-chain.svg" alt="Robinhood Chain" />
-						</span>
-						<h1 className={s.title}>Never sell a share.</h1>
-						<p className={s.lead}>
-							Borrow dollars against your SPY in one transaction. Keep the upside, keep the dividends, and pay
-							back whenever you like.
-						</p>
-						<div className={s.pitchLinks}>
-							<a href={FAUCET} onClick={faucetClick('landing_hero')}>No SPY yet? Get 100 free testnet SPY ↗</a>
-							<a href="#calculators">See what your SPY can do ↓</a>
-						</div>
-					</div>
-					<ul className={s.hooks}>
-						<li><strong>90.9%</strong><span>Borrow up to this much of your SPY&apos;s value</span></li>
-						<li><strong>{percent(borrowRate)}</strong><span>Average borrow rate, and you pick yours</span></li>
-						<li><strong>{percent(earnApr)}</strong><span>Earn APR on FUSD, 7-day average</span></li>
-					</ul>
-				</div>
-				<div className={s.formCol}>
-					<OpenPositionForm initialMarkets={markets} />
+				<OpenPositionForm initialMarkets={markets} />
+				<div className={s.heroLinks}>
+					<a href={FAUCET} onClick={faucetClick('landing_hero')}>No SPY yet? Get 100 free testnet SPY ↗</a>
+					<a href="#calculators">See what you could earn ↓</a>
 				</div>
 			</section>
 
@@ -101,9 +80,9 @@ export function Landing({ markets, initialSpyPrice }: { markets: FlorinMarkets; 
 				<div>
 					<p className={s.kicker}>Calculators</p>
 					<h2 className={s.h2} id="landing-calc">Do the math before you connect.</h2>
-					<p className={s.sub}>Move the sliders to see what you could borrow, earn or multiply at today&apos;s numbers.</p>
+					<p className={s.sub}>Move the sliders to see what you could earn or multiply at today&apos;s numbers.</p>
 				</div>
-				<Calculators spyPrice={price} borrowRate={borrowRate} earnApr={earnApr} />
+				<Calculators spyPrice={price} earnApr={earnApr} />
 			</section>
 
 			<section className={s.section} aria-labelledby="landing-steps">
@@ -142,8 +121,8 @@ export function Landing({ markets, initialSpyPrice }: { markets: FlorinMarkets; 
 
 			<section className={s.closer} aria-labelledby="landing-closer">
 				<div className={s.paint} aria-hidden="true" />
-				<h2 className={s.title} id="landing-closer">Keep your SPY. Spend the dollars.</h2>
-				<p className={s.lead}>Borrow FUSD against SPY on Robinhood Chain in one transaction.</p>
+				<h2 className={s.title} id="landing-closer">Never sell a share.</h2>
+				<p className={s.lead}>Borrow dollars against your SPY in one transaction. Keep the upside and the dividends.</p>
 				<div className={s.ctaRow}>
 					<a className={`${s.btn} ${s.btnLight}`} href="#borrow" onClick={borrowClick('landing_closer')}>Borrow against SPY ↑</a>
 					<a className={`${s.btn} ${s.btnGlass}`} href={FAUCET} onClick={faucetClick('landing_closer')}>Get free testnet SPY ↗</a>
