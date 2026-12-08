@@ -66,7 +66,8 @@ test('Snitch registers once and sends every repeated interaction with its origin
 		assert.equal(request.keepalive, true);
 		assert.equal(request.variables.info.property, 'florin');
 		assert.equal(request.variables.info.referrer, null);
-		assert.deepEqual(JSON.parse(request.variables.info.page), { event: 'ui_click', path: '/open', properties: { target: 'button' } });
+		assert.equal(request.variables.info.page, '/open');
+		assert.deepEqual(Object.keys(request.variables.info).sort(), ['page', 'property', 'referrer', 'tag']);
 	}
 });
 
