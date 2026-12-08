@@ -38,7 +38,7 @@ html_sourcelink_suffix = '.txt'
 html_title = 'Florin Docs'
 html_baseurl = 'https://docs.florin.so/'
 html_context = {
-	'social_image_url': html_baseurl + '_static/images/opengraph.png',
+	'social_image_url': html_baseurl + '_static/images/opengraph-v2.png',
 }
 html_theme_options = {
 	'description': 'Never sell a share.',
