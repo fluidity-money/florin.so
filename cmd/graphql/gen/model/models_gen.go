@@ -131,6 +131,8 @@ type LiquityActivePoolBoldDebtUpdatedEvent struct {
 	BlockNumber     int     `json:"blockNumber"`
 	EmitterAddr     string  `json:"emitterAddr"`
 	RecordedDebtSum string  `json:"recordedDebtSum"`
+	// Whole-token units (raw amount divided by 1e18); approximate.
+	RecordedDebtSumValue float64 `json:"recordedDebtSumValue"`
 }
 
 func (LiquityActivePoolBoldDebtUpdatedEvent) IsSupportTransactionEvent() {}
@@ -144,6 +146,8 @@ type LiquityActivePoolCollBalanceUpdatedEvent struct {
 	BlockNumber     int     `json:"blockNumber"`
 	EmitterAddr     string  `json:"emitterAddr"`
 	CollBalance     string  `json:"collBalance"`
+	// Whole-token units (raw amount divided by 1e18); approximate.
+	CollBalanceValue float64 `json:"collBalanceValue"`
 }
 
 func (LiquityActivePoolCollBalanceUpdatedEvent) IsSupportTransactionEvent() {}
@@ -185,43 +189,59 @@ type LiquityBaseRateUpdatedEvent struct {
 	BlockNumber     int     `json:"blockNumber"`
 	EmitterAddr     string  `json:"emitterAddr"`
 	BaseRate        string  `json:"baseRate"`
+	// Percentage points (raw rate divided by 1e16); approximate.
+	BaseRateHumanPct float64 `json:"baseRateHumanPct"`
 }
 
 func (LiquityBaseRateUpdatedEvent) IsSupportTransactionEvent() {}
 
 // Event row from liquity_events_batch_updated.
 type LiquityBatchUpdatedEvent struct {
-	ID                         int     `json:"id"`
-	CreatedBy                  *string `json:"createdBy,omitempty"`
-	BlockHash                  string  `json:"blockHash"`
-	TransactionHash            string  `json:"transactionHash"`
-	BlockNumber                int     `json:"blockNumber"`
-	EmitterAddr                string  `json:"emitterAddr"`
-	InterestBatchManager       string  `json:"interestBatchManager"`
-	Operation                  int     `json:"operation"`
-	Debt                       string  `json:"debt"`
-	Coll                       string  `json:"coll"`
-	AnnualInterestRate         string  `json:"annualInterestRate"`
+	ID                   int     `json:"id"`
+	CreatedBy            *string `json:"createdBy,omitempty"`
+	BlockHash            string  `json:"blockHash"`
+	TransactionHash      string  `json:"transactionHash"`
+	BlockNumber          int     `json:"blockNumber"`
+	EmitterAddr          string  `json:"emitterAddr"`
+	InterestBatchManager string  `json:"interestBatchManager"`
+	Operation            int     `json:"operation"`
+	Debt                 string  `json:"debt"`
+	// Whole-token units (raw amount divided by 1e18); approximate.
+	DebtValue float64 `json:"debtValue"`
+	Coll      string  `json:"coll"`
+	// Whole-token units (raw amount divided by 1e18); approximate.
+	CollValue          float64 `json:"collValue"`
+	AnnualInterestRate string  `json:"annualInterestRate"`
+	// Percentage points (raw rate divided by 1e16); approximate.
+	AnnualInterestRateHumanPct float64 `json:"annualInterestRateHumanPct"`
 	AnnualManagementFee        string  `json:"annualManagementFee"`
-	TotalDebtShares            string  `json:"totalDebtShares"`
-	DebtIncreaseFromUpfrontFee string  `json:"debtIncreaseFromUpfrontFee"`
+	// Percentage points (raw rate divided by 1e16); approximate.
+	AnnualManagementFeeHumanPct float64 `json:"annualManagementFeeHumanPct"`
+	TotalDebtShares             string  `json:"totalDebtShares"`
+	DebtIncreaseFromUpfrontFee  string  `json:"debtIncreaseFromUpfrontFee"`
+	// Whole-token units (raw amount divided by 1e18); approximate.
+	DebtIncreaseFromUpfrontFeeValue float64 `json:"debtIncreaseFromUpfrontFeeValue"`
 }
 
 func (LiquityBatchUpdatedEvent) IsSupportTransactionEvent() {}
 
 // Event row from liquity_events_batched_trove_updated.
 type LiquityBatchedTroveUpdatedEvent struct {
-	ID                        int     `json:"id"`
-	CreatedBy                 *string `json:"createdBy,omitempty"`
-	BlockHash                 string  `json:"blockHash"`
-	TransactionHash           string  `json:"transactionHash"`
-	BlockNumber               int     `json:"blockNumber"`
-	EmitterAddr               string  `json:"emitterAddr"`
-	TroveID                   string  `json:"troveId"`
-	InterestBatchManager      string  `json:"interestBatchManager"`
-	BatchDebtShares           string  `json:"batchDebtShares"`
-	Coll                      string  `json:"coll"`
-	Stake                     string  `json:"stake"`
+	ID                   int     `json:"id"`
+	CreatedBy            *string `json:"createdBy,omitempty"`
+	BlockHash            string  `json:"blockHash"`
+	TransactionHash      string  `json:"transactionHash"`
+	BlockNumber          int     `json:"blockNumber"`
+	EmitterAddr          string  `json:"emitterAddr"`
+	TroveID              string  `json:"troveId"`
+	InterestBatchManager string  `json:"interestBatchManager"`
+	BatchDebtShares      string  `json:"batchDebtShares"`
+	Coll                 string  `json:"coll"`
+	// Whole-token units (raw amount divided by 1e18); approximate.
+	CollValue float64 `json:"collValue"`
+	Stake     string  `json:"stake"`
+	// Whole-token units (raw amount divided by 1e18); approximate.
+	StakeValue                float64 `json:"stakeValue"`
 	SnapshotOfTotalCollRedist string  `json:"snapshotOfTotalCollRedist"`
 	SnapshotOfTotalDebtRedist string  `json:"snapshotOfTotalDebtRedist"`
 }
@@ -252,6 +272,8 @@ type LiquityBoldTokenApprovalEvent struct {
 	Owner           string  `json:"owner"`
 	Spender         string  `json:"spender"`
 	Value           string  `json:"value"`
+	// Whole-token units (raw amount divided by 1e18); approximate.
+	ValueValue float64 `json:"valueValue"`
 }
 
 func (LiquityBoldTokenApprovalEvent) IsSupportTransactionEvent() {}
@@ -267,6 +289,8 @@ type LiquityBoldTokenTransferEvent struct {
 	FromAddress     string  `json:"fromAddress"`
 	ToAddress       string  `json:"toAddress"`
 	Value           string  `json:"value"`
+	// Whole-token units (raw amount divided by 1e18); approximate.
+	ValueValue float64 `json:"valueValue"`
 }
 
 func (LiquityBoldTokenTransferEvent) IsSupportTransactionEvent() {}
@@ -307,6 +331,8 @@ type LiquityCollBalanceUpdatedEvent struct {
 	EmitterAddr     string  `json:"emitterAddr"`
 	Account         string  `json:"account"`
 	NewBalance      string  `json:"newBalance"`
+	// Whole-token units (raw amount divided by 1e18); approximate.
+	NewBalanceValue float64 `json:"newBalanceValue"`
 }
 
 func (LiquityCollBalanceUpdatedEvent) IsSupportTransactionEvent() {}
@@ -321,6 +347,8 @@ type LiquityCollSentEvent struct {
 	EmitterAddr     string  `json:"emitterAddr"`
 	ToAddress       string  `json:"toAddress"`
 	Amount          string  `json:"amount"`
+	// Whole-token units (raw amount divided by 1e18); approximate.
+	AmountValue float64 `json:"amountValue"`
 }
 
 func (LiquityCollSentEvent) IsSupportTransactionEvent() {}
@@ -386,6 +414,8 @@ type LiquityDefaultPoolBoldDebtUpdatedEvent struct {
 	BlockNumber     int     `json:"blockNumber"`
 	EmitterAddr     string  `json:"emitterAddr"`
 	BoldDebt        string  `json:"boldDebt"`
+	// Whole-token units (raw amount divided by 1e18); approximate.
+	BoldDebtValue float64 `json:"boldDebtValue"`
 }
 
 func (LiquityDefaultPoolBoldDebtUpdatedEvent) IsSupportTransactionEvent() {}
@@ -399,6 +429,8 @@ type LiquityDefaultPoolCollBalanceUpdatedEvent struct {
 	BlockNumber     int     `json:"blockNumber"`
 	EmitterAddr     string  `json:"emitterAddr"`
 	CollBalance     string  `json:"collBalance"`
+	// Whole-token units (raw amount divided by 1e18); approximate.
+	CollBalanceValue float64 `json:"collBalanceValue"`
 }
 
 func (LiquityDefaultPoolCollBalanceUpdatedEvent) IsSupportTransactionEvent() {}
@@ -414,11 +446,23 @@ type LiquityDepositOperationEvent struct {
 	Depositor                     string  `json:"depositor"`
 	Operation                     int     `json:"operation"`
 	DepositLossSinceLastOperation string  `json:"depositLossSinceLastOperation"`
-	TopUpOrWithdrawal             string  `json:"topUpOrWithdrawal"`
-	YieldGainSinceLastOperation   string  `json:"yieldGainSinceLastOperation"`
-	YieldGainClaimed              string  `json:"yieldGainClaimed"`
-	EthGainSinceLastOperation     string  `json:"ethGainSinceLastOperation"`
-	EthGainClaimed                string  `json:"ethGainClaimed"`
+	// Whole-token units (raw amount divided by 1e18); approximate.
+	DepositLossSinceLastOperationValue float64 `json:"depositLossSinceLastOperationValue"`
+	TopUpOrWithdrawal                  string  `json:"topUpOrWithdrawal"`
+	// Whole-token units (raw amount divided by 1e18); approximate.
+	TopUpOrWithdrawalValue      float64 `json:"topUpOrWithdrawalValue"`
+	YieldGainSinceLastOperation string  `json:"yieldGainSinceLastOperation"`
+	// Whole-token units (raw amount divided by 1e18); approximate.
+	YieldGainSinceLastOperationValue float64 `json:"yieldGainSinceLastOperationValue"`
+	YieldGainClaimed                 string  `json:"yieldGainClaimed"`
+	// Whole-token units (raw amount divided by 1e18); approximate.
+	YieldGainClaimedValue     float64 `json:"yieldGainClaimedValue"`
+	EthGainSinceLastOperation string  `json:"ethGainSinceLastOperation"`
+	// Whole-token units (raw amount divided by 1e18); approximate.
+	EthGainSinceLastOperationValue float64 `json:"ethGainSinceLastOperationValue"`
+	EthGainClaimed                 string  `json:"ethGainClaimed"`
+	// Whole-token units (raw amount divided by 1e18); approximate.
+	EthGainClaimedValue float64 `json:"ethGainClaimedValue"`
 }
 
 func (LiquityDepositOperationEvent) IsSupportTransactionEvent() {}
@@ -433,11 +477,15 @@ type LiquityDepositUpdatedEvent struct {
 	EmitterAddr     string  `json:"emitterAddr"`
 	Depositor       string  `json:"depositor"`
 	NewDeposit      string  `json:"newDeposit"`
+	// Whole-token units (raw amount divided by 1e18); approximate.
+	NewDepositValue float64 `json:"newDepositValue"`
 	StashedColl     string  `json:"stashedColl"`
-	SnapshotP       string  `json:"snapshotP"`
-	SnapshotS       string  `json:"snapshotS"`
-	SnapshotB       string  `json:"snapshotB"`
-	SnapshotScale   string  `json:"snapshotScale"`
+	// Whole-token units (raw amount divided by 1e18); approximate.
+	StashedCollValue float64 `json:"stashedCollValue"`
+	SnapshotP        string  `json:"snapshotP"`
+	SnapshotS        string  `json:"snapshotS"`
+	SnapshotB        string  `json:"snapshotB"`
+	SnapshotScale    string  `json:"snapshotScale"`
 }
 
 func (LiquityDepositUpdatedEvent) IsSupportTransactionEvent() {}
@@ -503,28 +551,46 @@ type LiquityLastGoodPriceUpdatedEvent struct {
 	BlockNumber     int     `json:"blockNumber"`
 	EmitterAddr     string  `json:"emitterAddr"`
 	LastGoodPrice   string  `json:"lastGoodPrice"`
+	// Human-unit price (raw price divided by 1e18); approximate.
+	LastGoodPriceValue float64 `json:"lastGoodPriceValue"`
 }
 
 func (LiquityLastGoodPriceUpdatedEvent) IsSupportTransactionEvent() {}
 
 // Event row from liquity_events_liquidation.
 type LiquityLiquidationEvent struct {
-	ID                  int     `json:"id"`
-	CreatedBy           *string `json:"createdBy,omitempty"`
-	BlockHash           string  `json:"blockHash"`
-	TransactionHash     string  `json:"transactionHash"`
-	BlockNumber         int     `json:"blockNumber"`
-	EmitterAddr         string  `json:"emitterAddr"`
-	DebtOffsetBySp      string  `json:"debtOffsetBySp"`
+	ID              int     `json:"id"`
+	CreatedBy       *string `json:"createdBy,omitempty"`
+	BlockHash       string  `json:"blockHash"`
+	TransactionHash string  `json:"transactionHash"`
+	BlockNumber     int     `json:"blockNumber"`
+	EmitterAddr     string  `json:"emitterAddr"`
+	DebtOffsetBySp  string  `json:"debtOffsetBySp"`
+	// Whole-token units (raw amount divided by 1e18); approximate.
+	DebtOffsetBySpValue float64 `json:"debtOffsetBySpValue"`
 	DebtRedistributed   string  `json:"debtRedistributed"`
-	BoldGasCompensation string  `json:"boldGasCompensation"`
-	CollGasCompensation string  `json:"collGasCompensation"`
-	CollSentToSp        string  `json:"collSentToSp"`
-	CollRedistributed   string  `json:"collRedistributed"`
-	CollSurplus         string  `json:"collSurplus"`
-	LEth                string  `json:"lEth"`
-	LBoldDebt           string  `json:"lBoldDebt"`
-	Price               string  `json:"price"`
+	// Whole-token units (raw amount divided by 1e18); approximate.
+	DebtRedistributedValue float64 `json:"debtRedistributedValue"`
+	BoldGasCompensation    string  `json:"boldGasCompensation"`
+	// Whole-token units (raw amount divided by 1e18); approximate.
+	BoldGasCompensationValue float64 `json:"boldGasCompensationValue"`
+	CollGasCompensation      string  `json:"collGasCompensation"`
+	// Whole-token units (raw amount divided by 1e18); approximate.
+	CollGasCompensationValue float64 `json:"collGasCompensationValue"`
+	CollSentToSp             string  `json:"collSentToSp"`
+	// Whole-token units (raw amount divided by 1e18); approximate.
+	CollSentToSpValue float64 `json:"collSentToSpValue"`
+	CollRedistributed string  `json:"collRedistributed"`
+	// Whole-token units (raw amount divided by 1e18); approximate.
+	CollRedistributedValue float64 `json:"collRedistributedValue"`
+	CollSurplus            string  `json:"collSurplus"`
+	// Whole-token units (raw amount divided by 1e18); approximate.
+	CollSurplusValue float64 `json:"collSurplusValue"`
+	LEth             string  `json:"lEth"`
+	LBoldDebt        string  `json:"lBoldDebt"`
+	Price            string  `json:"price"`
+	// Human-unit price (raw price divided by 1e18); approximate.
+	PriceValue float64 `json:"priceValue"`
 }
 
 func (LiquityLiquidationEvent) IsSupportTransactionEvent() {}
@@ -643,11 +709,23 @@ type LiquityRedemptionEvent struct {
 	BlockNumber         int     `json:"blockNumber"`
 	EmitterAddr         string  `json:"emitterAddr"`
 	AttemptedBoldAmount string  `json:"attemptedBoldAmount"`
-	ActualBoldAmount    string  `json:"actualBoldAmount"`
-	EthSent             string  `json:"ethSent"`
-	EthFee              string  `json:"ethFee"`
-	Price               string  `json:"price"`
-	RedemptionPrice     string  `json:"redemptionPrice"`
+	// Whole-token units (raw amount divided by 1e18); approximate.
+	AttemptedBoldAmountValue float64 `json:"attemptedBoldAmountValue"`
+	ActualBoldAmount         string  `json:"actualBoldAmount"`
+	// Whole-token units (raw amount divided by 1e18); approximate.
+	ActualBoldAmountValue float64 `json:"actualBoldAmountValue"`
+	EthSent               string  `json:"ethSent"`
+	// Whole-token units (raw amount divided by 1e18); approximate.
+	EthSentValue float64 `json:"ethSentValue"`
+	EthFee       string  `json:"ethFee"`
+	// Whole-token units (raw amount divided by 1e18); approximate.
+	EthFeeValue float64 `json:"ethFeeValue"`
+	Price       string  `json:"price"`
+	// Human-unit price (raw price divided by 1e18); approximate.
+	PriceValue      float64 `json:"priceValue"`
+	RedemptionPrice string  `json:"redemptionPrice"`
+	// Human-unit price (raw price divided by 1e18); approximate.
+	RedemptionPriceValue float64 `json:"redemptionPriceValue"`
 }
 
 func (LiquityRedemptionEvent) IsSupportTransactionEvent() {}
@@ -662,6 +740,8 @@ type LiquityRedemptionFeePaidToTroveEvent struct {
 	EmitterAddr     string  `json:"emitterAddr"`
 	TroveID         string  `json:"troveId"`
 	EthFee          string  `json:"ethFee"`
+	// Whole-token units (raw amount divided by 1e18); approximate.
+	EthFeeValue float64 `json:"ethFeeValue"`
 }
 
 func (LiquityRedemptionFeePaidToTroveEvent) IsSupportTransactionEvent() {}
@@ -769,6 +849,8 @@ type LiquityStabilityPoolBoldBalanceUpdatedEvent struct {
 	BlockNumber     int     `json:"blockNumber"`
 	EmitterAddr     string  `json:"emitterAddr"`
 	NewBalance      string  `json:"newBalance"`
+	// Whole-token units (raw amount divided by 1e18); approximate.
+	NewBalanceValue float64 `json:"newBalanceValue"`
 }
 
 func (LiquityStabilityPoolBoldBalanceUpdatedEvent) IsSupportTransactionEvent() {}
@@ -782,6 +864,8 @@ type LiquityStabilityPoolCollBalanceUpdatedEvent struct {
 	BlockNumber     int     `json:"blockNumber"`
 	EmitterAddr     string  `json:"emitterAddr"`
 	NewBalance      string  `json:"newBalance"`
+	// Whole-token units (raw amount divided by 1e18); approximate.
+	NewBalanceValue float64 `json:"newBalanceValue"`
 }
 
 func (LiquityStabilityPoolCollBalanceUpdatedEvent) IsSupportTransactionEvent() {}
@@ -884,39 +968,59 @@ func (LiquityTroveNftTransferEvent) IsSupportTransactionEvent() {}
 
 // Event row from liquity_events_trove_operation.
 type LiquityTroveOperationEvent struct {
-	ID                         int     `json:"id"`
-	CreatedBy                  *string `json:"createdBy,omitempty"`
-	BlockHash                  string  `json:"blockHash"`
-	TransactionHash            string  `json:"transactionHash"`
-	BlockNumber                int     `json:"blockNumber"`
-	EmitterAddr                string  `json:"emitterAddr"`
-	TroveID                    string  `json:"troveId"`
-	Operation                  int     `json:"operation"`
-	AnnualInterestRate         string  `json:"annualInterestRate"`
+	ID                 int     `json:"id"`
+	CreatedBy          *string `json:"createdBy,omitempty"`
+	BlockHash          string  `json:"blockHash"`
+	TransactionHash    string  `json:"transactionHash"`
+	BlockNumber        int     `json:"blockNumber"`
+	EmitterAddr        string  `json:"emitterAddr"`
+	TroveID            string  `json:"troveId"`
+	Operation          int     `json:"operation"`
+	AnnualInterestRate string  `json:"annualInterestRate"`
+	// Percentage points (raw rate divided by 1e16); approximate.
+	AnnualInterestRateHumanPct float64 `json:"annualInterestRateHumanPct"`
 	DebtIncreaseFromRedist     string  `json:"debtIncreaseFromRedist"`
-	DebtIncreaseFromUpfrontFee string  `json:"debtIncreaseFromUpfrontFee"`
-	DebtChangeFromOperation    string  `json:"debtChangeFromOperation"`
-	CollIncreaseFromRedist     string  `json:"collIncreaseFromRedist"`
-	CollChangeFromOperation    string  `json:"collChangeFromOperation"`
+	// Whole-token units (raw amount divided by 1e18); approximate.
+	DebtIncreaseFromRedistValue float64 `json:"debtIncreaseFromRedistValue"`
+	DebtIncreaseFromUpfrontFee  string  `json:"debtIncreaseFromUpfrontFee"`
+	// Whole-token units (raw amount divided by 1e18); approximate.
+	DebtIncreaseFromUpfrontFeeValue float64 `json:"debtIncreaseFromUpfrontFeeValue"`
+	DebtChangeFromOperation         string  `json:"debtChangeFromOperation"`
+	// Whole-token units (raw amount divided by 1e18); approximate.
+	DebtChangeFromOperationValue float64 `json:"debtChangeFromOperationValue"`
+	CollIncreaseFromRedist       string  `json:"collIncreaseFromRedist"`
+	// Whole-token units (raw amount divided by 1e18); approximate.
+	CollIncreaseFromRedistValue float64 `json:"collIncreaseFromRedistValue"`
+	CollChangeFromOperation     string  `json:"collChangeFromOperation"`
+	// Whole-token units (raw amount divided by 1e18); approximate.
+	CollChangeFromOperationValue float64 `json:"collChangeFromOperationValue"`
 }
 
 func (LiquityTroveOperationEvent) IsSupportTransactionEvent() {}
 
 // Event row from liquity_events_trove_updated.
 type LiquityTroveUpdatedEvent struct {
-	ID                        int     `json:"id"`
-	CreatedBy                 *string `json:"createdBy,omitempty"`
-	BlockHash                 string  `json:"blockHash"`
-	TransactionHash           string  `json:"transactionHash"`
-	BlockNumber               int     `json:"blockNumber"`
-	EmitterAddr               string  `json:"emitterAddr"`
-	TroveID                   string  `json:"troveId"`
-	Debt                      string  `json:"debt"`
-	Coll                      string  `json:"coll"`
-	Stake                     string  `json:"stake"`
-	AnnualInterestRate        string  `json:"annualInterestRate"`
-	SnapshotOfTotalCollRedist string  `json:"snapshotOfTotalCollRedist"`
-	SnapshotOfTotalDebtRedist string  `json:"snapshotOfTotalDebtRedist"`
+	ID              int     `json:"id"`
+	CreatedBy       *string `json:"createdBy,omitempty"`
+	BlockHash       string  `json:"blockHash"`
+	TransactionHash string  `json:"transactionHash"`
+	BlockNumber     int     `json:"blockNumber"`
+	EmitterAddr     string  `json:"emitterAddr"`
+	TroveID         string  `json:"troveId"`
+	Debt            string  `json:"debt"`
+	// Whole-token units (raw amount divided by 1e18); approximate.
+	DebtValue float64 `json:"debtValue"`
+	Coll      string  `json:"coll"`
+	// Whole-token units (raw amount divided by 1e18); approximate.
+	CollValue float64 `json:"collValue"`
+	Stake     string  `json:"stake"`
+	// Whole-token units (raw amount divided by 1e18); approximate.
+	StakeValue         float64 `json:"stakeValue"`
+	AnnualInterestRate string  `json:"annualInterestRate"`
+	// Percentage points (raw rate divided by 1e16); approximate.
+	AnnualInterestRateHumanPct float64 `json:"annualInterestRateHumanPct"`
+	SnapshotOfTotalCollRedist  string  `json:"snapshotOfTotalCollRedist"`
+	SnapshotOfTotalDebtRedist  string  `json:"snapshotOfTotalDebtRedist"`
 }
 
 func (LiquityTroveUpdatedEvent) IsSupportTransactionEvent() {}

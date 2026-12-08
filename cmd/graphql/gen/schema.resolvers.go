@@ -13,6 +13,8 @@ import (
 	"fmt"
 	"log"
 	"log/slog"
+	"math"
+	"math/big"
 	"strings"
 
 	ethCommon "github.com/ethereum/go-ethereum/common"
@@ -743,6 +745,142 @@ FROM florin_support_transactions_details_1($1, $2, $3, $4, $5, $6, $7, $8)`,
 			}
 			if err := json.Unmarshal(event.Data, decoded); err != nil {
 				return nil, fmt.Errorf("decode %s: %w", event.Type, err)
+			}
+			// These companions are presentation values; raw event fields remain exact.
+			type humanField struct {
+				raw     string
+				target  *float64
+				divisor int64
+			}
+			var fields []humanField
+			switch value := decoded.(type) {
+			case *model.LiquityActivePoolBoldDebtUpdatedEvent:
+				fields = []humanField{
+					{value.RecordedDebtSum, &value.RecordedDebtSumValue, 1e18},
+				}
+			case *model.LiquityActivePoolCollBalanceUpdatedEvent:
+				fields = []humanField{
+					{value.CollBalance, &value.CollBalanceValue, 1e18},
+				}
+			case *model.LiquityBaseRateUpdatedEvent:
+				fields = []humanField{
+					{value.BaseRate, &value.BaseRateHumanPct, 1e16},
+				}
+			case *model.LiquityBatchUpdatedEvent:
+				fields = []humanField{
+					{value.Debt, &value.DebtValue, 1e18},
+					{value.Coll, &value.CollValue, 1e18},
+					{value.AnnualInterestRate, &value.AnnualInterestRateHumanPct, 1e16},
+					{value.AnnualManagementFee, &value.AnnualManagementFeeHumanPct, 1e16},
+					{value.DebtIncreaseFromUpfrontFee, &value.DebtIncreaseFromUpfrontFeeValue, 1e18},
+				}
+			case *model.LiquityBatchedTroveUpdatedEvent:
+				fields = []humanField{
+					{value.Coll, &value.CollValue, 1e18},
+					{value.Stake, &value.StakeValue, 1e18},
+				}
+			case *model.LiquityBoldTokenApprovalEvent:
+				fields = []humanField{
+					{value.Value, &value.ValueValue, 1e18},
+				}
+			case *model.LiquityBoldTokenTransferEvent:
+				fields = []humanField{
+					{value.Value, &value.ValueValue, 1e18},
+				}
+			case *model.LiquityCollBalanceUpdatedEvent:
+				fields = []humanField{
+					{value.NewBalance, &value.NewBalanceValue, 1e18},
+				}
+			case *model.LiquityCollSentEvent:
+				fields = []humanField{
+					{value.Amount, &value.AmountValue, 1e18},
+				}
+			case *model.LiquityDefaultPoolBoldDebtUpdatedEvent:
+				fields = []humanField{
+					{value.BoldDebt, &value.BoldDebtValue, 1e18},
+				}
+			case *model.LiquityDefaultPoolCollBalanceUpdatedEvent:
+				fields = []humanField{
+					{value.CollBalance, &value.CollBalanceValue, 1e18},
+				}
+			case *model.LiquityDepositOperationEvent:
+				fields = []humanField{
+					{value.DepositLossSinceLastOperation, &value.DepositLossSinceLastOperationValue, 1e18},
+					{value.TopUpOrWithdrawal, &value.TopUpOrWithdrawalValue, 1e18},
+					{value.YieldGainSinceLastOperation, &value.YieldGainSinceLastOperationValue, 1e18},
+					{value.YieldGainClaimed, &value.YieldGainClaimedValue, 1e18},
+					{value.EthGainSinceLastOperation, &value.EthGainSinceLastOperationValue, 1e18},
+					{value.EthGainClaimed, &value.EthGainClaimedValue, 1e18},
+				}
+			case *model.LiquityDepositUpdatedEvent:
+				fields = []humanField{
+					{value.NewDeposit, &value.NewDepositValue, 1e18},
+					{value.StashedColl, &value.StashedCollValue, 1e18},
+				}
+			case *model.LiquityLastGoodPriceUpdatedEvent:
+				fields = []humanField{
+					{value.LastGoodPrice, &value.LastGoodPriceValue, 1e18},
+				}
+			case *model.LiquityLiquidationEvent:
+				fields = []humanField{
+					{value.DebtOffsetBySp, &value.DebtOffsetBySpValue, 1e18},
+					{value.DebtRedistributed, &value.DebtRedistributedValue, 1e18},
+					{value.BoldGasCompensation, &value.BoldGasCompensationValue, 1e18},
+					{value.CollGasCompensation, &value.CollGasCompensationValue, 1e18},
+					{value.CollSentToSp, &value.CollSentToSpValue, 1e18},
+					{value.CollRedistributed, &value.CollRedistributedValue, 1e18},
+					{value.CollSurplus, &value.CollSurplusValue, 1e18},
+					{value.Price, &value.PriceValue, 1e18},
+				}
+			case *model.LiquityRedemptionEvent:
+				fields = []humanField{
+					{value.AttemptedBoldAmount, &value.AttemptedBoldAmountValue, 1e18},
+					{value.ActualBoldAmount, &value.ActualBoldAmountValue, 1e18},
+					{value.EthSent, &value.EthSentValue, 1e18},
+					{value.EthFee, &value.EthFeeValue, 1e18},
+					{value.Price, &value.PriceValue, 1e18},
+					{value.RedemptionPrice, &value.RedemptionPriceValue, 1e18},
+				}
+			case *model.LiquityRedemptionFeePaidToTroveEvent:
+				fields = []humanField{
+					{value.EthFee, &value.EthFeeValue, 1e18},
+				}
+			case *model.LiquityStabilityPoolBoldBalanceUpdatedEvent:
+				fields = []humanField{
+					{value.NewBalance, &value.NewBalanceValue, 1e18},
+				}
+			case *model.LiquityStabilityPoolCollBalanceUpdatedEvent:
+				fields = []humanField{
+					{value.NewBalance, &value.NewBalanceValue, 1e18},
+				}
+			case *model.LiquityTroveOperationEvent:
+				fields = []humanField{
+					{value.AnnualInterestRate, &value.AnnualInterestRateHumanPct, 1e16},
+					{value.DebtIncreaseFromRedist, &value.DebtIncreaseFromRedistValue, 1e18},
+					{value.DebtIncreaseFromUpfrontFee, &value.DebtIncreaseFromUpfrontFeeValue, 1e18},
+					{value.DebtChangeFromOperation, &value.DebtChangeFromOperationValue, 1e18},
+					{value.CollIncreaseFromRedist, &value.CollIncreaseFromRedistValue, 1e18},
+					{value.CollChangeFromOperation, &value.CollChangeFromOperationValue, 1e18},
+				}
+			case *model.LiquityTroveUpdatedEvent:
+				fields = []humanField{
+					{value.Debt, &value.DebtValue, 1e18},
+					{value.Coll, &value.CollValue, 1e18},
+					{value.Stake, &value.StakeValue, 1e18},
+					{value.AnnualInterestRate, &value.AnnualInterestRateHumanPct, 1e16},
+				}
+			}
+			for _, field := range fields {
+				number, err := parseNumber(field.raw)
+				if err != nil {
+					return nil, fmt.Errorf("decode human value for %s: %w", event.Type, err)
+				}
+				number.Quo(number, big.NewRat(field.divisor, 1))
+				value, _ := number.Float64()
+				if math.IsInf(value, 0) || math.IsNaN(value) {
+					return nil, fmt.Errorf("human value for %s is outside Float range", event.Type)
+				}
+				*field.target = value
 			}
 			transaction.Events = append(transaction.Events, decoded)
 		}

@@ -151,6 +151,8 @@ type LiquityActivePoolBoldDebtUpdatedEvent {
   blockNumber: Int!
   emitterAddr: Address!
   recordedDebtSum: String!
+  """Whole-token units (raw amount divided by 1e18); approximate."""
+  recordedDebtSumValue: Float!
 }
 
 """
@@ -164,6 +166,8 @@ type LiquityActivePoolCollBalanceUpdatedEvent {
   blockNumber: Int!
   emitterAddr: Address!
   collBalance: String!
+  """Whole-token units (raw amount divided by 1e18); approximate."""
+  collBalanceValue: Float!
 }
 
 """
@@ -205,6 +209,8 @@ type LiquityBaseRateUpdatedEvent {
   blockNumber: Int!
   emitterAddr: Address!
   baseRate: String!
+  """Percentage points (raw rate divided by 1e16); approximate."""
+  baseRateHumanPct: Float!
 }
 
 """
@@ -220,11 +226,21 @@ type LiquityBatchUpdatedEvent {
   interestBatchManager: Address!
   operation: Int!
   debt: String!
+  """Whole-token units (raw amount divided by 1e18); approximate."""
+  debtValue: Float!
   coll: String!
+  """Whole-token units (raw amount divided by 1e18); approximate."""
+  collValue: Float!
   annualInterestRate: String!
+  """Percentage points (raw rate divided by 1e16); approximate."""
+  annualInterestRateHumanPct: Float!
   annualManagementFee: String!
+  """Percentage points (raw rate divided by 1e16); approximate."""
+  annualManagementFeeHumanPct: Float!
   totalDebtShares: String!
   debtIncreaseFromUpfrontFee: String!
+  """Whole-token units (raw amount divided by 1e18); approximate."""
+  debtIncreaseFromUpfrontFeeValue: Float!
 }
 
 """
@@ -241,7 +257,11 @@ type LiquityBatchedTroveUpdatedEvent {
   interestBatchManager: Address!
   batchDebtShares: String!
   coll: String!
+  """Whole-token units (raw amount divided by 1e18); approximate."""
+  collValue: Float!
   stake: String!
+  """Whole-token units (raw amount divided by 1e18); approximate."""
+  stakeValue: Float!
   snapshotOfTotalCollRedist: String!
   snapshotOfTotalDebtRedist: String!
 }
@@ -272,6 +292,8 @@ type LiquityBoldTokenApprovalEvent {
   owner: Address!
   spender: Address!
   value: String!
+  """Whole-token units (raw amount divided by 1e18); approximate."""
+  valueValue: Float!
 }
 
 """
@@ -287,6 +309,8 @@ type LiquityBoldTokenTransferEvent {
   fromAddress: Address!
   toAddress: Address!
   value: String!
+  """Whole-token units (raw amount divided by 1e18); approximate."""
+  valueValue: Float!
 }
 
 """
@@ -327,6 +351,8 @@ type LiquityCollBalanceUpdatedEvent {
   emitterAddr: Address!
   account: Address!
   newBalance: String!
+  """Whole-token units (raw amount divided by 1e18); approximate."""
+  newBalanceValue: Float!
 }
 
 """
@@ -341,6 +367,8 @@ type LiquityCollSentEvent {
   emitterAddr: Address!
   toAddress: Address!
   amount: String!
+  """Whole-token units (raw amount divided by 1e18); approximate."""
+  amountValue: Float!
 }
 
 """
@@ -406,6 +434,8 @@ type LiquityDefaultPoolBoldDebtUpdatedEvent {
   blockNumber: Int!
   emitterAddr: Address!
   boldDebt: String!
+  """Whole-token units (raw amount divided by 1e18); approximate."""
+  boldDebtValue: Float!
 }
 
 """
@@ -419,6 +449,8 @@ type LiquityDefaultPoolCollBalanceUpdatedEvent {
   blockNumber: Int!
   emitterAddr: Address!
   collBalance: String!
+  """Whole-token units (raw amount divided by 1e18); approximate."""
+  collBalanceValue: Float!
 }
 
 """
@@ -434,11 +466,23 @@ type LiquityDepositOperationEvent {
   depositor: Address!
   operation: Int!
   depositLossSinceLastOperation: String!
+  """Whole-token units (raw amount divided by 1e18); approximate."""
+  depositLossSinceLastOperationValue: Float!
   topUpOrWithdrawal: String!
+  """Whole-token units (raw amount divided by 1e18); approximate."""
+  topUpOrWithdrawalValue: Float!
   yieldGainSinceLastOperation: String!
+  """Whole-token units (raw amount divided by 1e18); approximate."""
+  yieldGainSinceLastOperationValue: Float!
   yieldGainClaimed: String!
+  """Whole-token units (raw amount divided by 1e18); approximate."""
+  yieldGainClaimedValue: Float!
   ethGainSinceLastOperation: String!
+  """Whole-token units (raw amount divided by 1e18); approximate."""
+  ethGainSinceLastOperationValue: Float!
   ethGainClaimed: String!
+  """Whole-token units (raw amount divided by 1e18); approximate."""
+  ethGainClaimedValue: Float!
 }
 
 """
@@ -453,7 +497,11 @@ type LiquityDepositUpdatedEvent {
   emitterAddr: Address!
   depositor: Address!
   newDeposit: String!
+  """Whole-token units (raw amount divided by 1e18); approximate."""
+  newDepositValue: Float!
   stashedColl: String!
+  """Whole-token units (raw amount divided by 1e18); approximate."""
+  stashedCollValue: Float!
   snapshotP: String!
   snapshotS: String!
   snapshotB: String!
@@ -523,6 +571,8 @@ type LiquityLastGoodPriceUpdatedEvent {
   blockNumber: Int!
   emitterAddr: Address!
   lastGoodPrice: String!
+  """Human-unit price (raw price divided by 1e18); approximate."""
+  lastGoodPriceValue: Float!
 }
 
 """
@@ -536,15 +586,31 @@ type LiquityLiquidationEvent {
   blockNumber: Int!
   emitterAddr: Address!
   debtOffsetBySp: String!
+  """Whole-token units (raw amount divided by 1e18); approximate."""
+  debtOffsetBySpValue: Float!
   debtRedistributed: String!
+  """Whole-token units (raw amount divided by 1e18); approximate."""
+  debtRedistributedValue: Float!
   boldGasCompensation: String!
+  """Whole-token units (raw amount divided by 1e18); approximate."""
+  boldGasCompensationValue: Float!
   collGasCompensation: String!
+  """Whole-token units (raw amount divided by 1e18); approximate."""
+  collGasCompensationValue: Float!
   collSentToSp: String!
+  """Whole-token units (raw amount divided by 1e18); approximate."""
+  collSentToSpValue: Float!
   collRedistributed: String!
+  """Whole-token units (raw amount divided by 1e18); approximate."""
+  collRedistributedValue: Float!
   collSurplus: String!
+  """Whole-token units (raw amount divided by 1e18); approximate."""
+  collSurplusValue: Float!
   lEth: String!
   lBoldDebt: String!
   price: String!
+  """Human-unit price (raw price divided by 1e18); approximate."""
+  priceValue: Float!
 }
 
 """
@@ -663,11 +729,23 @@ type LiquityRedemptionEvent {
   blockNumber: Int!
   emitterAddr: Address!
   attemptedBoldAmount: String!
+  """Whole-token units (raw amount divided by 1e18); approximate."""
+  attemptedBoldAmountValue: Float!
   actualBoldAmount: String!
+  """Whole-token units (raw amount divided by 1e18); approximate."""
+  actualBoldAmountValue: Float!
   ethSent: String!
+  """Whole-token units (raw amount divided by 1e18); approximate."""
+  ethSentValue: Float!
   ethFee: String!
+  """Whole-token units (raw amount divided by 1e18); approximate."""
+  ethFeeValue: Float!
   price: String!
+  """Human-unit price (raw price divided by 1e18); approximate."""
+  priceValue: Float!
   redemptionPrice: String!
+  """Human-unit price (raw price divided by 1e18); approximate."""
+  redemptionPriceValue: Float!
 }
 
 """
@@ -682,6 +760,8 @@ type LiquityRedemptionFeePaidToTroveEvent {
   emitterAddr: Address!
   troveId: String!
   ethFee: String!
+  """Whole-token units (raw amount divided by 1e18); approximate."""
+  ethFeeValue: Float!
 }
 
 """
@@ -789,6 +869,8 @@ type LiquityStabilityPoolBoldBalanceUpdatedEvent {
   blockNumber: Int!
   emitterAddr: Address!
   newBalance: String!
+  """Whole-token units (raw amount divided by 1e18); approximate."""
+  newBalanceValue: Float!
 }
 
 """
@@ -802,6 +884,8 @@ type LiquityStabilityPoolCollBalanceUpdatedEvent {
   blockNumber: Int!
   emitterAddr: Address!
   newBalance: String!
+  """Whole-token units (raw amount divided by 1e18); approximate."""
+  newBalanceValue: Float!
 }
 
 """
@@ -913,11 +997,23 @@ type LiquityTroveOperationEvent {
   troveId: String!
   operation: Int!
   annualInterestRate: String!
+  """Percentage points (raw rate divided by 1e16); approximate."""
+  annualInterestRateHumanPct: Float!
   debtIncreaseFromRedist: String!
+  """Whole-token units (raw amount divided by 1e18); approximate."""
+  debtIncreaseFromRedistValue: Float!
   debtIncreaseFromUpfrontFee: String!
+  """Whole-token units (raw amount divided by 1e18); approximate."""
+  debtIncreaseFromUpfrontFeeValue: Float!
   debtChangeFromOperation: String!
+  """Whole-token units (raw amount divided by 1e18); approximate."""
+  debtChangeFromOperationValue: Float!
   collIncreaseFromRedist: String!
+  """Whole-token units (raw amount divided by 1e18); approximate."""
+  collIncreaseFromRedistValue: Float!
   collChangeFromOperation: String!
+  """Whole-token units (raw amount divided by 1e18); approximate."""
+  collChangeFromOperationValue: Float!
 }
 
 """
@@ -932,9 +1028,17 @@ type LiquityTroveUpdatedEvent {
   emitterAddr: Address!
   troveId: String!
   debt: String!
+  """Whole-token units (raw amount divided by 1e18); approximate."""
+  debtValue: Float!
   coll: String!
+  """Whole-token units (raw amount divided by 1e18); approximate."""
+  collValue: Float!
   stake: String!
+  """Whole-token units (raw amount divided by 1e18); approximate."""
+  stakeValue: Float!
   annualInterestRate: String!
+  """Percentage points (raw rate divided by 1e16); approximate."""
+  annualInterestRateHumanPct: Float!
   snapshotOfTotalCollRedist: String!
   snapshotOfTotalDebtRedist: String!
 }
