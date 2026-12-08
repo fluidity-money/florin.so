@@ -1,6 +1,9 @@
-:seo-title: Risks of borrowing, Multiply, and Earn
-:seo-description: Review the risk topics to consider before using Florin to borrow FUSD, increase Stock Token exposure with Multiply, or deposit into Earn.
-:robots: noindex, follow
+:seo-title: Risks of using Florin
+:seo-description: The main risks of Florin are liquidation, redemption, smart contract bugs, oracle failures and Stock Token issuer risk.
 
 What are the risks of using Florin?
 ===================================
+
+The main ones are liquidation if SPY falls, redemption if your rate is low, smart contract
+bugs, oracle failures, and risks from the SPY Stock Token itself. Read the
+:doc:`../risk-disclosure` before you borrow.

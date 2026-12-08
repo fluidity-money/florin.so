@@ -31,3 +31,25 @@
 #faq [hidden], .page-toc [hidden] {
 	display: none !important;
 }
+
+/* Webapp animations on FAQ answers. Light and dark recordings follow the reader's theme. */
+.faq-anim {
+	margin: 1.5rem 0;
+}
+.faq-anim img {
+	display: block;
+	max-width: 100%;
+	height: auto;
+	border: 1px solid var(--rule);
+}
+.faq-anim .faq-anim-dark {
+	display: none;
+}
+@media (prefers-color-scheme: dark) {
+	.faq-anim .faq-anim-light {
+		display: none;
+	}
+	.faq-anim .faq-anim-dark {
+		display: block;
+	}
+}

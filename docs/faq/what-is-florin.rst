@@ -1,6 +1,11 @@
-:seo-title: What is Florin? Borrow, Multiply, and Earn
-:seo-description: An introduction to Florin's core topics: borrowing FUSD against Robinhood Stock Tokens, Multiply exposure, and Earn through Stability Pools.
-:robots: noindex, follow
+:seo-title: What is Florin? Borrow, Multiply and Earn
+:seo-description: Florin lets you borrow FUSD against SPY Stock Tokens on Robinhood Chain, multiply your SPY exposure, or earn by depositing FUSD.
 
 What is Florin?
 ===============
+
+Florin is a borrowing protocol on Robinhood Chain and a Liquity Friendly Fork. You deposit
+SPY Stock Tokens as collateral and borrow FUSD, a dollar stablecoin, without selling your SPY.
+
+You can also use Multiply to raise your SPY exposure up to 6x, or deposit FUSD in the
+Stability Pool to earn. Read :doc:`../florin-101` for the full picture.
