@@ -113,7 +113,9 @@ async function ensureRobinhoodTestnet(provider: NonNullable<ReturnType<typeof us
 
 // showNotes: the explainers under the button. The landing page leaves them out
 // to keep the form short; /open keeps them.
-export function OpenPositionForm({ initialMarkets, showNotes = true }: { initialMarkets: FlorinMarkets; showNotes?: boolean }) {
+// collapsible: start on the two inputs only and grow the rest in once either
+// box is clicked or focused. Used by the landing page.
+export function OpenPositionForm({ initialMarkets, showNotes = true, collapsible = false }: { initialMarkets: FlorinMarkets; showNotes?: boolean; collapsible?: boolean }) {
 	const wallet = useWallet();
 	const marketClosed = useMarketClosed();
 	const enableAccounts = useFeature('enable-accounts');
@@ -125,6 +127,15 @@ export function OpenPositionForm({ initialMarkets, showNotes = true }: { initial
 	const { borrow: spyMarketDetails } = spyMarket(markets);
 	const marketAverageRate = parseDisplayPercent(spyMarketDetails?.avgRatePa);
 	const account = wallet.address as Address | null;
+	const [expanded, setExpanded] = useState(!collapsible);
+	// Clipping is only needed while the panel grows; after that, focus rings and
+	// the slider thumb can draw outside it.
+	const [settled, setSettled] = useState(!collapsible);
+	useEffect(() => {
+		if (!expanded || settled) return;
+		const timer = setTimeout(() => setSettled(true), 320);
+		return () => clearTimeout(timer);
+	}, [expanded, settled]);
 	const [spyStr, setSpyStr] = useState('');
 	const [debtStr, setDebtStr] = useState('');
 	const [rate, setRate] = useState(DEFAULT_RATE);
@@ -547,7 +558,7 @@ export function OpenPositionForm({ initialMarkets, showNotes = true }: { initial
 			<div className="swap__field">
 				<span className="swap__label">Collateral</span>
 				<div className="swap__row">
-					<input autoFocus disabled={pending} className="swap__amount" inputMode="decimal" placeholder="0.00" value={spyStr}
+					<input autoFocus={!collapsible} disabled={pending} className="swap__amount" inputMode="decimal" placeholder="0.00" value={spyStr}
 						onChange={(event) => {
 							markFormStarted('collateral');
 							setSpyStr(event.target.value);
@@ -809,10 +820,23 @@ export function OpenPositionForm({ initialMarkets, showNotes = true }: { initial
 				<span className="swap__pair"><TokenIcon symbol="SPY" size={30} /><span className="swap__tok">SPY</span></span>
 			</h1>
 
-			{renderBorrowCollateral()}
-			{renderBorrowLoan()}
-			{renderBorrowRisk()}
-			{renderBorrowInterest()}
+			{collapsible ? (<>
+				<div className="swap__inputs" onFocus={() => setExpanded(true)} onClick={() => setExpanded(true)}>
+					{renderBorrowCollateral()}
+					{renderBorrowLoan()}
+				</div>
+				<div className={`swap__more${expanded ? ' is-open' : ''}${settled ? ' is-settled' : ''}`} inert={!expanded}>
+					<div>
+						{renderBorrowRisk()}
+						{renderBorrowInterest()}
+					</div>
+				</div>
+			</>) : (<>
+				{renderBorrowCollateral()}
+				{renderBorrowLoan()}
+				{renderBorrowRisk()}
+				{renderBorrowInterest()}
+			</>)}
 			{renderBorrowWarnings()}
 			{renderBorrowSubmit()}
 			{showNotes && (<>

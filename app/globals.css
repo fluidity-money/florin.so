@@ -2494,6 +2494,50 @@ input:focus-visible {
 	}
 }
 
+/* Collapsible borrow form (landing page): the two inputs show first and the
+   risk and rate rows grow in underneath once either is touched. The negative
+   margin cancels the .swap gap while the panel is shut. */
+.swap__inputs {
+  display: contents;
+}
+
+.swap__more {
+  display: grid;
+  grid-template-rows: 0fr;
+  margin-top: -8px;
+  transition: grid-template-rows 0.3s ease, margin-top 0.3s ease;
+}
+
+.swap__more.is-open {
+  grid-template-rows: 1fr;
+  margin-top: 0;
+}
+
+.swap__more > div {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.swap__more.is-open > div {
+  opacity: 1;
+}
+
+.swap__more.is-settled > div {
+  overflow: visible;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .swap__more,
+  .swap__more > div {
+    transition: none;
+  }
+}
+
 .swap__field {
   display: flex;
   flex-direction: column;
