@@ -14,6 +14,7 @@ import { robinhoodTestnet } from '@reown/appkit/networks';
 import type { EIP1193Provider } from 'viem';
 import { Wallet, WalletContext } from './wallet';
 import { useThemeMode } from '../../lib/theme-mode';
+import { setSnitchWallet } from '../../lib/snitch';
 
 const PROJECT_ID = (process.env.NEXT_PUBLIC_REOWN_PROJECT_ID ?? '').trim();
 const HAS_REOWN =
@@ -78,6 +79,10 @@ function InjectedWalletProvider({ children }: { children: ReactNode }) {
     },
   };
 
+	useEffect(() => {
+		setSnitchWallet(wallet.connected ? wallet.address : null);
+	}, [wallet.connected, wallet.address]);
+
   return <WalletContext.Provider value={wallet}>{children}</WalletContext.Provider>;
 }
 
@@ -102,6 +107,10 @@ function RealWalletBridge({ children }: { children: ReactNode }) {
     connect: () => void open({ view: 'Connect' }),
 		disconnect: () => disconnect(),
   };
+	useEffect(() => {
+		setSnitchWallet(wallet.connected ? wallet.address : null);
+	}, [wallet.connected, wallet.address]);
+
   return <WalletContext.Provider value={wallet}>{children}</WalletContext.Provider>;
 }
 
