@@ -69,20 +69,6 @@ Digging deeper
 		</a>
 	</div>
 
-Support
--------
-
-.. raw:: html
-
-	<div class="docs-card-grid">
-		<a class="docs-card" href="support.html">
-			<span class="docs-card__icon" aria-hidden="true">🤝</span>
-			<span class="docs-card__title">Support</span>
-			<span class="docs-card__description">Get answers to common questions or open a ticket via the support Discord.</span>
-		</a>
-	</div>
-
-
 Partnered ecosystems
 --------------------
 
@@ -124,10 +110,3 @@ Partnered ecosystems
    smart-contract-architecture
    deployment-addresses
    faq
-
-.. toctree::
-   :caption: Support
-   :hidden:
-
-   support
-
