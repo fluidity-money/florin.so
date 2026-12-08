@@ -13,6 +13,9 @@ made to accommodate Stock Tokens.
 
 For agents: navigate to `/agents.rst </agents.rst>`_.
 
+Any issues? Message the team on `Telegram <https://t.me/florin_agent_bot>`_, or click the
+button button right of this page.
+
 Getting started
 ---------------
 
