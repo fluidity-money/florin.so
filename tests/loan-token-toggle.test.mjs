@@ -51,6 +51,11 @@ test('PostHog spin flag defaults off and only gates the decorative intro', () =>
 	assert.equal(Boolean(intro(false, true)), false);
 	assert.equal(intro(true, true), true);
 	assert.equal(intro(true, false), false);
+	// The front page opts out even when the remote feature flag is enabled.
+	assert.match(read('../components/landing/landing.tsx'), /<OpenPositionForm[^>]*animateLoanToken=\{false\}/);
+	assert.match(form, /animateLoanToken = true/);
+	assert.match(form, /\[loanTokenIntro, setLoanTokenIntro\] = useState\(animateLoanToken\)/);
+	assert.doesNotMatch(renderToStaticMarkup(LoanTokenToggle({ ...props, intro: intro(true, false) })), /reel--intro/);
 });
 
 test('explicit toggles work in both directions, but never while pending', () => {

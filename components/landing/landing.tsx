@@ -100,7 +100,7 @@ export function Landing({ markets, initialSpyPrice }: { markets: FlorinMarkets; 
 		<div className={s.page}>
 			<section className={s.hero} id="borrow" aria-label="Borrow FUSD against SPY" ref={heroRef} data-landing-hero>
 				<div className={s.heroBg} aria-hidden="true" />
-				<OpenPositionForm initialMarkets={markets} showNotes={false} collapsible />
+				<OpenPositionForm initialMarkets={markets} showNotes={false} collapsible animateLoanToken={false} />
 				<div className={s.heroLinks}>
 					<a href={FAUCET} onClick={faucetClick('landing_hero')}>No SPY yet? Get 100 free testnet SPY ↗</a>
 					<a href="#calculators">See what you could earn ↓</a>
