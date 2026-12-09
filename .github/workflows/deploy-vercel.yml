@@ -92,11 +92,13 @@ jobs:
       RELEASE_WEBHOOK_USERNAME: ${{ secrets.RELEASE_WEBHOOK_USERNAME }}
       RELEASE_WEBHOOK_PASSWORD: ${{ secrets.RELEASE_WEBHOOK_PASSWORD }}
 
-  Deploy-Vercel:
-    needs: [Changes, Aikido, Test-Npm, Check-Complexity]
-    # Default success gating requires every dependency to pass; no skip bypass.
+  Stage-Vercel:
+    # Build and upload while security/tests run, but do not switch live domains.
+    needs: [Changes]
     if: needs.Changes.outputs.web == 'true'
     runs-on: ubuntu-latest
+    outputs:
+      deployment-id: ${{ steps.stage.outputs.deployment-id }}
     steps:
       - uses: actions/checkout@v4
       - name: Set up Node.js
@@ -126,7 +128,8 @@ jobs:
         # build code (next build), which must not be able to read the credential
         # from the command line or the environment.
         run: vercel build --prod
-      - name: Deploy Project Artifacts to Vercel
+      - name: Stage Project Artifacts on Vercel
+        id: stage
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
         # Tag checkouts have a detached HEAD; provide explicit source metadata
@@ -136,7 +139,8 @@ jobs:
           commit_sha=$(git rev-parse HEAD)
           commit_message=$(git log -1 --format=%s)
           commit_author=$(git log -1 --format=%an)
-          vercel deploy --prebuilt --prod \
+          # Wait for READY, but never assign production domains in this job.
+          vercel deploy --prebuilt --prod --skip-domain --yes --json \
             --meta "githubCommitOrg=$GITHUB_REPOSITORY_OWNER" \
             --meta "githubCommitRepo=${GITHUB_REPOSITORY#*/}" \
             --meta "githubOrg=$GITHUB_REPOSITORY_OWNER" \
@@ -144,4 +148,40 @@ jobs:
             --meta "githubCommitRef=$GITHUB_REF_NAME" \
             --meta "githubCommitSha=$commit_sha" \
             --meta "githubCommitMessage=$commit_message" \
-            --meta "githubCommitAuthorName=$commit_author"
+            --meta "githubCommitAuthorName=$commit_author" \
+            > "$RUNNER_TEMP/vercel-deployment.json"
+          # --json returns the deployment directly; non-interactive CLI mode
+          # wraps it in .deployment. Accept only a ready production deployment.
+          deployment_id=$(jq -er '
+            (.deployment // .)
+            | select(.readyState == "READY" and .target == "production")
+            | .id | select(type == "string" and test("^dpl_[A-Za-z0-9]+$"))
+          ' "$RUNNER_TEMP/vercel-deployment.json")
+          printf 'deployment-id=%s\n' "$deployment_id" >> "$GITHUB_OUTPUT"
+
+  Promote-Vercel:
+    needs: [Changes, Stage-Vercel, Aikido, Test-Npm, Check-Complexity]
+    # Implicit success() requires staging AND every frontend gate to pass.
+    if: needs.Changes.outputs.web == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Install Vercel CLI
+        run: npm install --global vercel@68.9.0
+      - name: Promote the checked deployment
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          DEPLOYMENT_ID: ${{ needs.Stage-Vercel.outputs.deployment-id }}
+        run: |
+          set -euo pipefail
+          # Never fall back to a project's latest deployment or rebuild here.
+          if [[ ! "$DEPLOYMENT_ID" =~ ^dpl_[A-Za-z0-9]+$ ]]; then
+            printf 'Missing or invalid staged deployment ID.\n' >&2
+            exit 1
+          fi
+          vercel promote "$DEPLOYMENT_ID" --yes --timeout=5m
