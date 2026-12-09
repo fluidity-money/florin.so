@@ -59,23 +59,6 @@ Want to get in touch with the team? Visit
 | SPN_FEATURE_FAKE_DATA | If set (non-empty), enables fake-data feature flag |
 | SPN_TIMESCALE | Postgres/TimescaleDB URL for loading account private keys |
 
-Product alarms are batched via OTLP/HTTP with bearer authentication. Existing slog
-output stays local. Each alarm has a JSON body and searchable OTel attributes:
-`service`, `event`, `error`, `feature` (GraphQL field), and `duration_ms` (request
-start to alarm). When available, the lowercased wallet address is attached as
-`address` and `posthogDistinctId`. `address_source` distinguishes an authenticated
-caller from an unverified query argument; anonymous requests omit identity.
-Only the wallet address is used as user identity; request headers, secrets, IPs,
-and full argument payloads are not added. Error messages are exported.
-
-PostHog links a log only when `posthogDistinctId` matches an existing person's
-identifier. The frontend currently captures anonymous PostHog events without
-identifying by wallet, so this alone does not link those browser events to a
-wallet. No frontend identification behavior is changed here. SIGINT/SIGTERM
-stop HTTP serving and flush queued alarms with bounded shutdown timeouts.
-Use the regional ingest endpoint directly unless your proxy explicitly supports
-`/i/v1/logs`. Set both GraphQL variables in the service environment before restart.
-
 ### Webapp
 
 | Variable | Purpose |

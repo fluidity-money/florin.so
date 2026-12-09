@@ -7,7 +7,8 @@ function field(value: unknown, key: string): unknown {
 	}
 }
 
-function safeText(value: unknown): string | undefined {
+function safeScalar(value: unknown): string | number | undefined {
+	if (typeof value === 'number') return Number.isFinite(value) ? value : undefined;
 	if (typeof value !== 'string') return undefined;
 	// Drop multiline RPC/request/stack diagnostics, then redact before truncating.
 	return value.split(/[\r\n]/, 1)[0]
@@ -26,13 +27,11 @@ export function safeErrorDetails(error: unknown, messages = true) {
 		seen.add(error);
 		const prefix = depth === 0 ? 'error_' : `error_cause_${depth}_`;
 		for (const key of ['name', 'code', ...(messages ? ['reason', 'shortMessage'] : [])]) {
-			const value = field(error, key);
-			const safe = key === 'code' && typeof value === 'number' && Number.isFinite(value)
-				? value : safeText(value);
+			const safe = safeScalar(field(error, key));
 			if (safe !== undefined) details[prefix + key] = safe;
 		}
 		if (messages && !details[prefix + 'shortMessage']) {
-			const message = safeText(field(error, 'message'));
+			const message = safeScalar(field(error, 'message'));
 			if (message) details[prefix + 'shortMessage'] = message;
 		}
 		error = field(error, 'cause');
