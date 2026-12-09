@@ -112,7 +112,7 @@ test('open-position risk calculations use the validated price returned by fetchP
   assert.match(opening, /validatedOraclePrice\(oracle.result\)/);
 	assert.match(open, /openingState\.isError \|\| openingState\.data\s*\?\s*'unavailable'\s*:\s*'loading…'/);
 	assert.match(open, /const priceReady = stateReady/);
-  assert.match(open, /Live opening limits or the oracle are unavailable/);
+  assert.doesNotMatch(open, /Live opening limits or the oracle are unavailable/);
   assert.doesNotMatch(open, /functionName:\s*'lastGoodPrice'/);
 });
 
