@@ -51,7 +51,7 @@ test('collateral Max uses the exact wallet balance and guards unavailable balanc
 });
 
 test('SPY price and wallet balances come from Robinhood contracts without constants', () => {
-  const price = read('lib/use-spy-price.ts');
+  const price = read('lib/use-spy-price.ts') + read('lib/use-branch-state.ts') + read('lib/opening-capacity.ts');
   const balances = read('lib/use-wallet-balances.ts');
   const footer = read('components/Footer.tsx');
 

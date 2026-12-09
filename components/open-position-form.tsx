@@ -112,63 +112,17 @@ async function ensureRobinhoodTestnet(provider: NonNullable<ReturnType<typeof us
 	}
 }
 
-// showNotes: the explainers under the button. The landing page leaves them out
-// to keep the form short; /open keeps them.
-// collapsible: start on the two inputs only and grow the rest in once either
-// box is clicked or focused. Used by the landing page.
-export function OpenPositionForm({ initialMarkets, showNotes = true, collapsible = false, animateLoanToken = true }: { initialMarkets: FlorinMarkets; showNotes?: boolean; collapsible?: boolean; animateLoanToken?: boolean }) {
-	const wallet = useWallet();
-	const marketClosed = useMarketClosed();
-	const enableAccounts = useFeature('enable-accounts');
-	const enableLoanTokenSpin = useFeature('enable-loan-token-spin', false);
-	const enableZeroPercentCaret = useFeature('enable-0-percent-caret', false);
-	const { createAccountFlorinOpenPosition } = useAccount();
-	const markets = useFlorinMarkets(initialMarkets);
-	const prepareMarketAction = useMarketAction();
-	const { borrow: spyMarketDetails } = spyMarket(markets);
-	const marketAverageRate = parseDisplayPercent(spyMarketDetails?.avgRatePa);
-	const account = wallet.address as Address | null;
-	const [expanded, setExpanded] = useState(!collapsible);
-	const [engaged, setEngaged] = useState(false);
+// Own the RPC preview lifecycle independently of rendering and transaction signing.
+// Shared branch data stays live even before engagement enables opening-specific reads.
+function useOpeningPreview({ engaged, loanToken, debtStr, collateralWei, rateWei }: {
+	engaged: boolean;
+	loanToken: LoanToken;
+	debtStr: string;
+	collateralWei: bigint;
+	rateWei: bigint;
+}) {
 	const branchState = useBranchState();
-	// Clipping is only needed while the panel grows; after that, focus rings and
-	// the slider thumb can draw outside it.
-	const [settled, setSettled] = useState(!collapsible);
-	useEffect(() => {
-		if (!expanded || settled) return;
-		const timer = setTimeout(() => setSettled(true), 320);
-		return () => clearTimeout(timer);
-	}, [expanded, settled]);
-	const [spyStr, setSpyStr] = useState('');
-	const [debtStr, setDebtStr] = useState('');
-	const [rate, setRate] = useState(DEFAULT_RATE);
-
-	const [loanToken, setLoanToken] = useState<LoanToken>('FUSD');
-	const [loanTokenIntro, setLoanTokenIntro] = useState(animateLoanToken);
 	const usdgSelected = loanToken === 'USDG';
-	const [stage, setStage] = useState<TxStage>('idle');
-	const [error, setError] = useState<TransactionErrorDescription | null>(null);
-	const [txHash, setTxHash] = useState<Hash | null>(null);
-	const [minted, setMinted] = useState(false);
-	const [openedPosition, setOpenedPosition] = useState<FlorinPosition | null>(null);
-	const formStarted = useRef(false);
-
-	function markFormStarted(firstField: 'collateral' | 'borrow_amount' | 'interest_rate') {
-		setEngaged(true);
-		if (formStarted.current) return;
-		formStarted.current = true;
-		captureEvent('position_open_form_started', {
-			first_field: firstField,
-			wallet_connected: wallet.connected,
-			market_data_available: Boolean(spyMarketDetails),
-		});
-	}
-
-	const collateralWei = useMemo(() => parseToken(spyStr), [spyStr]);
-
-	const rateWei = usdgSelected ? parseUnits(rate.toFixed(4), 18) : BigInt(Math.round(rate * 1e18));
-
-	const queryClient = useQueryClient();
 	const openingStateKey = ['opening-state', ROBINHOOD_TESTNET_CHAIN_ID, CONTRACTS.borrowerOperations, CONTRACTS.spyPriceFeed, loanToken, usdgSelected ? USDG_ZAPPER : CONTRACTS.gasCompZapper, branchState.data?.blockHash, branchState.data?.readAt];
 	const openingState = useQuery<BorrowState>({
 		queryKey: openingStateKey,
@@ -223,6 +177,66 @@ export function OpenPositionForm({ initialMarkets, showNotes = true, collapsible
 	});
 	let quoteReady = false;
 	try { requireOpeningQuote(branchState); requireOpeningQuote(openingState); requireOpeningQuote(openingQuote); quoteReady = !amountError && rateWei > 0n && (collateralWei > 0n || borrowedWei > 0n); } catch { /* fail closed */ }
+	return { branchState, openingStateKey, openingState, openingQuote, stateReady, quoteReady, swap, outputWei, borrowedWei, amountError, swapError };
+}
+
+// showNotes: the explainers under the button. The landing page leaves them out
+// to keep the form short; /open keeps them.
+// collapsible: start on the two inputs only and grow the rest in once either
+// box is clicked or focused. Used by the landing page.
+export function OpenPositionForm({ initialMarkets, showNotes = true, collapsible = false, animateLoanToken = true }: { initialMarkets: FlorinMarkets; showNotes?: boolean; collapsible?: boolean; animateLoanToken?: boolean }) {
+	const wallet = useWallet();
+	const marketClosed = useMarketClosed();
+	const enableAccounts = useFeature('enable-accounts');
+	const enableLoanTokenSpin = useFeature('enable-loan-token-spin', false);
+	const enableZeroPercentCaret = useFeature('enable-0-percent-caret', false);
+	const { createAccountFlorinOpenPosition } = useAccount();
+	const markets = useFlorinMarkets(initialMarkets);
+	const prepareMarketAction = useMarketAction();
+	const { borrow: spyMarketDetails } = spyMarket(markets);
+	const marketAverageRate = parseDisplayPercent(spyMarketDetails?.avgRatePa);
+	const account = wallet.address as Address | null;
+	const [expanded, setExpanded] = useState(!collapsible);
+	const [engaged, setEngaged] = useState(false);
+	// Clipping is only needed while the panel grows; after that, focus rings and
+	// the slider thumb can draw outside it.
+	const [settled, setSettled] = useState(!collapsible);
+	useEffect(() => {
+		if (!expanded || settled) return;
+		const timer = setTimeout(() => setSettled(true), 320);
+		return () => clearTimeout(timer);
+	}, [expanded, settled]);
+	const [spyStr, setSpyStr] = useState('');
+	const [debtStr, setDebtStr] = useState('');
+	const [rate, setRate] = useState(DEFAULT_RATE);
+
+	const [loanToken, setLoanToken] = useState<LoanToken>('FUSD');
+	const [loanTokenIntro, setLoanTokenIntro] = useState(animateLoanToken);
+	const usdgSelected = loanToken === 'USDG';
+	const [stage, setStage] = useState<TxStage>('idle');
+	const [error, setError] = useState<TransactionErrorDescription | null>(null);
+	const [txHash, setTxHash] = useState<Hash | null>(null);
+	const [minted, setMinted] = useState(false);
+	const [openedPosition, setOpenedPosition] = useState<FlorinPosition | null>(null);
+	const formStarted = useRef(false);
+
+	function markFormStarted(firstField: 'collateral' | 'borrow_amount' | 'interest_rate') {
+		setEngaged(true);
+		if (formStarted.current) return;
+		formStarted.current = true;
+		captureEvent('position_open_form_started', {
+			first_field: firstField,
+			wallet_connected: wallet.connected,
+			market_data_available: Boolean(spyMarketDetails),
+		});
+	}
+
+	const collateralWei = useMemo(() => parseToken(spyStr), [spyStr]);
+
+	const rateWei = usdgSelected ? parseUnits(rate.toFixed(4), 18) : BigInt(Math.round(rate * 1e18));
+
+	const queryClient = useQueryClient();
+	const { branchState, openingStateKey, openingState, openingQuote, stateReady, quoteReady, swap, outputWei, borrowedWei, amountError, swapError } = useOpeningPreview({ engaged, loanToken, debtStr, collateralWei, rateWei });
 	const quote = openingQuote.data;
 
 	// Balance and allowance are the parts that genuinely need an address.
@@ -559,8 +573,8 @@ export function OpenPositionForm({ initialMarkets, showNotes = true, collapsible
 
 	function renderBorrowCollateral() {
 		// Only labels are optimistic; borrowing capacity stays RPC-backed.
-		const displayPrice = spyPrice > 0 ? spyPrice : graphSpyDisplayPrice(markets.spyPrice);
-		const maxLtvDisplay = displayMaxLtv(openingState.data?.mcr, markets.mcr);
+		const displayPrice = branchState.data ? Number(formatUnits(branchState.data.price, 18)) : graphSpyDisplayPrice(markets.spyPrice);
+		const maxLtvDisplay = displayMaxLtv(branchState.data?.mcr, markets.mcr);
 		return (<>
 			<div className="swap__field">
 				<span className="swap__label">Collateral</span>

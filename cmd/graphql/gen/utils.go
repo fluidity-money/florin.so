@@ -19,6 +19,9 @@ import (
 	"github.com/fluidity-money/florin.so/cmd/graphql/gen/model"
 )
 
+// productAlarm is reserved for product error notifications.
+func productAlarm(error) {}
+
 func createAccountToFreshBackwardsGraph(
 	pubKey [32]byte,
 	createAccount model.CreateAccount,

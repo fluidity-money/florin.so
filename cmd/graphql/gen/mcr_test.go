@@ -1,9 +1,11 @@
 package gen
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"fmt"
+	"log/slog"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -65,8 +67,26 @@ func TestMcrRawCall(t *testing.T) {
 				t.Fatal(err)
 			}
 			defer client.Close()
+			var logs bytes.Buffer
+			previous := slog.Default()
+			slog.SetDefault(slog.New(slog.NewJSONHandler(&logs, nil)))
+			t.Cleanup(func() { slog.SetDefault(previous) })
 			r := &Resolver{Client: client, AddrBorrowerOperations: address}
 			value, err := r.Query().Mcr(context.Background())
+			if tc.wantError {
+				var entry map[string]any
+				if err := json.Unmarshal(bytes.TrimSpace(logs.Bytes()), &entry); err != nil {
+					t.Fatalf("expected one structured error log: %v; logs=%s", err, logs.String())
+				}
+				if entry["level"] != "ERROR" || entry["resolver"] != "Mcr" || entry["err"] == nil {
+					t.Fatalf("missing error context: %v", entry)
+				}
+				if tc.rpcError != "" && entry["err"] != tc.rpcError {
+					t.Fatalf("lost underlying RPC error: %v", entry)
+				}
+			} else if logs.Len() != 0 {
+				t.Fatalf("successful call logged an error: %s", logs.String())
+			}
 			if (err != nil) != tc.wantError {
 				t.Fatalf("value=%q err=%v", value, err)
 			}
