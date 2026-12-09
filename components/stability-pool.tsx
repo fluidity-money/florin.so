@@ -19,6 +19,7 @@ import { useWallet } from './wallet/wallet';
 import { useFlorinMarkets, useMarketAction } from '../lib/use-florin-markets';
 import { robinhoodPublicClient } from '../lib/robinhood-client';
 import { captureEvent } from '../lib/analytics';
+import { safeErrorDetails, type TransactionFailureContext } from '../lib/error-telemetry';
 import {
   CONTRACTS,
   erc20Abi,
@@ -365,7 +366,9 @@ export function StabilityPool({ initialMarkets }: { initialMarkets: FlorinMarket
 	const pending = stage !== 'idle';
 	const coverageRisk = stabilityPoolCoverageRisk(rewards?.coverage);
 
-  async function waitForReceipt(hash: Hash) {
+  async function waitForReceipt(hash: Hash, context: TransactionFailureContext) {
+		context.tx_hash = hash;
+		context.failure_stage = 'receipt_waiting';
     let currentHash = hash;
     let replacementInvalid = false;
     setTxHash(hash);
@@ -375,11 +378,17 @@ export function StabilityPool({ initialMarkets }: { initialMarkets: FlorinMarket
       onReplaced: (replacement) => {
         if (replacement.reason !== 'repriced') replacementInvalid = true;
         currentHash = replacement.transaction.hash;
+				context.tx_hash = currentHash;
+				context.replacement_hash = currentHash;
+				context.replacement_reason = replacement.reason;
+				context.receipt_status = replacement.transactionReceipt.status;
         setTxHash(currentHash);
       },
     });
+		context.receipt_status = receipt.status;
     if (replacementInvalid) throw new Error('The transaction was cancelled or replaced.');
     if (receipt.status !== 'success') throw new Error('The transaction reverted.');
+		context.failure_stage = 'post_confirm_processing';
     return receipt;
   }
 
@@ -404,6 +413,7 @@ export function StabilityPool({ initialMarkets }: { initialMarkets: FlorinMarket
     setError(null);
     setSuccess(null);
     setTxHash(null);
+		const context: TransactionFailureContext = { failure_stage: 'switching' };
     try {
       setStage('switching');
       await ensureRobinhoodTestnet(wallet.provider);
@@ -413,6 +423,7 @@ export function StabilityPool({ initialMarkets }: { initialMarkets: FlorinMarket
         transport: custom(wallet.provider),
       });
 
+			context.failure_stage = 'fresh_reads';
       if (action === 'deposit') {
 				// No FUSD approval: the pool pulls deposits through FUSD's own
 				// sendToPool, so an approval would only cost the user a transaction.
@@ -429,6 +440,7 @@ export function StabilityPool({ initialMarkets }: { initialMarkets: FlorinMarket
             functionName: 'getTotalBoldDeposits',
           }),
         ]);
+				context.failure_stage = 'validation';
         const invalid = validateStabilityPoolAmount(
           'deposit',
           amount,
@@ -439,6 +451,7 @@ export function StabilityPool({ initialMarkets }: { initialMarkets: FlorinMarket
 
 				setTxHash(null);
         setStage('submitting');
+				context.failure_stage = 'simulation';
         const simulation = await robinhoodPublicClient.simulateContract({
           account,
           address: CONTRACTS.stabilityPool,
@@ -447,7 +460,8 @@ export function StabilityPool({ initialMarkets }: { initialMarkets: FlorinMarket
           args: [amount, false],
         });
         const updateMarkets = prepareMarketAction();
-        const receipt = await waitForReceipt(await walletClient.writeContract(simulation.request));
+				context.failure_stage = 'wallet_submission';
+        const receipt = await waitForReceipt(await walletClient.writeContract(simulation.request), context);
         updateMarkets(receipt, { poolSize: Number(formatUnits(amount, 18)) });
         setSuccess(`${money(Number(formatUnits(amount, 18)), 2)} FUSD deposited.`);
       } else if (action === 'withdraw') {
@@ -464,6 +478,7 @@ export function StabilityPool({ initialMarkets }: { initialMarkets: FlorinMarket
             functionName: 'getTotalBoldDeposits',
           }),
         ]);
+				context.failure_stage = 'validation';
         const invalid = validateStabilityPoolAmount(
           'withdraw',
           amount,
@@ -473,6 +488,7 @@ export function StabilityPool({ initialMarkets }: { initialMarkets: FlorinMarket
         if (invalid) throw new Error(invalid);
 
         setStage('submitting');
+				context.failure_stage = 'simulation';
         const simulation = await robinhoodPublicClient.simulateContract({
           account,
           address: CONTRACTS.stabilityPool,
@@ -481,13 +497,15 @@ export function StabilityPool({ initialMarkets }: { initialMarkets: FlorinMarket
           args: [amount, false],
         });
         const updateMarkets = prepareMarketAction();
-        const receipt = await waitForReceipt(await walletClient.writeContract(simulation.request));
+				context.failure_stage = 'wallet_submission';
+        const receipt = await waitForReceipt(await walletClient.writeContract(simulation.request), context);
         updateMarkets(receipt, { poolSize: -Number(formatUnits(amount, 18)) });
         setSuccess(`${money(Number(formatUnits(amount, 18)), 2)} FUSD withdrawn.`);
       } else if (action === 'compound') {
         // A zero withdrawal with claiming off: FUSD rewards are added to the
         // deposit and SPY rewards are set aside in the pool for a later claim.
         setStage('submitting');
+				context.failure_stage = 'simulation';
         const simulation = await robinhoodPublicClient.simulateContract({
           account,
           address: CONTRACTS.stabilityPool,
@@ -496,7 +514,8 @@ export function StabilityPool({ initialMarkets }: { initialMarkets: FlorinMarket
           args: [0n, false],
         });
         const updateMarkets = prepareMarketAction();
-        const receipt = await waitForReceipt(await walletClient.writeContract(simulation.request));
+				context.failure_stage = 'wallet_submission';
+        const receipt = await waitForReceipt(await walletClient.writeContract(simulation.request), context);
         updateMarkets(receipt, { poolSize: Number(formatUnits(fusdReward, 18)) });
         setSuccess('FUSD rewards added to your deposit.');
       } else {
@@ -507,6 +526,7 @@ export function StabilityPool({ initialMarkets }: { initialMarkets: FlorinMarket
           args: [account],
         });
         setStage('submitting');
+				context.failure_stage = 'simulation';
         if (initialDeposit > 0n) {
           const simulation = await robinhoodPublicClient.simulateContract({
             account,
@@ -515,7 +535,8 @@ export function StabilityPool({ initialMarkets }: { initialMarkets: FlorinMarket
             functionName: 'withdrawFromSP',
             args: [0n, true],
           });
-          await waitForReceipt(await walletClient.writeContract(simulation.request));
+					context.failure_stage = 'wallet_submission';
+          await waitForReceipt(await walletClient.writeContract(simulation.request), context);
         } else {
           const simulation = await robinhoodPublicClient.simulateContract({
             account,
@@ -523,7 +544,8 @@ export function StabilityPool({ initialMarkets }: { initialMarkets: FlorinMarket
             abi: stabilityPoolAbi,
             functionName: 'claimAllCollGains',
           });
-          await waitForReceipt(await walletClient.writeContract(simulation.request));
+					context.failure_stage = 'wallet_submission';
+          await waitForReceipt(await walletClient.writeContract(simulation.request), context);
         }
         setSuccess('Stability Pool rewards claimed.');
       }
@@ -539,6 +561,8 @@ export function StabilityPool({ initialMarkets }: { initialMarkets: FlorinMarket
     } catch (cause) {
       setError(errorMessage(cause));
       captureEvent('stability_pool_action_failed', {
+				...context,
+				...safeErrorDetails(cause),
         action,
         chain_id: ROBINHOOD_TESTNET_CHAIN_ID,
         wallet_kind: wallet.kind,

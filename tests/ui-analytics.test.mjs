@@ -6,6 +6,7 @@ const root = new URL('../', import.meta.url);
 const read = (path) => readFileSync(new URL(path, root), 'utf8');
 
 const requiredEvents = {
+	'components/landing/landing.tsx': ['talk_to_team_clicked'],
 	'components/multiply-form.tsx': ['multiply_open_requested', 'multiply_open_succeeded', 'multiply_open_failed'],
   'components/Header.tsx': [
     'wallet_connection_requested',
@@ -48,6 +49,14 @@ test('meaningful UI interactions emit stable PostHog events', () => {
     const source = read(path);
     for (const event of events) assert.match(source, new RegExp(`['\"]${event}['\"]`), `${path} is missing ${event}`);
   }
+});
+
+test('team booking link captures the click with its source', () => {
+	const landing = read('components/landing/landing.tsx');
+	const bookingLink = landing.match(/<a\b[^>]*href="https:\/\/calendly\.com\/florin-bd\/15min"[\s\S]*?<\/a>/)?.[0];
+	assert.ok(bookingLink, 'team booking link exists');
+	assert.match(bookingLink, /onClick=\{\(\) => captureEvent\('talk_to_team_clicked', \{ source: 'landing_connect' \}\)\}/);
+	assert.match(bookingLink, /target="_blank"/);
 });
 
 test('custom analytics use the shared consent-aware capture helper', () => {
