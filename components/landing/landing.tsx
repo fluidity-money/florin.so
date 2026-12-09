@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from 'react';
+import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import { OpenPositionForm } from '../open-position-form';
 import { MarketsClient } from '../markets-client';
 import { parseDisplayNumber, spyMarket, type FlorinMarkets } from '../../lib/florin-markets';
@@ -10,6 +10,7 @@ import { useSpyPrice } from '../../lib/use-spy-price';
 import { captureEvent } from '../../lib/analytics';
 import { Calculators } from './calculators';
 import { goToBorrowForm } from './scroll';
+import { usePastBorrowForm } from './use-past-borrow-form';
 import s from './landing.module.css';
 
 // The graph sends APRs either as "29.22%" or as a bare fraction.
@@ -67,20 +68,8 @@ export function Landing({ markets, initialSpyPrice }: { markets: FlorinMarkets; 
 		{ label: 'In the Stability Pool', value: parseDisplayNumber(earn?.poolSize), format: big },
 	];
 
-	// Fit the form to the remaining first screen. The painting is viewport-sized
-	// in CSS and deliberately independent of this content measurement.
-	const heroRef = useRef<HTMLElement>(null);
-	useLayoutEffect(() => {
-		const hero = heroRef.current;
-		if (!hero) return;
-		const measure = () => {
-			const top = hero.getBoundingClientRect().top;
-			hero.style.setProperty('--hero-offset', `${top + window.scrollY}px`);
-		};
-		measure();
-		window.addEventListener('resize', measure);
-		return () => window.removeEventListener('resize', measure);
-	}, []);
+	const formRef = useRef<HTMLDivElement>(null);
+	const pastBorrowForm = usePastBorrowForm(formRef);
 	const scrollDown = (event: MouseEvent) => {
 		event.preventDefault();
 		const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -97,10 +86,12 @@ export function Landing({ markets, initialSpyPrice }: { markets: FlorinMarkets; 
 	};
 
 	return (
-		<div className={s.page}>
-			<section className={s.hero} id="borrow" aria-label="Borrow FUSD against SPY" ref={heroRef} data-landing-hero>
-				<div className={s.heroBg} aria-hidden="true" />
-				<OpenPositionForm initialMarkets={markets} showNotes={false} collapsible animateLoanToken={false} />
+		<div className={s.page} data-past-borrow-form={pastBorrowForm}>
+			<div className={s.heroBg} aria-hidden="true" />
+			<section className={s.hero} id="borrow" aria-label="Borrow FUSD against SPY" data-landing-hero>
+				<div className={s.borrowForm} ref={formRef}>
+					<OpenPositionForm initialMarkets={markets} showNotes={false} collapsible animateLoanToken={false} />
+				</div>
 				<div className={s.heroLinks}>
 					<a href={FAUCET} onClick={faucetClick('landing_hero')}>No SPY yet? Get 100 free testnet SPY ↗</a>
 					<a href="#calculators">See what you could earn ↓</a>

@@ -114,6 +114,7 @@ export function Header() {
           {walletError && <span className="addr-chip">Wallet unavailable</span>}
 			<LanguageSelector />
           <Button
+            data-connect-wallet={!w.connected}
             variant={w.connected ? 'ghost' : 'primary'}
             onClick={() => void toggleWallet()}
           >

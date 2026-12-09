@@ -890,6 +890,18 @@ input:focus-visible {
 /* Borrow-first landing page: the header goes clear and sits above the hero's
    blurred painting, which runs up behind it. The safety banner, when shown,
    keeps its own fill but must stay above the painting too. */
+body:has([data-landing-hero]) {
+  position: relative;
+  isolation: isolate;
+  overflow-x: clip;
+  --landing-header-height: 112px;
+  --landing-top-space: calc(clamp(56px, 7vw, 112px) + clamp(-40px, -3vw, -20px));
+}
+
+body:has([data-landing-hero]) .site-header__row {
+  min-height: var(--landing-header-height);
+}
+
 body:has([data-landing-hero]) .site-header {
   position: relative;
   z-index: 1;
@@ -900,6 +912,30 @@ body:has([data-landing-hero]) .site-header {
    body still hides horizontal overflow. */
 body:has([data-landing-hero]) .main {
   overflow-x: visible;
+  padding-top: var(--landing-top-space);
+}
+
+@media (max-width: 760px) {
+  body:has([data-landing-hero]) {
+    --landing-header-height: 110px;
+    --landing-top-space: calc(34px + clamp(-40px, -3vw, -20px));
+  }
+
+  body:has([data-landing-hero]) .site-header {
+    position: sticky;
+    top: 0;
+  }
+
+  body:has([data-landing-hero]):has([data-past-borrow-form='true']) .site-header {
+    background: var(--paper);
+  }
+
+  /* SSR defaults to hidden. Visibility keeps its space and removes focusability;
+     only the landing's disconnected header CTA is affected, never the form. */
+  body:has([data-landing-hero]):not(:has([data-past-borrow-form='true'])) .site-header [data-connect-wallet='true'] {
+    visibility: hidden;
+    pointer-events: none;
+  }
 }
 
 body:has([data-landing-hero]) .safety-mode-banner {
