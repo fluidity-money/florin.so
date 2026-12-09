@@ -17,8 +17,8 @@ import (
 	"math/big"
 	"strings"
 
-	ethCommon "github.com/ethereum/go-ethereum/common"
 	"github.com/ethereum/go-ethereum"
+	ethCommon "github.com/ethereum/go-ethereum/common"
 	acc_client "github.com/fluidity-money/accounts.superposition.so/lib/client"
 	acc_convertor "github.com/fluidity-money/accounts.superposition.so/lib/convertor"
 	acc_db "github.com/fluidity-money/accounts.superposition.so/lib/db"
@@ -320,7 +320,7 @@ CROSS JOIN florin_fusd_outstanding_1 fusd`).Scan(
 // SpyPrice is the resolver for the spyPrice field.
 func (r *queryResolver) SpyPrice(ctx context.Context) (string, error) {
 	resp, err := r.Client.CallContract(ctx,
-		ethereum.CallMsg {
+		ethereum.CallMsg{
 			To: &r.AddrPriceFeed,
 			// lastGoodPrice()
 			Data: []byte{0x04, 0x90, 0xbe, 0x83},
@@ -335,6 +335,25 @@ func (r *queryResolver) SpyPrice(ctx context.Context) (string, error) {
 	}
 	i := new(big.Int).SetBytes(resp)
 	return i.Text(10), nil
+}
+
+// Mcr is the resolver for the mcr field.
+func (r *queryResolver) Mcr(ctx context.Context) (string, error) {
+	if r.Client == nil || r.AddrBorrowerOperations == (ethCommon.Address{}) {
+		return "", fmt.Errorf("MCR RPC or borrower operations is not configured")
+	}
+	resp, err := r.Client.CallContract(ctx, ethereum.CallMsg{
+		To: &r.AddrBorrowerOperations,
+		// MCR() returns uint256, scaled by 1e18.
+		Data: []byte{0x79, 0x4e, 0x57, 0x24},
+	}, nil)
+	if err != nil {
+		return "", fmt.Errorf("lookup MCR: %w", err)
+	}
+	if len(resp) != 32 {
+		return "", fmt.Errorf("invalid MCR response length: %d", len(resp))
+	}
+	return new(big.Int).SetBytes(resp).String(), nil
 }
 
 // BorrowDetailsSupport is the resolver for the borrowDetailsSupport field.

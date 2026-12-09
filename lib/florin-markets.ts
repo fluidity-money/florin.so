@@ -19,6 +19,8 @@ export interface FlorinMarkets {
 	// Raw 18-decimal lastGoodPrice; validate separately so a malformed display
 	// price does not discard independent market statistics or older snapshots.
 	spyPrice?: unknown;
+	// Raw 18-decimal ratio, used only for the optimistic Max LTV label.
+	mcr?: unknown;
   borrowDetails: BorrowDetails[];
   earnRewards: EarnRewards[];
 }

@@ -9,6 +9,7 @@ import { useFlorinMarkets } from '../../lib/use-florin-markets';
 import { useSpyPrice } from '../../lib/use-spy-price';
 import { captureEvent } from '../../lib/analytics';
 import { Calculators } from './calculators';
+import { HeroBackground } from './hero-background';
 import { goToBorrowForm } from './scroll';
 import { usePastBorrowForm } from './use-past-borrow-form';
 import s from './landing.module.css';
@@ -87,7 +88,7 @@ export function Landing({ markets, initialSpyPrice }: { markets: FlorinMarkets; 
 
 	return (
 		<div className={s.page} data-past-borrow-form={pastBorrowForm}>
-			<div className={s.heroBg} aria-hidden="true" />
+			<HeroBackground />
 			<section className={s.hero} id="borrow" aria-label="Borrow FUSD against SPY" data-landing-hero>
 				<div className={s.borrowForm} ref={formRef}>
 					<OpenPositionForm initialMarkets={markets} showNotes={false} collapsible animateLoanToken={false} />

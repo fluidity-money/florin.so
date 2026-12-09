@@ -3,6 +3,7 @@ export const FLORIN_GRAPH_URL = 'https://graph.superposition.so/robinhood-testne
 export const MARKET_QUERY = `
   query Markets {
 		spyPrice
+		mcr
     borrowDetails {
       collateral { name }
       avgRatePa
