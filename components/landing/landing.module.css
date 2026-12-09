@@ -393,11 +393,22 @@
 	padding: 0;
 }
 
-/* The market tables follow the steps with the same 14px the step cards use,
-   so the two rows read as one block. Cancels the section gap and the global
-   .markets top margin. */
-.steps + :global(.markets) {
-	margin-top: calc(14px - clamp(24px, 3vw, 40px));
+/* The market tables under the steps: a smaller heading of their own, a
+   little further down than the step cards are from each other. */
+.marketsBlock {
+	margin-top: clamp(8px, 1.5vw, 20px);
+}
+
+.h3 {
+	margin: 0;
+	font-size: clamp(24px, 2.4vw, 32px);
+	font-weight: 500;
+	letter-spacing: -0.03em;
+	line-height: 1.1;
+}
+
+.marketsBlock :global(.markets) {
+	margin-top: 18px;
 }
 
 .step {
