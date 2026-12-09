@@ -1,6 +1,6 @@
 -- migrate:up
 
-CREATE OR REPLACE VIEW florin_outstanding_positions_1 AS
+CREATE VIEW florin_outstanding_positions_2 AS
 WITH latest_operation AS (
 	SELECT DISTINCT ON (emitter_addr, trove_id)
 		id,

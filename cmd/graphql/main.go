@@ -99,8 +99,6 @@ func (m middleware) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		ipAddr = r.RemoteAddr
 	}
-	// Only the local proxy can access the permission-restricted Unix socket.
-	// It must overwrite X-Real-IP or append the client to X-Forwarded-For.
 	if local, ok := r.Context().Value(http.LocalAddrContextKey).(*net.UnixAddr); ok && local != nil {
 		forwarded := r.Header.Get("X-Real-IP")
 		if forwarded == "" {
