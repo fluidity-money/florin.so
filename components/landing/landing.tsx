@@ -227,6 +227,19 @@ export function Landing({ markets, initialSpyPrice }: { markets: FlorinMarkets; 
 						<span className={s.connectTitle}>Talk to the team</span>
 						<span className={s.connectBody}>Book a 15-minute call with the Florin team.</span>
 					</a>
+					<a
+						className={`${s.connectCard} ${s.connectFaucet}`}
+						href={FAUCET}
+						target="_blank"
+						rel="noopener noreferrer"
+						onClick={faucetClick('landing_connect')}
+					>
+						<svg className={s.connectIcon} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+							<path d="M12 3s-7 8-7 12a7 7 0 0 0 14 0c0-4-7-12-7-12Z" />
+						</svg>
+						<span className={s.connectTitle}>Get Testnet SPY</span>
+						<span className={s.connectBody}>Get free testnet SPY from the Florin faucet.</span>
+					</a>
 				</div>
 			</section>
 		</div>

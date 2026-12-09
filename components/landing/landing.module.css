@@ -661,6 +661,10 @@
 	gap: 16px;
 }
 
+.connectFaucet {
+	grid-column: 1 / -1;
+}
+
 .connectCard {
 	display: flex;
 	flex-direction: column;
