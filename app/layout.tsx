@@ -57,16 +57,6 @@ export default function RootLayout({
       </head>
       <body>
         <Providers>
-          <a
-            className="testnet-banner"
-            href="https://x.com/FlorinProtocol/status/2119747363401015747"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Florin Testnet V2 has started! All positions have been reset.{' '} All users
-            have received 100 SPY. <span className="testnet-banner__link">Click here to
-            learn more</span>
-          </a>
           <Header />
 			<SafetyModeBanner />
           <main className="main">{children}</main>

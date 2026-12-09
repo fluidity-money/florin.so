@@ -89,32 +89,6 @@ body::before {
   background-size: 22px 22px;
 }
 
-/* ---- testnet announcement ----------------------------------------------- */
-.testnet-banner {
-  display: block;
-  padding: 12px 20px;
-  background: #000;
-  color: #fff;
-  text-align: center;
-  font-size: 14px;
-  line-height: 1.5;
-  text-decoration: none;
-}
-
-.testnet-banner__link {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-.testnet-banner:hover .testnet-banner__link {
-  text-decoration-thickness: 2px;
-}
-
-.testnet-banner:focus-visible {
-  outline: 2px solid #fff;
-  outline-offset: -4px;
-}
-
 /* ---- live protocol safety warning -------------------------------------- */
 .safety-mode-banner {
 	padding: 14px 20px;
@@ -914,11 +888,17 @@ input:focus-visible {
 }
 
 /* Borrow-first landing page: the header goes clear and sits above the hero's
-   blurred painting, which runs up behind it. */
+   blurred painting, which runs up behind it. The safety banner, when shown,
+   keeps its own fill but must stay above the painting too. */
 body:has([data-landing-hero]) .site-header {
   position: relative;
   z-index: 1;
   background: transparent;
+}
+
+body:has([data-landing-hero]) .safety-mode-banner {
+  position: relative;
+  z-index: 1;
 }
 
 .site-header__row {

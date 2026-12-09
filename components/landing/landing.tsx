@@ -177,7 +177,7 @@ export function Landing({ markets, initialSpyPrice }: { markets: FlorinMarkets; 
 
 			<section className={`${s.split} ${s.splitTop}`} aria-labelledby="landing-faq">
 				<div className={s.about}>
-					<h2 className={s.h2} id="landing-faq">Questions, answered.</h2>
+					<h2 className={s.h2} id="landing-faq">FAQs.</h2>
 					<a className={s.textLink} href="https://docs.florin.so/faq.html" target="_blank" rel="noopener noreferrer" onClick={() => captureEvent('docs_link_clicked', { source: 'landing_faq' })}>
 						More in the docs ↗
 					</a>
@@ -200,6 +200,19 @@ export function Landing({ markets, initialSpyPrice }: { markets: FlorinMarkets; 
 				<div className={s.connect}>
 					<a
 						className={s.connectCard}
+						href="https://x.com/FlorinProtocol"
+						target="_blank"
+						rel="noopener noreferrer"
+						onClick={() => captureEvent('social_follow_clicked', { account: 'florinprotocol', source: 'landing_connect' })}
+					>
+						<svg className={s.connectIcon} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+							<path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+						</svg>
+						<span className={s.connectTitle}>Stay connected</span>
+						<span className={s.connectBody}>Follow @FlorinProtocol on X for news and updates.</span>
+					</a>
+					<a
+						className={s.connectCard}
 						href="https://docs.florin.so"
 						target="_blank"
 						rel="noopener noreferrer"
@@ -211,19 +224,6 @@ export function Landing({ markets, initialSpyPrice }: { markets: FlorinMarkets; 
 						</svg>
 						<span className={s.connectTitle}>Docs</span>
 						<span className={s.connectBody}>How Florin works, from your first loan to liquidations.</span>
-					</a>
-					<a
-						className={s.connectCard}
-						href="https://x.com/FlorinProtocol"
-						target="_blank"
-						rel="noopener noreferrer"
-						onClick={() => captureEvent('social_follow_clicked', { account: 'florinprotocol', source: 'landing_connect' })}
-					>
-						<svg className={s.connectIcon} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-							<path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-						</svg>
-						<span className={s.connectTitle}>Stay connected</span>
-						<span className={s.connectBody}>Follow @FlorinProtocol on X for news and updates.</span>
 					</a>
 				</div>
 			</section>
