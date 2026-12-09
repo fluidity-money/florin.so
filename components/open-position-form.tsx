@@ -63,6 +63,7 @@ import { OPENING_MAX_AGE_MS, readOpeningState, quoteOpeningFromState, quoteOpeni
 import { USDG_ZAPPER, usdgZapperAbi, readUsdgOpeningState, quoteUsdgOpening, parseUsdgAmount, usdgPrincipal, validateUsdgSwap, type BorrowState } from '../lib/usdg-borrow';
 
 import { robinhoodPublicClient as publicClient } from '../lib/robinhood-client';
+import { useBranchState } from '../lib/use-branch-state';
 
 type TxStage = 'idle' | 'switching' | 'preparing' | 'signing-permit' | 'opening' | 'confirming';
 
@@ -128,6 +129,8 @@ export function OpenPositionForm({ initialMarkets, showNotes = true, collapsible
 	const marketAverageRate = parseDisplayPercent(spyMarketDetails?.avgRatePa);
 	const account = wallet.address as Address | null;
 	const [expanded, setExpanded] = useState(!collapsible);
+	const [engaged, setEngaged] = useState(false);
+	const branchState = useBranchState();
 	// Clipping is only needed while the panel grows; after that, focus rings and
 	// the slider thumb can draw outside it.
 	const [settled, setSettled] = useState(!collapsible);
@@ -151,6 +154,7 @@ export function OpenPositionForm({ initialMarkets, showNotes = true, collapsible
 	const formStarted = useRef(false);
 
 	function markFormStarted(firstField: 'collateral' | 'borrow_amount' | 'interest_rate') {
+		setEngaged(true);
 		if (formStarted.current) return;
 		formStarted.current = true;
 		captureEvent('position_open_form_started', {
@@ -165,12 +169,12 @@ export function OpenPositionForm({ initialMarkets, showNotes = true, collapsible
 	const rateWei = usdgSelected ? parseUnits(rate.toFixed(4), 18) : BigInt(Math.round(rate * 1e18));
 
 	const queryClient = useQueryClient();
-	const openingStateKey = ['opening-state', ROBINHOOD_TESTNET_CHAIN_ID, CONTRACTS.borrowerOperations, CONTRACTS.spyPriceFeed, loanToken, usdgSelected ? USDG_ZAPPER : CONTRACTS.gasCompZapper];
+	const openingStateKey = ['opening-state', ROBINHOOD_TESTNET_CHAIN_ID, CONTRACTS.borrowerOperations, CONTRACTS.spyPriceFeed, loanToken, usdgSelected ? USDG_ZAPPER : CONTRACTS.gasCompZapper, branchState.data?.blockHash, branchState.data?.readAt];
 	const openingState = useQuery<BorrowState>({
 		queryKey: openingStateKey,
-		queryFn: () => usdgSelected ? readUsdgOpeningState(publicClient) : readOpeningState(publicClient),
+		enabled: engaged && !!branchState.data && !branchState.isError,
+		queryFn: () => usdgSelected ? readUsdgOpeningState(publicClient, requireOpeningQuote(branchState)) : readOpeningState(publicClient, requireOpeningQuote(branchState)),
 		staleTime: 15_000,
-		refetchInterval: 15_000,
 		retry: false,
 	});
 	// Expire eligibility even if a refresh hangs and no other render occurs.
@@ -187,7 +191,7 @@ export function OpenPositionForm({ initialMarkets, showNotes = true, collapsible
 
 	function readLoanAmounts() {
 		let stateReady = false;
-		try { requireOpeningQuote(openingState); stateReady = true; } catch { /* fail closed */ }
+		try { requireOpeningQuote(branchState); requireOpeningQuote(openingState); stateReady = true; } catch { /* fail closed */ }
 		const swap = openingState.data?.swap;
 		let outputWei = 0n;
 		let borrowedWei = usdgSelected ? 0n : parseToken(debtStr);
@@ -211,20 +215,20 @@ export function OpenPositionForm({ initialMarkets, showNotes = true, collapsible
 		loanToken, USDG_ZAPPER, collateralWei.toString(), borrowedWei.toString(), outputWei.toString(), rateWei.toString()];
 	const openingQuote = useQuery({
 		queryKey: openingKey,
-		enabled: stateReady && !amountError && rateWei > 0n,
+		enabled: stateReady && !amountError && rateWei > 0n && (collateralWei > 0n || borrowedWei > 0n),
 		retry: false,
 		queryFn: async () => usdgSelected
 			? quoteUsdgOpening(publicClient, requireOpeningQuote(openingState), collateralWei, outputWei, rateWei)
 			: { ...await quoteOpeningFromState(publicClient, requireOpeningQuote(openingState), collateralWei, borrowedWei, rateWei), maxUsdg: 0n },
 	});
 	let quoteReady = false;
-	try { requireOpeningQuote(openingState); requireOpeningQuote(openingQuote); quoteReady = !amountError && rateWei > 0n; } catch { /* fail closed */ }
+	try { requireOpeningQuote(branchState); requireOpeningQuote(openingState); requireOpeningQuote(openingQuote); quoteReady = !amountError && rateWei > 0n && (collateralWei > 0n || borrowedWei > 0n); } catch { /* fail closed */ }
 	const quote = openingQuote.data;
 
 	// Balance and allowance are the parts that genuinely need an address.
 	const chainState = useQuery({
 		queryKey: ['open-trove-state', account],
-		enabled: Boolean(account),
+		enabled: engaged && Boolean(account),
 		refetchInterval: 15_000,
 		queryFn: async () => {
 			const [balance, allowance] = await Promise.all([
@@ -807,7 +811,7 @@ export function OpenPositionForm({ initialMarkets, showNotes = true, collapsible
 	}
 
 	return (
-		<div className="swap swap--borrow">
+		<div className="swap swap--borrow" onFocusCapture={() => setEngaged(true)} onPointerDownCapture={() => setEngaged(true)}>
 			<h1 className="swap__title">
 				<span>Borrow</span>
 				<LoanTokenToggle
@@ -822,7 +826,7 @@ export function OpenPositionForm({ initialMarkets, showNotes = true, collapsible
 			</h1>
 
 			{collapsible ? (<>
-				<div className="swap__inputs" onFocus={() => setExpanded(true)} onClick={() => setExpanded(true)}>
+				<div className="swap__inputs" onFocus={() => { setExpanded(true); setEngaged(true); }} onClick={() => { setExpanded(true); setEngaged(true); }}>
 					{renderBorrowCollateral()}
 					{renderBorrowLoan()}
 				</div>

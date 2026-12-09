@@ -1,6 +1,6 @@
 import { isAddress, parseAbi, parseUnits, maxUint256, type Address, type PublicClient } from 'viem';
 import { CONTRACTS, erc20Abi, gasCompZapperAbi } from './borrow-contract';
-import { readOpeningState, quoteOpeningFromState, requireOpeningQuote, validateOpeningAmount, type OpeningState } from './opening-capacity';
+import { readOpeningState, quoteOpeningFromState, requireOpeningQuote, validateOpeningAmount, type OpeningState, type BranchState } from './opening-capacity';
 
 // Default USDG zapper deployment; an environment override is validated at runtime.
 export const USDG_ZAPPER = (process.env.NEXT_PUBLIC_USDG_ZAPPER_ADDRESS || '0xfE1dc1e65aa7CF4D35BdF46326d3a9C92b01101d') as Address;
@@ -53,10 +53,10 @@ function validateUsdgWiring(wiring: UsdgWiring) {
 	}
 }
 
-export async function readUsdgOpeningState(client: Client): Promise<BorrowState> {
+export async function readUsdgOpeningState(client: Client, branch?: BranchState): Promise<BorrowState> {
 	if (!isAddress(USDG_ZAPPER)) throw new Error('Invalid NEXT_PUBLIC_USDG_ZAPPER_ADDRESS.');
 	if (await client.getChainId() !== 46630) throw new Error('Wrong USDG borrowing network.');
-	const state = await readOpeningState(client);
+	const state = await readOpeningState(client, branch);
 	const blockNumber = state.blockNumber;
 	const z = { address: USDG_ZAPPER, abi: [...wiringAbi, ...gasCompZapperAbi], blockNumber } as const;
 	const e = { address: EXCHANGE, abi: wiringAbi, blockNumber } as const;

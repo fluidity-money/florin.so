@@ -23,7 +23,7 @@ test('home and stability pages use the existing event-backed market query', () =
   assert.match(serverPrice, /validatedOraclePrice\(simulation.result\)/);
   const priceHook = read('lib/use-spy-price.ts');
   assert.match(priceHook, /Number\.isFinite\(initialPrice\)/);
-  assert.match(priceHook, /\.\.\.current, live: false/);
+  assert.match(priceHook, /live: !query.isError/);
   assert.match(home, /<Landing markets=\{markets\}/);
   assert.doesNotMatch(hero, /mockData|PROTOCOL_STATS/);
   assert.match(hero, /useFlorinMarkets\(markets\)/);
