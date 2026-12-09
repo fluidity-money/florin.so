@@ -6,7 +6,8 @@ const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf
 
 test('home and stability pages use the existing event-backed market query', () => {
   const home = read('app/page.tsx');
-  const hero = read('components/hero.tsx');
+  // The home page is the borrow-first landing; its client half reads the live data.
+  const hero = read('components/landing/landing.tsx');
   const stabilityPage = read('app/stability/page.tsx');
   const stability = read('components/stability-pool.tsx');
 
@@ -21,10 +22,10 @@ test('home and stability pages use the existing event-backed market query', () =
   const priceHook = read('lib/use-spy-price.ts');
   assert.match(priceHook, /Number\.isFinite\(initialPrice\)/);
   assert.match(priceHook, /\.\.\.current, live: false/);
-  assert.match(home, /<Hero markets=\{markets\}/);
+  assert.match(home, /<Landing markets=\{markets\}/);
   assert.doesNotMatch(hero, /mockData|PROTOCOL_STATS/);
   assert.match(hero, /useFlorinMarkets\(markets\)/);
-  assert.match(hero, /spyMarket\(liveMarkets\)/);
+  assert.match(hero, /spyMarket\(live\)/);
 
   assert.match(stabilityPage, /await fetchFlorinMarkets\(\)/);
   assert.match(stabilityPage, /<StabilityPool initialMarkets=\{/);
