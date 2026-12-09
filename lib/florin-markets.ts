@@ -16,6 +16,9 @@ export interface EarnRewards {
 }
 
 export interface FlorinMarkets {
+	// Raw 18-decimal lastGoodPrice; validate separately so a malformed display
+	// price does not discard independent market statistics or older snapshots.
+	spyPrice?: unknown;
   borrowDetails: BorrowDetails[];
   earnRewards: EarnRewards[];
 }

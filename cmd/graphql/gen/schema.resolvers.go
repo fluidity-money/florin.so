@@ -18,6 +18,7 @@ import (
 	"strings"
 
 	ethCommon "github.com/ethereum/go-ethereum/common"
+	"github.com/ethereum/go-ethereum"
 	acc_client "github.com/fluidity-money/accounts.superposition.so/lib/client"
 	acc_convertor "github.com/fluidity-money/accounts.superposition.so/lib/convertor"
 	acc_db "github.com/fluidity-money/accounts.superposition.so/lib/db"
@@ -314,6 +315,26 @@ CROSS JOIN florin_fusd_outstanding_1 fusd`).Scan(
 		Deposited:  deposited,
 		DebtIssued: debtIssued,
 	}}, nil
+}
+
+// SpyPrice is the resolver for the spyPrice field.
+func (r *queryResolver) SpyPrice(ctx context.Context) (string, error) {
+	resp, err := r.Client.CallContract(ctx,
+		ethereum.CallMsg {
+			To: &r.AddrPriceFeed,
+			// lastGoodPrice()
+			Data: []byte{0x04, 0x90, 0xbe, 0x83},
+		},
+		nil,
+	)
+	if err != nil {
+		slog.Error("Error looking up the price feed",
+			"err", err,
+		)
+		return "", fmt.Errorf("lookup price error")
+	}
+	i := new(big.Int).SetBytes(resp)
+	return i.Text(10), nil
 }
 
 // BorrowDetailsSupport is the resolver for the borrowDetailsSupport field.

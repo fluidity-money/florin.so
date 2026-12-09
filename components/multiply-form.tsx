@@ -55,6 +55,7 @@ import {
 import { liquidationRisk, redemptionRisk as redemptionRiskFor, type RiskLevel } from '../lib/protocol-math';
 import { parseDisplayPercent, spyMarket, type FlorinMarkets } from '../lib/florin-markets';
 import { useFlorinMarkets } from '../lib/use-florin-markets';
+import { graphSpyDisplayPrice } from '../lib/spy-display-price';
 
 const publicClient = createPublicClient({ chain: robinhoodTestnet, transport: http() });
 const RISK_LABEL: Record<RiskLevel, string> = { low: 'Low', medium: 'Medium', high: 'High' };
@@ -185,6 +186,8 @@ export function MultiplyForm({ initialMarkets }: { initialMarkets: FlorinMarkets
 	});
 
 	const { deposit, spyPrice, exposure, totalDebt, walletBalance, insufficientSpy, insufficientEth, unsafe, invalidData, belowMinimumDebt, pending, active, shownLtv, shownLiquidationPrice, riskLevel, redemptionRisk } = calculateMultiplyPreview();
+	// Never feed the optimistic label into leverage, LTV, or submission guards.
+	const displayPrice = oraclePrice.data ? Number(formatUnits(oraclePrice.data, 18)) : graphSpyDisplayPrice(markets.spyPrice);
 
 	function calculateMultiplyPreview() {
 		const deposit = Math.max(0, xnum(depositStr));
@@ -383,13 +386,12 @@ export function MultiplyForm({ initialMarkets }: { initialMarkets: FlorinMarkets
 					<span className="swap__pill"><Token symbol="SPY" size={18} /></span>
 				</div>
 				<span className="swap__usd">
-					${money(deposit * spyPrice)} · wallet {wallet.connected ? `${money(walletBalance, 4)} SPY` : 'not connected'}
+					${money(deposit * spyPrice)} {wallet.connected && <>· wallet {money(walletBalance, 4)} SPY</>}
 				</span>
 			</div>
 			<div className="swap__meta">
 				<span>
-					Oracle price <b>{spyPrice > 0 ? `$${money(spyPrice)}` : oraclePrice.isError ? 'unavailable' : 'loading…'}</b>{' '}
-					{spyPrice > 0 && <><i className="swap__dot swap__dot--ok" /> onchain</>}
+					Oracle price <b>{displayPrice ? `$${money(displayPrice)}` : oraclePrice.isError ? 'unavailable' : 'loading…'}</b>{' '}
 				</span>
 				<span>Max LTV <b>{pct(MAX_LTV * 100, 1)}</b></span>
 			</div>

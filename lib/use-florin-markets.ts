@@ -2,7 +2,7 @@
 
 import { useEffect } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { FLORIN_GRAPH_URL, MARKET_QUERY } from './florin-market-query';
+import { fetchMarketResponse } from './market-response';
 import { hasMarketData, isFlorinMarkets, type FlorinMarkets } from './florin-markets';
 
 import { applyMarketReceipt, reconcileMarkets, withMarketCheckpoint, type MarketSnapshot, type MarketDelta, type MarketReceipt } from './market-adjustments';
@@ -11,10 +11,9 @@ const STORAGE_KEY = 'florin-markets-v1';
 const QUERY_KEY = ['florin-markets'] as const;
 
 async function fetchMarkets(): Promise<MarketSnapshot> {
-  const response = await fetch(FLORIN_GRAPH_URL, {
+  const response = await fetchMarketResponse({
     method: 'POST',
     headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ query: MARKET_QUERY }),
   });
   if (!response.ok) throw new Error(`Florin GraphQL returned HTTP ${response.status}`);
 

@@ -13,7 +13,7 @@ type Resolver struct {
 	AccPubKey                                [32]byte
 	AddrBorrowerOperations, AddrSafetyRouter ethCommon.Address
 	AddrAccountsFactory, AddrFaucet          ethCommon.Address
-	AddrWeth                                 ethCommon.Address
+	AddrWeth, AddrPriceFeed                  ethCommon.Address
 	Client                                   *ethclient.Client
 	ChainId                                  *big.Int
 }

@@ -17,6 +17,7 @@ test('server-rendered market data uses the Next data cache', () => {
 
   assert.match(query, /https:\/\/graph\.superposition\.so\/robinhood-testnet\/florin/);
   for (const field of [
+    'spyPrice',
     'borrowDetails',
     'avgRatePa',
     'deposited',
@@ -43,9 +44,12 @@ test('browser refreshes directly from Florin GraphQL and persists the latest dat
 
   assert.match(client, /^'use client';/);
   assert.match(client, /useFlorinMarkets\(initialData\)/);
-  assert.match(hook, /fetch\(FLORIN_GRAPH_URL/);
+  assert.match(hook, /fetchMarketResponse\(/);
+  const request = read('lib/market-response.ts');
+  assert.match(request, /fetch\(FLORIN_GRAPH_URL/);
   assert.match(hook, /method:\s*'POST'/);
-  assert.match(hook, /body:\s*JSON\.stringify\(\{\s*query:\s*MARKET_QUERY\s*\}\)/);
+  assert.match(request, /body:\s*JSON\.stringify\(\{\s*query\s*\}\)/);
+  assert.match(request, /request\(MARKET_QUERY\)/);
   assert.doesNotMatch(hook, /cache:\s*'no-store'/);
   assert.match(hook, /refetchOnMount:\s*'always'/);
   assert.match(query, /https:\/\/graph\.superposition\.so\/robinhood-testnet\/florin/);
