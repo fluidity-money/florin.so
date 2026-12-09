@@ -36,7 +36,7 @@ test('Multiply Max fills the exact wallet balance and guards unavailable states'
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 
 test('home page links to the stablecoin multiply flow', () => {
-  const home = read('app/page.tsx');
+  const home = read('components/landing/landing.tsx');
 
   assert.match(home, /href="\/multiply"/);
   assert.match(home, /Multiply/);
