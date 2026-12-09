@@ -196,7 +196,15 @@ export function rateChangePreview(collateral: bigint, debt: bigint, price: bigin
 
 export const sortedTrovesAbi = parseAbi([
   'function size() view returns (uint256)',
+  'function getLast() view returns (uint256)',
   'function findInsertPosition(uint256 annualInterestRate, uint256 prevId, uint256 nextId) view returns (uint256 upperHint, uint256 lowerHint)',
+]);
+
+// Walks the sorted list from `_startId` towards higher rates; `currId` is the
+// position after the last one returned, or 0 at the head.
+export const multiTroveGetterAbi = parseAbi([
+  'struct DebtPerInterestRate { address interestBatchManager; uint256 interestRate; uint256 debt; }',
+  'function getDebtPerInterestRateAscending(uint256 _collIndex, uint256 _startId, uint256 _maxIterations) view returns (DebtPerInterestRate[] data, uint256 currId)',
 ]);
 
 export const borrowerOperationsAbi = parseAbi([
