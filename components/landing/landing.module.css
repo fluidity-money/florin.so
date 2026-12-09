@@ -8,13 +8,100 @@
 	margin-top: clamp(-40px, -3vw, -20px);
 }
 
-/* Hero: the real borrow form, centred, with two quiet ways out below it. */
+/* Hero: the real borrow form, centred on a blurred painting that fills the
+   first screen, with two quiet ways out and a scroll cue below it. The two
+   custom properties are measured in landing.tsx; the fallbacks fit desktop. */
 .hero {
+	position: relative;
+	isolation: isolate;
 	display: flex;
 	flex-direction: column;
 	align-items: center;
+	justify-content: center;
 	gap: 22px;
+	min-height: calc(100svh - var(--hero-offset, 220px));
+	padding-bottom: 84px;
 	scroll-margin-top: 96px;
+}
+
+/* Full width, from the header down. The painting is blurred and scaled
+   inside a clipped box so the soft edges never show, then washed with the
+   page colour and faded into it at the bottom. */
+.heroBg {
+	position: absolute;
+	z-index: -1;
+	top: calc(-1 * var(--bleed-top, 60px));
+	bottom: 0;
+	left: calc(50% - 50vw);
+	right: calc(50% - 50vw);
+	overflow: hidden;
+	pointer-events: none;
+}
+
+.heroBg::before,
+.heroBg::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+}
+
+.heroBg::before {
+	background: url('/hero.webp') center 62% / cover no-repeat;
+	filter: blur(28px) saturate(1.15);
+	transform: scale(1.12);
+}
+
+:global(:root[data-theme='dark']) .heroBg::before {
+	background-image: url('/hero-night.webp');
+}
+
+.heroBg::after {
+	background: linear-gradient(to bottom,
+		color-mix(in srgb, var(--paper) 42%, transparent) 0%,
+		color-mix(in srgb, var(--paper) 30%, transparent) 55%,
+		var(--paper) 100%);
+}
+
+/* The night painting is already dark, so it gets a lighter wash and a lift. */
+:global(:root[data-theme='dark']) .heroBg::before {
+	filter: blur(28px) saturate(1.2) brightness(1.35);
+}
+
+:global(:root[data-theme='dark']) .heroBg::after {
+	background: linear-gradient(to bottom,
+		color-mix(in srgb, var(--paper) 22%, transparent) 0%,
+		color-mix(in srgb, var(--paper) 12%, transparent) 55%,
+		var(--paper) 100%);
+}
+
+.scrollCue {
+	position: absolute;
+	bottom: 22px;
+	left: 50%;
+	transform: translateX(-50%);
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 6px;
+	color: var(--gray-1);
+	font-size: 13px;
+	text-decoration: none;
+	white-space: nowrap;
+}
+
+.scrollCue:hover {
+	color: var(--ink);
+}
+
+.scrollArrow {
+	font-size: 20px;
+	line-height: 1;
+	animation: cue 1.8s ease-in-out infinite;
+}
+
+@keyframes cue {
+	0%, 100% { transform: translateY(0); }
+	50% { transform: translateY(6px); }
 }
 
 .heroLinks {
@@ -492,6 +579,10 @@
 @media (prefers-reduced-motion: reduce) {
 	.btn {
 		transition: none;
+	}
+
+	.scrollArrow {
+		animation: none;
 	}
 }
 

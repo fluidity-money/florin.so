@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useRef, useState, type MouseEvent } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from 'react';
 import { OpenPositionForm } from '../open-position-form';
 import { MarketsClient } from '../markets-client';
 import { parseDisplayNumber, spyMarket, type FlorinMarkets } from '../../lib/florin-markets';
@@ -47,6 +47,29 @@ export function Landing({ markets, initialSpyPrice }: { markets: FlorinMarkets; 
 		{ label: 'In the Stability Pool', value: parseDisplayNumber(earn?.poolSize), format: big },
 	];
 
+	// The first screen is the form alone on a blurred painting. Its height and the
+	// painting's reach up to the header depend on what sits above the page, so
+	// both are measured rather than guessed.
+	const heroRef = useRef<HTMLElement>(null);
+	useLayoutEffect(() => {
+		const hero = heroRef.current;
+		if (!hero) return;
+		const measure = () => {
+			const top = hero.getBoundingClientRect().top;
+			const mainTop = hero.closest('main')?.getBoundingClientRect().top ?? top;
+			hero.style.setProperty('--hero-offset', `${top + window.scrollY}px`);
+			hero.style.setProperty('--bleed-top', `${top - mainTop}px`);
+		};
+		measure();
+		window.addEventListener('resize', measure);
+		return () => window.removeEventListener('resize', measure);
+	}, []);
+	const scrollDown = (event: MouseEvent) => {
+		event.preventDefault();
+		const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+		document.getElementById('stats')?.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'start' });
+	};
+
 	const faucetClick = (source: string) => () => captureEvent('faucet_link_clicked', { source, destination_host: 'faucet.florin.so' });
 	const productClick = (product: string, source: string, destination: string) => () =>
 		captureEvent('product_cta_clicked', { product, source, destination });
@@ -58,15 +81,20 @@ export function Landing({ markets, initialSpyPrice }: { markets: FlorinMarkets; 
 
 	return (
 		<div className={s.page}>
-			<section className={s.hero} id="borrow" aria-label="Borrow FUSD against SPY">
+			<section className={s.hero} id="borrow" aria-label="Borrow FUSD against SPY" ref={heroRef}>
+				<div className={s.heroBg} aria-hidden="true" />
 				<OpenPositionForm initialMarkets={markets} showNotes={false} collapsible />
 				<div className={s.heroLinks}>
 					<a href={FAUCET} onClick={faucetClick('landing_hero')}>No SPY yet? Get 100 free testnet SPY ↗</a>
 					<a href="#calculators">See what you could earn ↓</a>
 				</div>
+				<a className={s.scrollCue} href="#stats" onClick={scrollDown}>
+					Scroll to learn more
+					<span className={s.scrollArrow} aria-hidden="true">↓</span>
+				</a>
 			</section>
 
-			<section className={s.section} aria-labelledby="landing-stats">
+			<section className={s.section} id="stats" aria-labelledby="landing-stats">
 				<h2 className={s.h2} id="landing-stats">People are already borrowing.</h2>
 				<Stats items={stats} />
 			</section>
@@ -90,19 +118,19 @@ export function Landing({ markets, initialSpyPrice }: { markets: FlorinMarkets; 
 					</li>
 					<li className={s.step}>
 						<span className={s.stepNum}>02</span>
-						<h3>Borrow FUSD</h3>
-						<p>Deposit SPY, choose how much FUSD to borrow and set your own interest rate. One transaction.</p>
+						<h3>Borrow or Multiply</h3>
+						<p>Borrow FUSD against your SPY at a rate you set, or Multiply your SPY up to 6x exposure in one click.</p>
 						<div className={s.ctaRow}>
 							<a className={s.btn} href="#borrow" onClick={borrowClick('landing_steps')}>Borrow now ↑</a>
+							<Link className={`${s.btn} ${s.btnGhost}`} href="/multiply" onClick={productClick('multiply', 'landing_steps', '/multiply')}>Multiply</Link>
 						</div>
 					</li>
 					<li className={s.step}>
 						<span className={s.stepNum}>03</span>
-						<h3>Earn or Multiply</h3>
-						<p>Put your FUSD to work in the Stability Pool, or turn your SPY into up to 6x SPY exposure.</p>
+						<h3>Earn with FUSD</h3>
+						<p>Put your FUSD in the Stability Pool to earn borrower interest and liquidation proceeds.</p>
 						<div className={s.ctaRow}>
 							<Link className={`${s.btn} ${s.btnGhost}`} href="/stability" onClick={productClick('earn', 'landing_steps', '/stability')}>Earn</Link>
-							<Link className={`${s.btn} ${s.btnGhost}`} href="/multiply" onClick={productClick('multiply', 'landing_steps', '/multiply')}>Multiply</Link>
 						</div>
 					</li>
 				</ol>
