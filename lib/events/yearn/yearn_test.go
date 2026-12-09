@@ -283,7 +283,7 @@ func TestTableSchema(t *testing.T) {
 				t.Fatal("missing table", name)
 			}
 			delete(tables, name)
-			for col, typ := range map[string]string{"id": "SERIAL PRIMARY KEY", "created_by": "TIMESTAMP DEFAULT CURRENT_TIMESTAMP", "block_hash": "HASH NOT NULL", "transaction_hash": "HASH NOT NULL", "block_number": "INTEGER NOT NULL", "emitter_addr": "ADDRESS NOT NULL"} {
+			for col, typ := range map[string]string{"id": "SERIAL PRIMARY KEY", "created_by": "TIMESTAMP DEFAULT CURRENT_TIMESTAMP", "block_hash": "HASH NOT NULL", "transaction_hash": "HASH NOT NULL", "block_number": "INTEGER NOT NULL", "block_timestamp": "TIMESTAMP NOT NULL", "emitter_addr": "ADDRESS NOT NULL"} {
 				if columns[col] != typ {
 					t.Errorf("%s.%s: %s", name, col, columns[col])
 				}
