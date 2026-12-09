@@ -2,11 +2,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
-	createPublicClient,
 	createWalletClient,
 	custom,
 	formatUnits,
-	http,
 	parseUnits,
 	zeroAddress,
 	type Address,
@@ -64,7 +62,7 @@ import {
 import { OPENING_MAX_AGE_MS, readOpeningState, quoteOpeningFromState, quoteOpening, requireOpeningQuote, reviewOpeningRefresh, validateOpeningAmount, formatOpeningMax } from '../lib/opening-capacity';
 import { USDG_ZAPPER, usdgZapperAbi, readUsdgOpeningState, quoteUsdgOpening, parseUsdgAmount, usdgPrincipal, validateUsdgSwap, type BorrowState } from '../lib/usdg-borrow';
 
-const publicClient = createPublicClient({ chain: robinhoodTestnet, transport: http() });
+import { robinhoodPublicClient as publicClient } from '../lib/robinhood-client';
 
 type TxStage = 'idle' | 'switching' | 'preparing' | 'signing-permit' | 'opening' | 'confirming';
 
