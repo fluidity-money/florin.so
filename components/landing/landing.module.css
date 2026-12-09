@@ -393,6 +393,13 @@
 	padding: 0;
 }
 
+/* The market tables follow the steps with the same 14px the step cards use,
+   so the two rows read as one block. Cancels the section gap and the global
+   .markets top margin. */
+.steps + :global(.markets) {
+	margin-top: calc(14px - clamp(24px, 3vw, 40px));
+}
+
 .step {
 	display: flex;
 	flex-direction: column;
