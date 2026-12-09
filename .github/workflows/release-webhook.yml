@@ -1,6 +1,12 @@
 name: Release Webhook
 
 on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to send directly to the webhook (bypasses automated checks)
+        required: true
+        type: string
   workflow_call:
     secrets:
       RELEASE_WEBHOOK_URL:
@@ -15,7 +21,7 @@ permissions: {}
 jobs:
   notify:
     # Tag deletions must never launch a deployment.
-    if: github.event.deleted == false
+    if: github.event_name == 'workflow_dispatch' || github.event.deleted == false
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
@@ -25,7 +31,7 @@ jobs:
           WEBHOOK_URL: ${{ secrets.RELEASE_WEBHOOK_URL }}
           WEBHOOK_USERNAME: ${{ secrets.RELEASE_WEBHOOK_USERNAME }}
           WEBHOOK_PASSWORD: ${{ secrets.RELEASE_WEBHOOK_PASSWORD }}
-          RELEASE_TAG: ${{ github.ref_name }}
+          RELEASE_TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
           REPOSITORY: ${{ github.repository }}
         run: |
           set -euo pipefail
@@ -35,7 +41,7 @@ jobs:
 
           payload=$(jq -cn \
             --arg tag "$RELEASE_TAG" \
-            --arg repo "$REPOSITORY" \
+            --arg repo "${REPOSITORY##*/}" \
             '{repo: $repo, tag: $tag, services: ["florin-ingestor", "florin-graph", "florin-interest"]}')
 
           # No redirects or automatic retries: a repeated POST could launch twice.
