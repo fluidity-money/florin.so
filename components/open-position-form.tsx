@@ -219,6 +219,7 @@ export function OpenPositionForm({ initialMarkets, showNotes = true, collapsible
 	const [minted, setMinted] = useState(false);
 	const [openedPosition, setOpenedPosition] = useState<FlorinPosition | null>(null);
 	const formStarted = useRef(false);
+	const interestRateInput = useRef<HTMLInputElement>(null);
 
 	function markFormStarted(firstField: 'collateral' | 'borrow_amount' | 'interest_rate') {
 		setEngaged(true);
@@ -620,7 +621,12 @@ export function OpenPositionForm({ initialMarkets, showNotes = true, collapsible
 			<div className="swap__field">
 				<span className="swap__label">Loan</span>
 				<div className="swap__row">
-					<input disabled={pending} className="swap__amount" inputMode="decimal" placeholder="10.00" value={debtStr}
+					<input disabled={pending} className="swap__amount" inputMode="decimal" enterKeyHint="next" placeholder="10.00" value={debtStr}
+						onKeyDown={(event) => {
+							if (event.key !== 'Enter' || event.nativeEvent.isComposing) return;
+							event.preventDefault();
+							interestRateInput.current?.focus({ preventScroll: true });
+						}}
 						onChange={(event) => {
 							markFormStarted('borrow_amount');
 							setDebtStr(event.target.value.replaceAll(',', ''));
@@ -717,7 +723,12 @@ export function OpenPositionForm({ initialMarkets, showNotes = true, collapsible
 				<div className="swap__row swap__row--opening-rate">
 					<span className="swap__amount swap__amount--rate">{pct(rate * 100, 2)}</span>
 					<div className="swap__rate-control">
-						<input disabled={pending} className="slider swap__slider" type="range" min={0} max={MAX_RATE} step={0.0025}
+						<input ref={interestRateInput} disabled={pending} className="slider swap__slider" type="range" enterKeyHint="done" min={0} max={MAX_RATE} step={0.0025}
+							onKeyDown={(event) => {
+								if (event.key !== 'Enter' || event.nativeEvent.isComposing) return;
+								event.preventDefault();
+								event.currentTarget.blur();
+							}}
 							value={rate} onChange={(event) => {
 								markFormStarted('interest_rate');
 								const nextRate = parseFloat(event.target.value);
