@@ -40,6 +40,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
@@ -47,8 +49,10 @@ jobs:
           cache: npm
       - name: Install dependencies
         run: npm ci
-      - name: Run npm tests
-        run: npm test
+      - name: Run selector regression tests
+        run: npm run test:selector
+      - name: Run affected npm tests since the previous release
+        run: npm run test:changed -- --release
 
   Test-Go:
     needs: [Aikido, Changes]

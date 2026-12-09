@@ -24,15 +24,15 @@
 	scroll-margin-top: 96px;
 }
 
-/* Keep the painting independent of form height and hydration measurements.
-   Stable viewport units also avoid rescaling as mobile browser chrome moves.
-   Blur stays clipped; the wash fades the painting into the page colour. */
+/* Keep the painting's size independent of form height. Anchor it to the
+   document top so it scrolls away with the hero rather than covering later
+   sections. Stable viewport units avoid rescaling as mobile chrome moves. */
 .heroBg {
-	position: fixed;
+	position: absolute;
 	z-index: -1;
-	top: 0;
-	left: 0;
-	width: 100%;
+	top: calc(-1 * var(--hero-offset, 220px));
+	left: calc(50% - 50vw);
+	width: 100vw;
 	height: 100svh;
 	overflow: hidden;
 	pointer-events: none;
