@@ -31,6 +31,26 @@ function big(n: number): string {
 
 const FAUCET = 'https://faucet.florin.so';
 
+// Four short answers, taken from the docs FAQ.
+const FAQ = [
+	{
+		q: 'What is Florin?',
+		a: 'A borrowing protocol on Robinhood Chain and a Liquity Friendly Fork. Deposit SPY Stock Tokens as collateral and borrow FUSD, a dollar stablecoin, without selling your SPY.',
+	},
+	{
+		q: 'How much can I borrow?',
+		a: "Up to 90.9% of your collateral's value, a collateral ratio of 110%. The minimum loan is 1,000 FUSD. Borrowing less gives you a buffer against liquidation.",
+	},
+	{
+		q: 'What happens if SPY falls?',
+		a: 'If your collateral falls below 110% of your debt, your loan can be liquidated. You keep the FUSD you borrowed. Add collateral or repay some debt to stay clear of it.',
+	},
+	{
+		q: 'Can I try Florin without real funds?',
+		a: 'Yes. Florin is live on Robinhood Chain testnet, where tokens have no value. Get testnet ETH from the Robinhood Chain faucet and 100 free SPY from the Florin faucet every 2 hours.',
+	},
+];
+
 // Borrow-first landing: the real borrow form opens the page, and everything
 // below it is there to answer "what would that do for me?" and send the
 // reader back up to the form.
@@ -107,6 +127,7 @@ export function Landing({ markets, initialSpyPrice }: { markets: FlorinMarkets; 
 						collateral, mint FUSD, and borrow dollars without giving up your
 						position or the dividends it pays.
 					</p>
+					<a className={s.btn} href="#borrow" onClick={borrowClick('landing_about')}>Borrow now ↑</a>
 				</div>
 				<Stats items={stats} />
 			</section>
@@ -149,8 +170,28 @@ export function Landing({ markets, initialSpyPrice }: { markets: FlorinMarkets; 
 				{/* The live tables sit with the steps so the page answers "where do I go"
 				    right after "what do I do". */}
 				<div className={s.marketsBlock}>
-					<h3 className={s.h3}>Live markets.</h3>
+					<h2 className={s.h2} id="landing-markets">Live markets.</h2>
 					<MarketsClient initialData={markets} />
+				</div>
+			</section>
+
+			<section className={`${s.split} ${s.splitTop}`} aria-labelledby="landing-faq">
+				<div className={s.about}>
+					<h2 className={s.h2} id="landing-faq">Questions, answered.</h2>
+					<a className={s.textLink} href="https://docs.florin.so/faq.html" target="_blank" rel="noopener noreferrer" onClick={() => captureEvent('docs_link_clicked', { source: 'landing_faq' })}>
+						More in the docs ↗
+					</a>
+				</div>
+				<div className={s.faq}>
+					{FAQ.map(({ q, a }) => (
+						<details className={s.faqItem} key={q}>
+							<summary>
+								{q}
+								<span className={s.faqIcon} aria-hidden="true" />
+							</summary>
+							<p>{a}</p>
+						</details>
+					))}
 				</div>
 			</section>
 
@@ -158,30 +199,31 @@ export function Landing({ markets, initialSpyPrice }: { markets: FlorinMarkets; 
 				<h2 className={s.h2} id="landing-connect">Connect with us.</h2>
 				<div className={s.connect}>
 					<a
-						className="card home-action"
+						className={s.connectCard}
 						href="https://docs.florin.so"
 						target="_blank"
 						rel="noopener noreferrer"
 						onClick={() => captureEvent('docs_link_clicked', { source: 'landing_connect' })}
 					>
-						<span className="card__row">
-							<span className="card__title">Docs</span>
-							<span className="card__arrow" aria-hidden="true">↗</span>
-						</span>
-						<span className="card__body">How Florin works, from your first loan to liquidations, plus short answers to common questions</span>
+						<svg className={s.connectIcon} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+							<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z" />
+							<path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5" />
+						</svg>
+						<span className={s.connectTitle}>Docs</span>
+						<span className={s.connectBody}>How Florin works, from your first loan to liquidations.</span>
 					</a>
 					<a
-						className="card home-action"
+						className={s.connectCard}
 						href="https://x.com/FlorinProtocol"
 						target="_blank"
 						rel="noopener noreferrer"
 						onClick={() => captureEvent('social_follow_clicked', { account: 'florinprotocol', source: 'landing_connect' })}
 					>
-						<span className="card__row">
-							<span className="card__title">Follow us on X</span>
-							<span className="card__arrow" aria-hidden="true">↗</span>
-						</span>
-						<span className="card__body">News and updates from the team at @FlorinProtocol</span>
+						<svg className={s.connectIcon} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+							<path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+						</svg>
+						<span className={s.connectTitle}>Stay connected</span>
+						<span className={s.connectBody}>Follow @FlorinProtocol on X for news and updates.</span>
 					</a>
 				</div>
 			</section>
