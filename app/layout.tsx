@@ -21,7 +21,7 @@ export const metadata: Metadata = {
     url: '/',
     siteName: 'Florin',
     title: 'Florin — Never sell a share.',
-    description: 'Deposit SPY, mint FUSD, and borrow dollars without giving up your position.',
+    description: 'Deposit S&P 500 ETF (SPY) tokens on Robinhood, mint FUSD, and borrow dollars without giving up your position.',
     images: [
       {
         url: '/og-image-v3.jpg',
@@ -36,7 +36,7 @@ export const metadata: Metadata = {
     site: '@florinprotocol',
     creator: '@florinprotocol',
     title: 'Florin — Never sell a share.',
-    description: 'Deposit SPY, mint FUSD, and borrow dollars without giving up your position.',
+    description: 'Deposit S&P 500 ETF (SPY) tokens on Robinhood, mint FUSD, and borrow dollars without giving up your position.',
     images: ['/og-image-v3.jpg'],
   },
 };
