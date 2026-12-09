@@ -15,7 +15,6 @@ import (
 	"log"
 	"log/slog"
 	"math/big"
-	"net"
 	"net/http"
 	"os"
 	"strings"
@@ -95,19 +94,10 @@ func (m middleware) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(204)
 		return
 	}
-	ipAddr, _, err := net.SplitHostPort(r.RemoteAddr)
-	if err != nil {
-		ipAddr = r.RemoteAddr
-	}
-	if local, ok := r.Context().Value(http.LocalAddrContextKey).(*net.UnixAddr); ok && local != nil {
-		forwarded := r.Header.Get("X-Real-IP")
-		if forwarded == "" {
-			chain := strings.Split(r.Header.Get("X-Forwarded-For"), ",")
-			forwarded = chain[len(chain)-1]
-		}
-		if ip := net.ParseIP(strings.TrimSpace(forwarded)); ip != nil {
-			ipAddr = ip.String()
-		}
+	ipAddrs := strings.Split(r.Header.Get("X-Forwarded-For"), ",")
+	var ipAddr string
+	if len(ipAddrs) > 0 {
+		ipAddr = ipAddrs[0]
 	}
 	r = r.WithContext(context.WithValue(r.Context(), "ip addr", ipAddr))
 	switch bearer := r.Header.Get("Authorization"); bearer {
