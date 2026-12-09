@@ -111,8 +111,8 @@ export function Landing({ markets, initialSpyPrice }: { markets: FlorinMarkets; 
 					</span>
 					<h2 className={s.h2} id="landing-about">Never sell a share.</h2>
 					<p className={s.aboutLead}>
-						Florin is a lending market for tokenized equities. Deposit SPY as
-						collateral, mint FUSD, and borrow dollars without giving up your
+						Florin is a lending market for tokenized equities. Deposit the S&P 500 ETF token
+						(SPY) as collateral, mint FUSD, and borrow dollars without giving up your
 						position or the dividends it pays.
 					</p>
 					<a className={s.btn} href="#borrow" onClick={borrowClick('landing_about')}>Borrow now ↑</a>
