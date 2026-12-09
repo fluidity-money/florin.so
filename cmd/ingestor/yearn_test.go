@@ -37,12 +37,13 @@ func yearnRoutingArgs() IngestorArgs {
 // Signatures and word layouts are independent fixtures, not production topic constants.
 func yearnRoutingLog(address common.Address, signature string, indexed []common.Hash, data []byte) ethTypes.Log {
 	return ethTypes.Log{
-		Address:     address,
-		Topics:      append([]common.Hash{crypto.Keccak256Hash([]byte(signature))}, indexed...),
-		Data:        data,
-		BlockHash:   common.HexToHash("0xabcdef1234"),
-		TxHash:      common.HexToHash("0xfedcba5678"),
-		BlockNumber: 12345,
+		Address:        address,
+		Topics:         append([]common.Hash{crypto.Keccak256Hash([]byte(signature))}, indexed...),
+		Data:           data,
+		BlockHash:      common.HexToHash("0xabcdef1234"),
+		TxHash:         common.HexToHash("0xfedcba5678"),
+		BlockNumber:    12345,
+		BlockTimestamp: uint64(testBlockTimestamp.Unix()),
 	}
 }
 
@@ -82,7 +83,8 @@ func TestYearnCallbackRouting(t *testing.T) {
 				require.IsType(t, tc.want, event)
 				value := reflect.ValueOf(event).Elem()
 				require.Equal(t, events.Event{
-					BlockHash: tc.log.BlockHash.Hex(), TransactionHash: tc.log.TxHash.Hex(),
+					BlockTimestamp: testBlockTimestamp,
+					BlockHash:      tc.log.BlockHash.Hex(), TransactionHash: tc.log.TxHash.Hex(),
 					BlockNumber: tc.log.BlockNumber, EmitterAddr: strings.ToLower(tc.log.Address.Hex()),
 				}, value.FieldByName("Event").Interface())
 				value.FieldByName("Event").Set(reflect.ValueOf(events.Event{}))

@@ -182,7 +182,15 @@ func IngestBlockRange(c *ethclient.Client, db *gorm.DB, from, requestedTo uint64
 	if err != nil {
 		log.Fatalf("failed to filter contract logs: %v", err)
 	}
-	err = db.Transaction(func(db *gorm.DB) error {
+	err = ingestLogs(db, logs, checkpoint, args)
+	if err != nil {
+		log.Fatalf("failed to ingest logs into db: %v", err)
+	}
+	slog.Info("ingested block range", "from", from, "to", to)
+}
+
+func ingestLogs(db *gorm.DB, logs []ethTypes.Log, checkpoint uint64, args IngestorArgs) error {
+	return db.Transaction(func(db *gorm.DB) error {
 		for _, log := range logs {
 			if _, err := handleLog(db, args, log); err != nil {
 				return fmt.Errorf("failed to unpack log: %v", err)
@@ -193,10 +201,6 @@ func IngestBlockRange(c *ethclient.Client, db *gorm.DB, from, requestedTo uint64
 		}
 		return nil
 	})
-	if err != nil {
-		log.Fatalf("failed to ingest logs into db: %v", err)
-	}
-	slog.Info("ingested block range", "from", from, "to", to)
 }
 
 func handleLog(db *gorm.DB, args IngestorArgs, l ethTypes.Log) (bool, error) {
@@ -231,6 +235,7 @@ func handleLogCallback(args IngestorArgs, l ethTypes.Log, insert func(string, an
 		l.TxHash.String(),
 		l.BlockNumber,
 		emitterAddr,
+		time.Unix(int64(l.BlockTimestamp), 0).UTC(),
 	)
 	return true, insert(table.TableName(), event)
 }

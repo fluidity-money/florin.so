@@ -28,6 +28,7 @@ type Event struct {
 	BlockHash       string    `json:"block_hash"`
 	TransactionHash string    `json:"transaction_hash"`
 	BlockNumber     uint64    `json:"block_number"`
+	BlockTimestamp  time.Time `json:"block_timestamp"`
 	EmitterAddr     string    `json:"emitter_addr"`
 }
 

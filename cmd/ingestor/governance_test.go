@@ -38,7 +38,7 @@ func TestGovernanceRouting(t *testing.T) {
 		t.Run(tc.signature, func(t *testing.T) {
 			sig := crypto.Keccak256Hash([]byte(tc.signature))
 			require.Contains(t, FilterTopics(), sig)
-			l := ethTypes.Log{Address: proxy, Topics: []common.Hash{sig}, BlockHash: common.HexToHash("0x1234"), TxHash: common.HexToHash("0x5678"), BlockNumber: 99}
+			l := ethTypes.Log{BlockTimestamp: uint64(testBlockTimestamp.Unix()), Address: proxy, Topics: []common.Hash{sig}, BlockHash: common.HexToHash("0x1234"), TxHash: common.HexToHash("0x5678"), BlockNumber: 99}
 			switch tc.signature {
 			case "Upgraded(address)":
 				l.Topics = append(l.Topics, common.BytesToHash(implementation.Bytes()))
@@ -52,7 +52,7 @@ func TestGovernanceRouting(t *testing.T) {
 				require.Equal(t, tc.table, table)
 				require.IsType(t, tc.want, event)
 				v := reflect.ValueOf(event).Elem()
-				require.Equal(t, events.Event{BlockHash: l.BlockHash.Hex(), TransactionHash: l.TxHash.Hex(), BlockNumber: 99, EmitterAddr: strings.ToLower(proxy.Hex())}, v.FieldByName("Event").Interface())
+				require.Equal(t, events.Event{BlockTimestamp: testBlockTimestamp, BlockHash: l.BlockHash.Hex(), TransactionHash: l.TxHash.Hex(), BlockNumber: 99, EmitterAddr: strings.ToLower(proxy.Hex())}, v.FieldByName("Event").Interface())
 				// Compare payload separately so the expected envelope is not stamped
 				// using the same reflection helper as the production path.
 				v.FieldByName("Event").Set(reflect.ValueOf(events.Event{}))

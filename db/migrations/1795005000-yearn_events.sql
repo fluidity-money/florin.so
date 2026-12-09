@@ -6,6 +6,7 @@ CREATE TABLE yearn_events_deposit (
 	block_hash HASH NOT NULL,
 	transaction_hash HASH NOT NULL,
 	block_number INTEGER NOT NULL,
+	block_timestamp TIMESTAMP NOT NULL,
 	emitter_addr ADDRESS NOT NULL,
 	sender ADDRESS NOT NULL,
 	owner ADDRESS NOT NULL,
@@ -19,6 +20,7 @@ CREATE TABLE yearn_events_withdraw (
 	block_hash HASH NOT NULL,
 	transaction_hash HASH NOT NULL,
 	block_number INTEGER NOT NULL,
+	block_timestamp TIMESTAMP NOT NULL,
 	emitter_addr ADDRESS NOT NULL,
 	sender ADDRESS NOT NULL,
 	receiver ADDRESS NOT NULL,
@@ -33,6 +35,7 @@ CREATE TABLE yearn_events_transfer (
 	block_hash HASH NOT NULL,
 	transaction_hash HASH NOT NULL,
 	block_number INTEGER NOT NULL,
+	block_timestamp TIMESTAMP NOT NULL,
 	emitter_addr ADDRESS NOT NULL,
 	sender ADDRESS NOT NULL,
 	receiver ADDRESS NOT NULL,
@@ -45,6 +48,7 @@ CREATE TABLE yearn_events_approval (
 	block_hash HASH NOT NULL,
 	transaction_hash HASH NOT NULL,
 	block_number INTEGER NOT NULL,
+	block_timestamp TIMESTAMP NOT NULL,
 	emitter_addr ADDRESS NOT NULL,
 	owner ADDRESS NOT NULL,
 	spender ADDRESS NOT NULL,
@@ -57,6 +61,7 @@ CREATE TABLE yearn_events_strategy_changed (
 	block_hash HASH NOT NULL,
 	transaction_hash HASH NOT NULL,
 	block_number INTEGER NOT NULL,
+	block_timestamp TIMESTAMP NOT NULL,
 	emitter_addr ADDRESS NOT NULL,
 	strategy ADDRESS NOT NULL,
 	change_type HUGEINT NOT NULL
@@ -68,6 +73,7 @@ CREATE TABLE yearn_events_strategy_reported (
 	block_hash HASH NOT NULL,
 	transaction_hash HASH NOT NULL,
 	block_number INTEGER NOT NULL,
+	block_timestamp TIMESTAMP NOT NULL,
 	emitter_addr ADDRESS NOT NULL,
 	strategy ADDRESS NOT NULL,
 	gain HUGEINT NOT NULL,
@@ -84,6 +90,7 @@ CREATE TABLE yearn_events_debt_updated (
 	block_hash HASH NOT NULL,
 	transaction_hash HASH NOT NULL,
 	block_number INTEGER NOT NULL,
+	block_timestamp TIMESTAMP NOT NULL,
 	emitter_addr ADDRESS NOT NULL,
 	strategy ADDRESS NOT NULL,
 	current_debt HUGEINT NOT NULL,
@@ -96,6 +103,7 @@ CREATE TABLE yearn_events_role_set (
 	block_hash HASH NOT NULL,
 	transaction_hash HASH NOT NULL,
 	block_number INTEGER NOT NULL,
+	block_timestamp TIMESTAMP NOT NULL,
 	emitter_addr ADDRESS NOT NULL,
 	account ADDRESS NOT NULL,
 	role HUGEINT NOT NULL
@@ -107,6 +115,7 @@ CREATE TABLE yearn_events_update_future_role_manager (
 	block_hash HASH NOT NULL,
 	transaction_hash HASH NOT NULL,
 	block_number INTEGER NOT NULL,
+	block_timestamp TIMESTAMP NOT NULL,
 	emitter_addr ADDRESS NOT NULL,
 	future_role_manager ADDRESS NOT NULL
 );
@@ -117,6 +126,7 @@ CREATE TABLE yearn_events_update_role_manager (
 	block_hash HASH NOT NULL,
 	transaction_hash HASH NOT NULL,
 	block_number INTEGER NOT NULL,
+	block_timestamp TIMESTAMP NOT NULL,
 	emitter_addr ADDRESS NOT NULL,
 	role_manager ADDRESS NOT NULL
 );
@@ -127,6 +137,7 @@ CREATE TABLE yearn_events_update_accountant (
 	block_hash HASH NOT NULL,
 	transaction_hash HASH NOT NULL,
 	block_number INTEGER NOT NULL,
+	block_timestamp TIMESTAMP NOT NULL,
 	emitter_addr ADDRESS NOT NULL,
 	accountant ADDRESS NOT NULL
 );
@@ -137,6 +148,7 @@ CREATE TABLE yearn_events_update_deposit_hook (
 	block_hash HASH NOT NULL,
 	transaction_hash HASH NOT NULL,
 	block_number INTEGER NOT NULL,
+	block_timestamp TIMESTAMP NOT NULL,
 	emitter_addr ADDRESS NOT NULL,
 	deposit_hook ADDRESS NOT NULL
 );
@@ -147,6 +159,7 @@ CREATE TABLE yearn_events_update_withdraw_hook (
 	block_hash HASH NOT NULL,
 	transaction_hash HASH NOT NULL,
 	block_number INTEGER NOT NULL,
+	block_timestamp TIMESTAMP NOT NULL,
 	emitter_addr ADDRESS NOT NULL,
 	withdraw_hook ADDRESS NOT NULL
 );
@@ -157,6 +170,7 @@ CREATE TABLE yearn_events_update_transfer_hook (
 	block_hash HASH NOT NULL,
 	transaction_hash HASH NOT NULL,
 	block_number INTEGER NOT NULL,
+	block_timestamp TIMESTAMP NOT NULL,
 	emitter_addr ADDRESS NOT NULL,
 	transfer_hook ADDRESS NOT NULL
 );
@@ -167,6 +181,7 @@ CREATE TABLE yearn_events_update_default_queue (
 	block_hash HASH NOT NULL,
 	transaction_hash HASH NOT NULL,
 	block_number INTEGER NOT NULL,
+	block_timestamp TIMESTAMP NOT NULL,
 	emitter_addr ADDRESS NOT NULL,
 	new_default_queue ADDRESS[] NOT NULL
 );
@@ -177,6 +192,7 @@ CREATE TABLE yearn_events_update_use_default_queue (
 	block_hash HASH NOT NULL,
 	transaction_hash HASH NOT NULL,
 	block_number INTEGER NOT NULL,
+	block_timestamp TIMESTAMP NOT NULL,
 	emitter_addr ADDRESS NOT NULL,
 	use_default_queue BOOLEAN NOT NULL
 );
@@ -187,6 +203,7 @@ CREATE TABLE yearn_events_update_auto_allocate (
 	block_hash HASH NOT NULL,
 	transaction_hash HASH NOT NULL,
 	block_number INTEGER NOT NULL,
+	block_timestamp TIMESTAMP NOT NULL,
 	emitter_addr ADDRESS NOT NULL,
 	auto_allocate BOOLEAN NOT NULL
 );
@@ -197,6 +214,7 @@ CREATE TABLE yearn_events_update_paused (
 	block_hash HASH NOT NULL,
 	transaction_hash HASH NOT NULL,
 	block_number INTEGER NOT NULL,
+	block_timestamp TIMESTAMP NOT NULL,
 	emitter_addr ADDRESS NOT NULL,
 	paused BOOLEAN NOT NULL
 );
@@ -207,6 +225,7 @@ CREATE TABLE yearn_events_updated_max_debt_for_strategy (
 	block_hash HASH NOT NULL,
 	transaction_hash HASH NOT NULL,
 	block_number INTEGER NOT NULL,
+	block_timestamp TIMESTAMP NOT NULL,
 	emitter_addr ADDRESS NOT NULL,
 	sender ADDRESS NOT NULL,
 	strategy ADDRESS NOT NULL,
@@ -219,6 +238,7 @@ CREATE TABLE yearn_events_update_deposit_limit (
 	block_hash HASH NOT NULL,
 	transaction_hash HASH NOT NULL,
 	block_number INTEGER NOT NULL,
+	block_timestamp TIMESTAMP NOT NULL,
 	emitter_addr ADDRESS NOT NULL,
 	deposit_limit HUGEINT NOT NULL
 );
@@ -229,6 +249,7 @@ CREATE TABLE yearn_events_update_minimum_total_idle (
 	block_hash HASH NOT NULL,
 	transaction_hash HASH NOT NULL,
 	block_number INTEGER NOT NULL,
+	block_timestamp TIMESTAMP NOT NULL,
 	emitter_addr ADDRESS NOT NULL,
 	minimum_total_idle HUGEINT NOT NULL
 );
@@ -239,6 +260,7 @@ CREATE TABLE yearn_events_update_profit_max_unlock_time (
 	block_hash HASH NOT NULL,
 	transaction_hash HASH NOT NULL,
 	block_number INTEGER NOT NULL,
+	block_timestamp TIMESTAMP NOT NULL,
 	emitter_addr ADDRESS NOT NULL,
 	profit_max_unlock_time HUGEINT NOT NULL
 );
@@ -249,6 +271,7 @@ CREATE TABLE yearn_events_debt_purchased (
 	block_hash HASH NOT NULL,
 	transaction_hash HASH NOT NULL,
 	block_number INTEGER NOT NULL,
+	block_timestamp TIMESTAMP NOT NULL,
 	emitter_addr ADDRESS NOT NULL,
 	strategy ADDRESS NOT NULL,
 	amount HUGEINT NOT NULL
@@ -260,6 +283,7 @@ CREATE TABLE yearn_events_shutdown (
 	block_hash HASH NOT NULL,
 	transaction_hash HASH NOT NULL,
 	block_number INTEGER NOT NULL,
+	block_timestamp TIMESTAMP NOT NULL,
 	emitter_addr ADDRESS NOT NULL
 );
 
@@ -269,6 +293,7 @@ CREATE TABLE yearn_events_new_vault (
 	block_hash HASH NOT NULL,
 	transaction_hash HASH NOT NULL,
 	block_number INTEGER NOT NULL,
+	block_timestamp TIMESTAMP NOT NULL,
 	emitter_addr ADDRESS NOT NULL,
 	vault_address ADDRESS NOT NULL,
 	asset ADDRESS NOT NULL
@@ -280,6 +305,7 @@ CREATE TABLE yearn_events_update_protocol_fee_bps (
 	block_hash HASH NOT NULL,
 	transaction_hash HASH NOT NULL,
 	block_number INTEGER NOT NULL,
+	block_timestamp TIMESTAMP NOT NULL,
 	emitter_addr ADDRESS NOT NULL,
 	old_fee_bps INTEGER NOT NULL,
 	new_fee_bps INTEGER NOT NULL
@@ -291,6 +317,7 @@ CREATE TABLE yearn_events_update_protocol_fee_recipient (
 	block_hash HASH NOT NULL,
 	transaction_hash HASH NOT NULL,
 	block_number INTEGER NOT NULL,
+	block_timestamp TIMESTAMP NOT NULL,
 	emitter_addr ADDRESS NOT NULL,
 	old_fee_recipient ADDRESS NOT NULL,
 	new_fee_recipient ADDRESS NOT NULL
@@ -302,6 +329,7 @@ CREATE TABLE yearn_events_update_custom_protocol_fee (
 	block_hash HASH NOT NULL,
 	transaction_hash HASH NOT NULL,
 	block_number INTEGER NOT NULL,
+	block_timestamp TIMESTAMP NOT NULL,
 	emitter_addr ADDRESS NOT NULL,
 	vault ADDRESS NOT NULL,
 	new_custom_protocol_fee INTEGER NOT NULL
@@ -313,6 +341,7 @@ CREATE TABLE yearn_events_removed_custom_protocol_fee (
 	block_hash HASH NOT NULL,
 	transaction_hash HASH NOT NULL,
 	block_number INTEGER NOT NULL,
+	block_timestamp TIMESTAMP NOT NULL,
 	emitter_addr ADDRESS NOT NULL,
 	vault ADDRESS NOT NULL
 );
@@ -323,6 +352,7 @@ CREATE TABLE yearn_events_factory_shutdown (
 	block_hash HASH NOT NULL,
 	transaction_hash HASH NOT NULL,
 	block_number INTEGER NOT NULL,
+	block_timestamp TIMESTAMP NOT NULL,
 	emitter_addr ADDRESS NOT NULL
 );
 
@@ -332,6 +362,7 @@ CREATE TABLE yearn_events_governance_transferred (
 	block_hash HASH NOT NULL,
 	transaction_hash HASH NOT NULL,
 	block_number INTEGER NOT NULL,
+	block_timestamp TIMESTAMP NOT NULL,
 	emitter_addr ADDRESS NOT NULL,
 	previous_governance ADDRESS NOT NULL,
 	new_governance ADDRESS NOT NULL
@@ -343,6 +374,7 @@ CREATE TABLE yearn_events_update_pending_governance (
 	block_hash HASH NOT NULL,
 	transaction_hash HASH NOT NULL,
 	block_number INTEGER NOT NULL,
+	block_timestamp TIMESTAMP NOT NULL,
 	emitter_addr ADDRESS NOT NULL,
 	new_pending_governance ADDRESS NOT NULL
 );
