@@ -7,11 +7,12 @@ import subprocess
 
 SCOPE_PATTERNS = {
 	'go': ('*.go', 'go.mod', 'go.sum', 'go.work', 'go.work.sum', 'cmd/*', 'db/*',
-		'*.graphql', '*.gql', 'lib/*.json'),
+		'*.graphql', '*.gql', 'lib/*.json', '*.service', '*.socket', '*.timer',
+		'.github/workflows/release-webhook.yml'),
 	'web': ('*.ts', '*.tsx', '*.js', '*.jsx', '*.mjs', '*.cjs', '*.css', '*.scss',
 		'app/*', 'components/*', 'hooks/*', 'public/*', 'tests/*', 'lib/*.json',
 		'package.json', 'package-lock.json', '.npmrc', 'vercel.json', 'tsconfig*.json',
-		'*.graphql', '*.gql'),
+		'*.graphql', '*.gql', '.github/workflows/warm-web-cache.yml'),
 }
 SHARED_FILES = {'.env.example', 'Makefile', 'Dockerfile', 'docker.sh',
 	'.github/workflows/deploy-vercel.yml'}
