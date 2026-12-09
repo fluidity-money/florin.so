@@ -1426,16 +1426,12 @@ a.site-footer__version:hover {
   place-items: center;
   width: 32px;
   height: 32px;
-  border: 1px solid color-mix(in srgb, var(--ink) 30%, transparent);
-  border-radius: 999px;
   color: var(--ink);
-  transition: background 0.15s ease, border-color 0.15s ease;
+  transition: opacity 0.15s ease;
 }
 
 .site-footer__social:hover {
-  background: var(--ink);
-  border-color: var(--ink);
-  color: var(--paper);
+  opacity: 0.6;
 }
 
 /* Day and night switch. Same height and hairline as the social link beside
