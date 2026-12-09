@@ -4,6 +4,10 @@ import { useEffect, useState } from 'react';
 import { formatUnits } from 'viem';
 import { CONTRACTS, priceFeedAbi, validatedOraclePrice } from './borrow-contract';
 import { robinhoodPublicClient } from './robinhood-client';
+import { useFlorinMarkets } from './use-florin-markets';
+import { graphSpyDisplayPrice } from './spy-display-price';
+
+const EMPTY_MARKETS = { borrowDetails: [], earnRewards: [] };
 
 export interface SpyPrice {
   price: number;
@@ -12,8 +16,9 @@ export interface SpyPrice {
 }
 
 export function useSpyPrice(initialPrice: number | null = null): SpyPrice {
+	const markets = useFlorinMarkets(EMPTY_MARKETS);
   const [state, setState] = useState<SpyPrice>({
-    price: initialPrice !== null && Number.isFinite(initialPrice) && initialPrice > 0 ? initialPrice : 0,
+    price: 0,
     live: false,
     change24h: null,
   });
@@ -45,5 +50,9 @@ export function useSpyPrice(initialPrice: number | null = null): SpyPrice {
     };
   }, []);
 
-  return state;
+	// A late graph refresh must never overwrite a validated RPC price, even
+	// after a later RPC failure. Retain the last value but clear its live badge.
+	const fallback = graphSpyDisplayPrice(markets.spyPrice)
+		?? (initialPrice !== null && Number.isFinite(initialPrice) && initialPrice > 0 ? initialPrice : 0);
+	return { ...state, price: state.price || fallback };
 }

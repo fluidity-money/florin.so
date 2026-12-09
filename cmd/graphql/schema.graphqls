@@ -1630,6 +1630,12 @@ type Query {
   borrowDetails: [BorrowDetails!],
 
   """
+  Use the graph to get the current raw price as an optimistic load before
+  going on-chain.
+  """
+  spyPrice: Amount!,
+
+  """
   The same borrowing metrics as borrowDetails, returned as human-unit numbers.
   """
   borrowDetailsSupport: [BorrowDetailsSupport!]

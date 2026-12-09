@@ -11,7 +11,9 @@ test('home and stability pages use the existing event-backed market query', () =
   const stabilityPage = read('app/stability/page.tsx');
   const stability = read('components/stability-pool.tsx');
 
-  assert.match(home, /await Promise\.all\(\[fetchFlorinMarkets\(\), fetchSpyDisplayPrice\(\)\]\)/);
+  assert.match(home, /await fetchFlorinMarkets\(\)/);
+  assert.match(home, /graphSpyDisplayPrice\(markets.spyPrice\)/);
+  assert.doesNotMatch(home, /fetchSpyDisplayPrice/);
   assert.match(home, /initialSpyPrice=\{initialSpyPrice\}/);
   assert.match(hero, /useSpyPrice\(initialSpyPrice\)/);
   assert.doesNotMatch(hero, /priceLive/);

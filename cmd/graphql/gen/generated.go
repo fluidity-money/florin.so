@@ -816,6 +816,7 @@ type ComplexityRoot struct {
 		BorrowDetailsSupport       func(childComplexity int) int
 		EarnRewards                func(childComplexity int) int
 		OpenPositions              func(childComplexity int, owner string) int
+		SpyPrice                   func(childComplexity int) int
 		StabilityPoolApr           func(childComplexity int) int
 		SupportTransactionsDetails func(childComplexity int, address string, filter *model.EventFilter, limit int, offset int) int
 	}
@@ -1186,6 +1187,7 @@ type MutationResolver interface {
 }
 type QueryResolver interface {
 	BorrowDetails(ctx context.Context) ([]*model.BorrowDetails, error)
+	SpyPrice(ctx context.Context) (string, error)
 	BorrowDetailsSupport(ctx context.Context) ([]*model.BorrowDetailsSupport, error)
 	EarnRewards(ctx context.Context) ([]*model.EarnRewards, error)
 	OpenPositions(ctx context.Context, owner string) ([]*model.Position, error)
@@ -4750,6 +4752,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Query.OpenPositions(childComplexity, args["owner"].(string)), true
+	case "Query.spyPrice":
+		if e.ComplexityRoot.Query.SpyPrice == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Query.SpyPrice(childComplexity), true
 	case "Query.stabilityPoolApr":
 		if e.ComplexityRoot.Query.StabilityPoolApr == nil {
 			break
@@ -8052,6 +8060,12 @@ type Query {
   borrowDetails: [BorrowDetails!],
 
   """
+  Use the graph to get the current raw price as an optimistic load before
+  going on-chain.
+  """
+  spyPrice: Amount!,
+
+  """
   The same borrowing metrics as borrowDetails, returned as human-unit numbers.
   """
   borrowDetailsSupport: [BorrowDetailsSupport!]
@@ -8083,8 +8097,9 @@ type Query {
   Filters apply to the address-matching events used to select transactions, not
   to the complete event list returned for each selected transaction.
   Results are ordered by blockNumber descending, then transactionHash and
-  blockHash ascending. limit must be positive and offset nonnegative; pagination
-  applies to transactions, not individual events.
+  blockHash ascending. limit must be between 1 and 100 inclusive and offset
+  nonnegative; larger limits return an error. Pagination applies to transactions,
+  not individual events.
   """
   supportTransactionsDetails(
     address: Address!
@@ -21854,6 +21869,29 @@ func (ec *executionContext) fieldContext_Query_borrowDetails(_ context.Context, 
 	return fc, nil
 }
 
+func (ec *executionContext) _Query_spyPrice(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Query_spyPrice(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return ec.Resolvers.Query().SpyPrice(ctx)
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalNAmount2string(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Query_spyPrice(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("Query", field, true, true, "Amount")
+}
+
 func (ec *executionContext) _Query_borrowDetailsSupport(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
@@ -34827,6 +34865,12 @@ func (ec *executionContext) _Query(ctx context.Context, sel ast.SelectionSet) gr
 				true, false,
 				func(ctx context.Context) graphql.Marshaler {
 					return ec._Query_borrowDetails(ctx, field)
+				})
+		case "spyPrice":
+			out.ResolveRootConcurrently(innerCtx, ec.OperationContext, i,
+				true, true,
+				func(ctx context.Context) graphql.Marshaler {
+					return ec._Query_spyPrice(ctx, field)
 				})
 		case "borrowDetailsSupport":
 			out.ResolveRootConcurrently(innerCtx, ec.OperationContext, i,

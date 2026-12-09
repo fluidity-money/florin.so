@@ -73,6 +73,9 @@ const (
 
 	// EnvWeth to use for sending the approval in the router steps.
 	EnvWeth = "SPN_WETH_ADDR"
+
+	// EnvPriceFeed to check to get the current price of the SPY asset.
+	EnvPriceFeed = "SPN_PRICE_FEED_ADDR"
 )
 
 type middleware struct {
@@ -225,6 +228,11 @@ func main() {
 		log.Fatal("weth address")
 	}
 	addrWeth := ethCommon.HexToAddress(addrWethS)
+	addrPriceFeedS := os.Getenv(EnvPriceFeed)
+	if !ethCommon.IsHexAddress(addrPriceFeedS) {
+		log.Fatal("price feed address")
+	}
+	addrPriceFeed := ethCommon.HexToAddress(addrPriceFeedS)
 	srv := handler.New(gen.NewExecutableSchema(gen.Config{
 		Resolvers: &gen.Resolver{
 			Db:                     db,
@@ -234,15 +242,13 @@ func main() {
 			AddrAccountsFactory:    addrAccountsFactory,
 			AddrFaucet:             addrFaucet,
 			AddrWeth:               addrWeth,
+			AddrPriceFeed:          addrPriceFeed,
 			Client:                 client,
 			ChainId:                chainId,
 		},
 	}))
 	srv.AroundFields(validateLimit)
 	srv.AddTransport(transport.Options{})
-	// Read BEFORE resolvers: the checkpoint and events commit atomically, so
-	// this is a conservative inclusive lower bound for every field returned.
-	// Reading afterwards could certify older resolver results as fresh.
 	srv.AroundResponses(func(ctx context.Context, next graphql.ResponseHandler) *graphql.Response {
 		var block string
 		err := db.QueryRowContext(ctx, `SELECT (block_number - 1)::text

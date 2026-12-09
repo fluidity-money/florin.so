@@ -27,6 +27,7 @@ import {
 } from '../lib/protocol-constants';
 import { parseDisplayPercent, spyMarket, type FlorinMarkets } from '../lib/florin-markets';
 import { useFlorinMarkets, useMarketAction } from '../lib/use-florin-markets';
+import { graphSpyDisplayPrice } from '../lib/spy-display-price';
 import {
 	describeTransactionError,
 	type TransactionErrorDescription,
@@ -554,6 +555,8 @@ export function OpenPositionForm({ initialMarkets, showNotes = true, collapsible
 	}
 
 	function renderBorrowCollateral() {
+		// Only the oracle label is optimistic; borrowing capacity stays RPC-backed.
+		const displayPrice = spyPrice > 0 ? spyPrice : graphSpyDisplayPrice(markets.spyPrice);
 		return (<>
 			<div className="swap__field">
 				<span className="swap__label">Collateral</span>
@@ -582,13 +585,12 @@ export function OpenPositionForm({ initialMarkets, showNotes = true, collapsible
 					<span className="swap__pill"><Token symbol="SPY" size={18} /></span>
 				</div>
 				<span className="swap__usd">
-					${money(collateralUsd)} · wallet {wallet.connected ? `${money(walletBalance, 4)} SPY` : 'not connected'}
+					${money(collateralUsd)} {wallet.connected && <>· wallet {money(walletBalance, 4)} SPY</>}
 				</span>
 			</div>
 			<div className="swap__meta">
 				<span>
-					Oracle price <b>{priceReady ? `$${money(spyPrice)}` : openingState.isError || openingState.data ? 'unavailable' : 'loading…'}</b>{' '}
-					{priceReady && <><i className="swap__dot swap__dot--ok" /> onchain</>}
+					Oracle price <b>{displayPrice ? `$${money(displayPrice)}` : openingState.isError || openingState.data ? 'unavailable' : 'loading…'}</b>{' '}
 				</span>
 				<span>Max LTV <b>{quoteReady ? pct(100 / minimumRatio, 1) : '−'}</b></span>
 			</div>

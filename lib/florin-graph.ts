@@ -2,7 +2,7 @@ import 'server-only';
 import { withMarketCheckpoint } from './market-adjustments';
 
 import { isFlorinMarkets, type FlorinMarkets } from './florin-markets';
-import { FLORIN_GRAPH_URL, MARKET_QUERY } from './florin-market-query';
+import { fetchMarketResponse } from './market-response';
 
 interface GraphResponse {
   extensions?: unknown;
@@ -15,11 +15,10 @@ type FlorinFetchOptions = RequestInit & {
 };
 
 async function queryFlorinMarkets(options: FlorinFetchOptions): Promise<FlorinMarkets> {
-  const response = await fetch(FLORIN_GRAPH_URL, {
+  const response = await fetchMarketResponse({
     method: 'POST',
     // Bypass the GraphQL edge cache, independently of Next's data cache below.
     headers: { 'content-type': 'application/json', 'cache-control': 'no-cache' },
-    body: JSON.stringify({ query: MARKET_QUERY }),
     ...options,
   });
 
