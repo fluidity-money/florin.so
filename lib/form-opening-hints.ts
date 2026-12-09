@@ -1,19 +1,58 @@
 import type { PublicClient } from 'viem';
-import { CONTRACTS, getApproxHintBatched, sortedTrovesAbi } from './borrow-contract';
+import { CONTRACTS, getApproxHintBatched, multiTroveGetterAbi, sortedTrovesAbi } from './borrow-contract';
+
+// Each step reads a whole position (~31k gas), so a page stays well under
+// the 50M gas Robinhood's public RPC allows per eth_call.
+const SORTED_WALK_PAGE = 1000n;
+
+type HintClient = Pick<PublicClient, 'readContract'>;
 
 /** Resolve insertion hints without sampling an empty sorted-trove list. */
 export async function getFormOpeningHints(
-	client: Pick<PublicClient, 'readContract'>,
+	client: HintClient,
 	rateWei: bigint,
 	troveCount: bigint,
 ) {
 	if (troveCount <= 0n) return { upperHint: 0n, lowerHint: 0n };
 	const approxHint = await getApproxHintBatched(client, rateWei, troveCount);
+	try {
+		return await findInsertPosition(client, rateWei, approxHint);
+	} catch {
+		// A new position goes after every position at the same rate. When the
+		// sampled hint lands inside a long run at that rate (thousands sit at
+		// the default rate), walking to the run's end exceeds the RPC gas cap.
+		return walkToInsertPosition(client, rateWei);
+	}
+}
+
+async function findInsertPosition(client: HintClient, rateWei: bigint, hint: bigint) {
 	const [upperHint, lowerHint] = await client.readContract({
 		address: CONTRACTS.sortedTroves,
 		abi: sortedTrovesAbi,
 		functionName: 'findInsertPosition',
-		args: [rateWei, approxHint, approxHint],
+		args: [rateWei, hint, hint],
 	});
 	return { upperHint, lowerHint };
+}
+
+// Page up from the lowest rate to the page where rates reach `rateWei`, then
+// let the contract ascend the last stretch from a position below it.
+async function walkToInsertPosition(client: HintClient, rateWei: bigint) {
+	const tail = await client.readContract({ address: CONTRACTS.sortedTroves, abi: sortedTrovesAbi, functionName: 'getLast' });
+	let start = tail;
+	let below = 0n;
+	while (start !== 0n) {
+		const [page, next] = await client.readContract({
+			address: CONTRACTS.multiTroveGetter,
+			abi: multiTroveGetterAbi,
+			functionName: 'getDebtPerInterestRateAscending',
+			args: [0n, start, SORTED_WALK_PAGE],
+		});
+		if (page[0].interestRate >= rateWei) break;
+		below = start;
+		if (page[page.length - 1].interestRate >= rateWei) break;
+		start = next;
+	}
+	if (below === 0n) return { upperHint: tail, lowerHint: 0n };
+	return findInsertPosition(client, rateWei, below);
 }
