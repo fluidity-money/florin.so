@@ -77,8 +77,6 @@ export function Landing({ markets, initialSpyPrice }: { markets: FlorinMarkets; 
 				<Calculators spyPrice={price} earnApr={earnApr} />
 			</section>
 
-			<MarketsClient initialData={markets} />
-
 			<section className={s.section} aria-labelledby="landing-steps">
 				<h2 className={s.h2} id="landing-steps">Three steps.</h2>
 				<ol className={s.steps}>
@@ -108,6 +106,9 @@ export function Landing({ markets, initialSpyPrice }: { markets: FlorinMarkets; 
 						</div>
 					</li>
 				</ol>
+				{/* The live tables sit with the steps so the page answers "where do I go"
+				    right after "what do I do". */}
+				<MarketsClient initialData={markets} />
 			</section>
 
 			{/* The original home hero, kept as the closing band: same painting, scrim and copy. */}
