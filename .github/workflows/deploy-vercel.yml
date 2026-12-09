@@ -15,6 +15,8 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
@@ -35,12 +37,14 @@ jobs:
             --fail-on-sast-scan --fail-on-iac-scan --fail-on-secrets-scan
 
   Test-Npm:
-    needs: [Aikido, Changes]
+    # Run alongside Aikido; deployment requires both checks to succeed.
+    needs: [Changes]
     if: needs.Changes.outputs.web == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
+          persist-credentials: false
           fetch-depth: 0
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -55,11 +59,14 @@ jobs:
         run: npm run test:changed -- --release
 
   Test-Go:
-    needs: [Aikido, Changes]
+    # Run alongside Aikido; deployment requires both checks to succeed.
+    needs: [Changes]
     if: needs.Changes.outputs.go == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - name: Set up Go
         uses: actions/setup-go@v5
         with:
@@ -72,6 +79,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
@@ -105,6 +114,8 @@ jobs:
       deployment-id: ${{ steps.stage.outputs.deployment-id }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
@@ -170,6 +181,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
