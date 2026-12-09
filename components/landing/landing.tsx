@@ -225,6 +225,20 @@ export function Landing({ markets, initialSpyPrice }: { markets: FlorinMarkets; 
 						<span className={s.connectTitle}>Docs</span>
 						<span className={s.connectBody}>How Florin works, from your first loan to liquidations.</span>
 					</a>
+					<a
+						className={s.connectCard}
+						href="https://calendly.com/florin-bd/15min"
+						target="_blank"
+						rel="noopener noreferrer"
+						onClick={() => captureEvent('talk_to_team_clicked', { source: 'landing_connect' })}
+					>
+						<svg className={s.connectIcon} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+							<rect x="3" y="4.5" width="18" height="16.5" rx="2.5" />
+							<path d="M3 9.5h18M8 2.5v4M16 2.5v4" />
+						</svg>
+						<span className={s.connectTitle}>Talk to the team</span>
+						<span className={s.connectBody}>Book a 15-minute call with the Florin team.</span>
+					</a>
 				</div>
 			</section>
 		</div>
