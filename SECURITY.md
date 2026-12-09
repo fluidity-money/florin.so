@@ -19,4 +19,4 @@ Alex via one these methods:
 |----------------|---------------------------------------------------|
 | Telegram       | [doggish](https://t.me/doggish)                   |
 | Discord        | bayge                                             |
-| Email          | [alex@fluidity.money](mailto:alex@fluidity.money) |
+| Email          | [alex@florin.so](mailto:alex@florin.so)           |
