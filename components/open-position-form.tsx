@@ -742,7 +742,6 @@ export function OpenPositionForm({ initialMarkets, showNotes = true, collapsible
 			)}
 			{insufficientSpy && <p className="warn">Your wallet does not have enough testnet SPY for the collateral.</p>}
 			{chainState.isError && <p className="warn">Could not read the Robinhood testnet contracts. Try again before submitting.</p>}
-			{(openingQuote.isError || openingState.isError) && <p className="warn">Live opening limits or the oracle are unavailable. Refresh before submitting.</p>}
 			{error && (
 				<div className="swap__error" role="alert">
 					<p className="warn">{error.title}</p>
