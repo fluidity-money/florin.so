@@ -25,7 +25,9 @@ export type OpeningState = {
   feeDebt: bigint; weightedDebt: bigint;
 };
 
-export async function readOpeningState(client: Client): Promise<OpeningState> {
+export type BranchState = Omit<OpeningState, 'feeDebt' | 'weightedDebt'> & { pool: `0x${string}` };
+
+export async function readBranchState(client: Client): Promise<BranchState> {
   const readAt = Date.now();
   const block = await client.getBlock({ blockTag: 'latest' });
   if (block.number === null || !block.hash) throw new Error('Opening block unavailable.');
@@ -37,17 +39,25 @@ export async function readOpeningState(client: Client): Promise<OpeningState> {
     read('MCR'), read('CCR'), read('getEntireBranchColl'), read('getEntireBranchDebt'), read('activePool'), read('hasBeenShutDown'),
   ]);
   if (shutDown) throw new Error('This borrowing branch is shut down.');
-  const [recorded, interest, weightedDebt] = await Promise.all([
-    client.readContract({ address: pool, abi: poolAbi, functionName: 'aggRecordedDebt', blockNumber }),
-    client.readContract({ address: pool, abi: poolAbi, functionName: 'calcPendingAggInterest', blockNumber }),
-    client.readContract({ address: pool, abi: poolAbi, functionName: 'aggWeightedDebtSum', blockNumber }),
-  ]);
-  const state = { blockNumber, blockHash: block.hash, readAt, price: validatedOraclePrice(oracle.result), mcr, ccr, collateral, debt, feeDebt: recorded + interest, weightedDebt };
+  const state = { blockNumber, blockHash: block.hash, readAt, price: validatedOraclePrice(oracle.result), mcr, ccr, collateral, debt, pool };
   openingDebtCapacity(state, 0n); // Reject invalid parameters even before an amount is entered.
 	// Validate the snapshot before publishing it independently of an amount quote.
 	const canonical = await client.getBlock({ blockNumber });
 	if (canonical.hash !== state.blockHash) throw new Error('Opening block changed. Refresh and review.');
 	return requireOpeningQuote({ isError: false, data: state });
+}
+
+export async function readOpeningState(client: Client, branch?: BranchState): Promise<OpeningState> {
+	const state = requireOpeningQuote({ isError: false, data: branch ?? await readBranchState(client) });
+	const { pool, blockNumber } = state;
+	const [recorded, interest, weightedDebt] = await Promise.all([
+		client.readContract({ address: pool, abi: poolAbi, functionName: 'aggRecordedDebt', blockNumber }),
+		client.readContract({ address: pool, abi: poolAbi, functionName: 'calcPendingAggInterest', blockNumber }),
+		client.readContract({ address: pool, abi: poolAbi, functionName: 'aggWeightedDebtSum', blockNumber }),
+	]);
+	const canonical = await client.getBlock({ blockNumber });
+	if (canonical.hash !== state.blockHash) throw new Error('Opening block changed. Refresh and review.');
+	return requireOpeningQuote({ isError: false, data: { ...state, feeDebt: recorded + interest, weightedDebt } });
 }
 
 export function openingDebtCapacity(state: Pick<OpeningState, 'price' | 'mcr' | 'ccr' | 'collateral' | 'debt'>, deposit: bigint) {
