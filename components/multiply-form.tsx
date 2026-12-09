@@ -5,11 +5,9 @@ import { captureEvent } from '../lib/analytics';
 import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import {
-	createPublicClient,
 	createWalletClient,
 	custom,
 	formatUnits,
-	http,
 	isAddress,
 	parseUnits,
 	zeroAddress,
@@ -57,7 +55,7 @@ import { parseDisplayPercent, spyMarket, type FlorinMarkets } from '../lib/flori
 import { useFlorinMarkets } from '../lib/use-florin-markets';
 import { graphSpyDisplayPrice } from '../lib/spy-display-price';
 
-const publicClient = createPublicClient({ chain: robinhoodTestnet, transport: http() });
+import { robinhoodPublicClient as publicClient } from '../lib/robinhood-client';
 const RISK_LABEL: Record<RiskLevel, string> = { low: 'Low', medium: 'Medium', high: 'High' };
 
 type Stage = 'idle' | 'switching' | 'approving' | 'opening' | 'confirming';
