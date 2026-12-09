@@ -47,18 +47,18 @@ export function Landing({ markets, initialSpyPrice }: { markets: FlorinMarkets; 
 		{ label: 'In the Stability Pool', value: parseDisplayNumber(earn?.poolSize), format: big },
 	];
 
-	// The first screen is the form alone on a blurred painting. Its height and the
-	// painting's reach up to the header depend on what sits above the page, so
-	// both are measured rather than guessed.
+	// The first screen is the form alone on a blurred painting that runs up
+	// behind the (now clear) header. Its height and the painting's reach depend
+	// on what sits above the page, so both are measured rather than guessed.
 	const heroRef = useRef<HTMLElement>(null);
 	useLayoutEffect(() => {
 		const hero = heroRef.current;
 		if (!hero) return;
 		const measure = () => {
 			const top = hero.getBoundingClientRect().top;
-			const mainTop = hero.closest('main')?.getBoundingClientRect().top ?? top;
+			const headerTop = document.querySelector('.site-header')?.getBoundingClientRect().top ?? top;
 			hero.style.setProperty('--hero-offset', `${top + window.scrollY}px`);
-			hero.style.setProperty('--bleed-top', `${top - mainTop}px`);
+			hero.style.setProperty('--bleed-top', `${top - headerTop}px`);
 		};
 		measure();
 		window.addEventListener('resize', measure);
@@ -81,7 +81,7 @@ export function Landing({ markets, initialSpyPrice }: { markets: FlorinMarkets; 
 
 	return (
 		<div className={s.page}>
-			<section className={s.hero} id="borrow" aria-label="Borrow FUSD against SPY" ref={heroRef}>
+			<section className={s.hero} id="borrow" aria-label="Borrow FUSD against SPY" ref={heroRef} data-landing-hero>
 				<div className={s.heroBg} aria-hidden="true" />
 				<OpenPositionForm initialMarkets={markets} showNotes={false} collapsible />
 				<div className={s.heroLinks}>
