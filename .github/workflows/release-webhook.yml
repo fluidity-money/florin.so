@@ -35,8 +35,8 @@ jobs:
 
           payload=$(jq -cn \
             --arg tag "$RELEASE_TAG" \
-            --arg repository "$REPOSITORY" \
-            '{tag: $tag, repository: $repository}')
+            --arg repo "$REPOSITORY" \
+            '{repo: $repo, tag: $tag, services: ["florin-ingestor", "florin-graph", "florin-interest"]}')
 
           # No redirects or automatic retries: a repeated POST could launch twice.
           status=$(curl --silent --show-error \
