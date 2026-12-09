@@ -6,6 +6,7 @@ CREATE TABLE liquity_events_active_pool_address_added (
 	block_hash HASH NOT NULL,
 	transaction_hash HASH NOT NULL,
 	block_number INTEGER NOT NULL,
+	block_timestamp TIMESTAMP NOT NULL,
 	emitter_addr ADDRESS NOT NULL,
 
 	new_active_pool_address ADDRESS NOT NULL
@@ -17,6 +18,7 @@ CREATE TABLE liquity_events_active_pool_address_changed (
 	block_hash HASH NOT NULL,
 	transaction_hash HASH NOT NULL,
 	block_number INTEGER NOT NULL,
+	block_timestamp TIMESTAMP NOT NULL,
 	emitter_addr ADDRESS NOT NULL,
 
 	new_active_pool_address ADDRESS NOT NULL
@@ -28,6 +30,7 @@ CREATE TABLE liquity_events_active_pool_bold_debt_updated (
 	block_hash HASH NOT NULL,
 	transaction_hash HASH NOT NULL,
 	block_number INTEGER NOT NULL,
+	block_timestamp TIMESTAMP NOT NULL,
 	emitter_addr ADDRESS NOT NULL,
 
 	recorded_debt_sum HUGEINT NOT NULL
@@ -39,6 +42,7 @@ CREATE TABLE liquity_events_active_pool_coll_balance_updated (
 	block_hash HASH NOT NULL,
 	transaction_hash HASH NOT NULL,
 	block_number INTEGER NOT NULL,
+	block_timestamp TIMESTAMP NOT NULL,
 	emitter_addr ADDRESS NOT NULL,
 
 	coll_balance HUGEINT NOT NULL
@@ -50,6 +54,7 @@ CREATE TABLE liquity_events_add_manager_updated (
 	block_hash HASH NOT NULL,
 	transaction_hash HASH NOT NULL,
 	block_number INTEGER NOT NULL,
+	block_timestamp TIMESTAMP NOT NULL,
 	emitter_addr ADDRESS NOT NULL,
 
 	trove_id HUGEINT NOT NULL,
@@ -62,6 +67,7 @@ CREATE TABLE liquity_events_b_updated (
 	block_hash HASH NOT NULL,
 	transaction_hash HASH NOT NULL,
 	block_number INTEGER NOT NULL,
+	block_timestamp TIMESTAMP NOT NULL,
 	emitter_addr ADDRESS NOT NULL,
 
 	b HUGEINT NOT NULL,
@@ -74,6 +80,7 @@ CREATE TABLE liquity_events_base_rate_updated (
 	block_hash HASH NOT NULL,
 	transaction_hash HASH NOT NULL,
 	block_number INTEGER NOT NULL,
+	block_timestamp TIMESTAMP NOT NULL,
 	emitter_addr ADDRESS NOT NULL,
 
 	base_rate HUGEINT NOT NULL
@@ -85,6 +92,7 @@ CREATE TABLE liquity_events_batch_updated (
 	block_hash HASH NOT NULL,
 	transaction_hash HASH NOT NULL,
 	block_number INTEGER NOT NULL,
+	block_timestamp TIMESTAMP NOT NULL,
 	emitter_addr ADDRESS NOT NULL,
 
 	interest_batch_manager ADDRESS NOT NULL,
@@ -103,6 +111,7 @@ CREATE TABLE liquity_events_batched_trove_updated (
 	block_hash HASH NOT NULL,
 	transaction_hash HASH NOT NULL,
 	block_number INTEGER NOT NULL,
+	block_timestamp TIMESTAMP NOT NULL,
 	emitter_addr ADDRESS NOT NULL,
 
 	trove_id HUGEINT NOT NULL,
@@ -120,6 +129,7 @@ CREATE TABLE liquity_events_bold_token_address_changed (
 	block_hash HASH NOT NULL,
 	transaction_hash HASH NOT NULL,
 	block_number INTEGER NOT NULL,
+	block_timestamp TIMESTAMP NOT NULL,
 	emitter_addr ADDRESS NOT NULL,
 
 	new_bold_token_address ADDRESS NOT NULL
@@ -131,6 +141,7 @@ CREATE TABLE liquity_events_bold_token_approval (
 	block_hash HASH NOT NULL,
 	transaction_hash HASH NOT NULL,
 	block_number INTEGER NOT NULL,
+	block_timestamp TIMESTAMP NOT NULL,
 	emitter_addr ADDRESS NOT NULL,
 
 	owner ADDRESS NOT NULL,
@@ -144,6 +155,7 @@ CREATE TABLE liquity_events_bold_token_transfer (
 	block_hash HASH NOT NULL,
 	transaction_hash HASH NOT NULL,
 	block_number INTEGER NOT NULL,
+	block_timestamp TIMESTAMP NOT NULL,
 	emitter_addr ADDRESS NOT NULL,
 
 	from_address ADDRESS NOT NULL,
@@ -157,6 +169,7 @@ CREATE TABLE liquity_events_borrower_operations_address_added (
 	block_hash HASH NOT NULL,
 	transaction_hash HASH NOT NULL,
 	block_number INTEGER NOT NULL,
+	block_timestamp TIMESTAMP NOT NULL,
 	emitter_addr ADDRESS NOT NULL,
 
 	new_borrower_operations_address ADDRESS NOT NULL
@@ -168,6 +181,7 @@ CREATE TABLE liquity_events_borrower_operations_address_changed (
 	block_hash HASH NOT NULL,
 	transaction_hash HASH NOT NULL,
 	block_number INTEGER NOT NULL,
+	block_timestamp TIMESTAMP NOT NULL,
 	emitter_addr ADDRESS NOT NULL,
 
 	new_borrower_operations_address ADDRESS NOT NULL
@@ -179,6 +193,7 @@ CREATE TABLE liquity_events_coll_balance_updated (
 	block_hash HASH NOT NULL,
 	transaction_hash HASH NOT NULL,
 	block_number INTEGER NOT NULL,
+	block_timestamp TIMESTAMP NOT NULL,
 	emitter_addr ADDRESS NOT NULL,
 
 	account ADDRESS NOT NULL,
@@ -191,6 +206,7 @@ CREATE TABLE liquity_events_coll_sent (
 	block_hash HASH NOT NULL,
 	transaction_hash HASH NOT NULL,
 	block_number INTEGER NOT NULL,
+	block_timestamp TIMESTAMP NOT NULL,
 	emitter_addr ADDRESS NOT NULL,
 
 	to_address ADDRESS NOT NULL,
@@ -203,6 +219,7 @@ CREATE TABLE liquity_events_coll_surplus_pool_address_changed (
 	block_hash HASH NOT NULL,
 	transaction_hash HASH NOT NULL,
 	block_number INTEGER NOT NULL,
+	block_timestamp TIMESTAMP NOT NULL,
 	emitter_addr ADDRESS NOT NULL,
 
 	coll_surplus_pool_address ADDRESS NOT NULL
@@ -214,6 +231,7 @@ CREATE TABLE liquity_events_coll_token_address_changed (
 	block_hash HASH NOT NULL,
 	transaction_hash HASH NOT NULL,
 	block_number INTEGER NOT NULL,
+	block_timestamp TIMESTAMP NOT NULL,
 	emitter_addr ADDRESS NOT NULL,
 
 	new_coll_token_address ADDRESS NOT NULL
@@ -225,6 +243,7 @@ CREATE TABLE liquity_events_collateral_registry_address_changed (
 	block_hash HASH NOT NULL,
 	transaction_hash HASH NOT NULL,
 	block_number INTEGER NOT NULL,
+	block_timestamp TIMESTAMP NOT NULL,
 	emitter_addr ADDRESS NOT NULL,
 
 	collateral_registry_address ADDRESS NOT NULL
@@ -236,6 +255,7 @@ CREATE TABLE liquity_events_default_pool_address_changed (
 	block_hash HASH NOT NULL,
 	transaction_hash HASH NOT NULL,
 	block_number INTEGER NOT NULL,
+	block_timestamp TIMESTAMP NOT NULL,
 	emitter_addr ADDRESS NOT NULL,
 
 	new_default_pool_address ADDRESS NOT NULL
@@ -247,6 +267,7 @@ CREATE TABLE liquity_events_default_pool_bold_debt_updated (
 	block_hash HASH NOT NULL,
 	transaction_hash HASH NOT NULL,
 	block_number INTEGER NOT NULL,
+	block_timestamp TIMESTAMP NOT NULL,
 	emitter_addr ADDRESS NOT NULL,
 
 	bold_debt HUGEINT NOT NULL
@@ -258,6 +279,7 @@ CREATE TABLE liquity_events_default_pool_coll_balance_updated (
 	block_hash HASH NOT NULL,
 	transaction_hash HASH NOT NULL,
 	block_number INTEGER NOT NULL,
+	block_timestamp TIMESTAMP NOT NULL,
 	emitter_addr ADDRESS NOT NULL,
 
 	coll_balance HUGEINT NOT NULL
@@ -269,6 +291,7 @@ CREATE TABLE liquity_events_deposit_operation (
 	block_hash HASH NOT NULL,
 	transaction_hash HASH NOT NULL,
 	block_number INTEGER NOT NULL,
+	block_timestamp TIMESTAMP NOT NULL,
 	emitter_addr ADDRESS NOT NULL,
 
 	depositor ADDRESS NOT NULL,
@@ -287,6 +310,7 @@ CREATE TABLE liquity_events_deposit_updated (
 	block_hash HASH NOT NULL,
 	transaction_hash HASH NOT NULL,
 	block_number INTEGER NOT NULL,
+	block_timestamp TIMESTAMP NOT NULL,
 	emitter_addr ADDRESS NOT NULL,
 
 	depositor ADDRESS NOT NULL,
@@ -304,6 +328,7 @@ CREATE TABLE liquity_events_gas_pool_address_changed (
 	block_hash HASH NOT NULL,
 	transaction_hash HASH NOT NULL,
 	block_number INTEGER NOT NULL,
+	block_timestamp TIMESTAMP NOT NULL,
 	emitter_addr ADDRESS NOT NULL,
 
 	gas_pool_address ADDRESS NOT NULL
@@ -315,6 +340,7 @@ CREATE TABLE liquity_events_hint_helpers_address_changed (
 	block_hash HASH NOT NULL,
 	transaction_hash HASH NOT NULL,
 	block_number INTEGER NOT NULL,
+	block_timestamp TIMESTAMP NOT NULL,
 	emitter_addr ADDRESS NOT NULL,
 
 	hint_helpers_address ADDRESS NOT NULL
@@ -326,6 +352,7 @@ CREATE TABLE liquity_events_interest_router_address_changed (
 	block_hash HASH NOT NULL,
 	transaction_hash HASH NOT NULL,
 	block_number INTEGER NOT NULL,
+	block_timestamp TIMESTAMP NOT NULL,
 	emitter_addr ADDRESS NOT NULL,
 
 	interest_router_address ADDRESS NOT NULL
@@ -337,6 +364,7 @@ CREATE TABLE liquity_events_last_good_price_updated (
 	block_hash HASH NOT NULL,
 	transaction_hash HASH NOT NULL,
 	block_number INTEGER NOT NULL,
+	block_timestamp TIMESTAMP NOT NULL,
 	emitter_addr ADDRESS NOT NULL,
 
 	last_good_price HUGEINT NOT NULL
@@ -348,6 +376,7 @@ CREATE TABLE liquity_events_last_fee_op_time_updated (
 	block_hash HASH NOT NULL,
 	transaction_hash HASH NOT NULL,
 	block_number INTEGER NOT NULL,
+	block_timestamp TIMESTAMP NOT NULL,
 	emitter_addr ADDRESS NOT NULL,
 
 	last_fee_op_time HUGEINT NOT NULL
@@ -359,6 +388,7 @@ CREATE TABLE liquity_events_liquidation (
 	block_hash HASH NOT NULL,
 	transaction_hash HASH NOT NULL,
 	block_number INTEGER NOT NULL,
+	block_timestamp TIMESTAMP NOT NULL,
 	emitter_addr ADDRESS NOT NULL,
 
 	debt_offset_by_sp HUGEINT NOT NULL,
@@ -379,6 +409,7 @@ CREATE TABLE liquity_events_metadata_nft_address_changed (
 	block_hash HASH NOT NULL,
 	transaction_hash HASH NOT NULL,
 	block_number INTEGER NOT NULL,
+	block_timestamp TIMESTAMP NOT NULL,
 	emitter_addr ADDRESS NOT NULL,
 
 	metadata_nft_address ADDRESS NOT NULL
@@ -390,6 +421,7 @@ CREATE TABLE liquity_events_multi_trove_getter_address_changed (
 	block_hash HASH NOT NULL,
 	transaction_hash HASH NOT NULL,
 	block_number INTEGER NOT NULL,
+	block_timestamp TIMESTAMP NOT NULL,
 	emitter_addr ADDRESS NOT NULL,
 
 	multi_trove_getter_address ADDRESS NOT NULL
@@ -401,6 +433,7 @@ CREATE TABLE liquity_events_ownership_transferred (
 	block_hash HASH NOT NULL,
 	transaction_hash HASH NOT NULL,
 	block_number INTEGER NOT NULL,
+	block_timestamp TIMESTAMP NOT NULL,
 	emitter_addr ADDRESS NOT NULL,
 
 	previous_owner ADDRESS NOT NULL,
@@ -413,6 +446,7 @@ CREATE TABLE liquity_events_p_updated (
 	block_hash HASH NOT NULL,
 	transaction_hash HASH NOT NULL,
 	block_number INTEGER NOT NULL,
+	block_timestamp TIMESTAMP NOT NULL,
 	emitter_addr ADDRESS NOT NULL,
 
 	p HUGEINT NOT NULL
@@ -424,6 +458,7 @@ CREATE TABLE liquity_events_price_feed_address_changed (
 	block_hash HASH NOT NULL,
 	transaction_hash HASH NOT NULL,
 	block_number INTEGER NOT NULL,
+	block_timestamp TIMESTAMP NOT NULL,
 	emitter_addr ADDRESS NOT NULL,
 
 	new_price_feed_address ADDRESS NOT NULL
@@ -435,6 +470,7 @@ CREATE TABLE liquity_events_redemption (
 	block_hash HASH NOT NULL,
 	transaction_hash HASH NOT NULL,
 	block_number INTEGER NOT NULL,
+	block_timestamp TIMESTAMP NOT NULL,
 	emitter_addr ADDRESS NOT NULL,
 
 	attempted_bold_amount HUGEINT NOT NULL,
@@ -451,6 +487,7 @@ CREATE TABLE liquity_events_redemption_fee_paid_to_trove (
 	block_hash HASH NOT NULL,
 	transaction_hash HASH NOT NULL,
 	block_number INTEGER NOT NULL,
+	block_timestamp TIMESTAMP NOT NULL,
 	emitter_addr ADDRESS NOT NULL,
 
 	trove_id HUGEINT NOT NULL,
@@ -463,6 +500,7 @@ CREATE TABLE liquity_events_remove_manager_and_receiver_updated (
 	block_hash HASH NOT NULL,
 	transaction_hash HASH NOT NULL,
 	block_number INTEGER NOT NULL,
+	block_timestamp TIMESTAMP NOT NULL,
 	emitter_addr ADDRESS NOT NULL,
 
 	trove_id HUGEINT NOT NULL,
@@ -476,6 +514,7 @@ CREATE TABLE liquity_events_s_updated (
 	block_hash HASH NOT NULL,
 	transaction_hash HASH NOT NULL,
 	block_number INTEGER NOT NULL,
+	block_timestamp TIMESTAMP NOT NULL,
 	emitter_addr ADDRESS NOT NULL,
 
 	s HUGEINT NOT NULL,
@@ -488,6 +527,7 @@ CREATE TABLE liquity_events_scale_updated (
 	block_hash HASH NOT NULL,
 	transaction_hash HASH NOT NULL,
 	block_number INTEGER NOT NULL,
+	block_timestamp TIMESTAMP NOT NULL,
 	emitter_addr ADDRESS NOT NULL,
 
 	current_scale HUGEINT NOT NULL
@@ -499,6 +539,7 @@ CREATE TABLE liquity_events_shut_down_from_oracle_failure (
 	block_hash HASH NOT NULL,
 	transaction_hash HASH NOT NULL,
 	block_number INTEGER NOT NULL,
+	block_timestamp TIMESTAMP NOT NULL,
 	emitter_addr ADDRESS NOT NULL,
 
 	failed_oracle_addr ADDRESS NOT NULL
@@ -510,6 +551,7 @@ CREATE TABLE liquity_events_sorted_troves_address_changed (
 	block_hash HASH NOT NULL,
 	transaction_hash HASH NOT NULL,
 	block_number INTEGER NOT NULL,
+	block_timestamp TIMESTAMP NOT NULL,
 	emitter_addr ADDRESS NOT NULL,
 
 	sorted_troves_address ADDRESS NOT NULL
@@ -521,6 +563,7 @@ CREATE TABLE liquity_events_stability_pool_address_added (
 	block_hash HASH NOT NULL,
 	transaction_hash HASH NOT NULL,
 	block_number INTEGER NOT NULL,
+	block_timestamp TIMESTAMP NOT NULL,
 	emitter_addr ADDRESS NOT NULL,
 
 	new_stability_pool_address ADDRESS NOT NULL
@@ -532,6 +575,7 @@ CREATE TABLE liquity_events_stability_pool_address_changed (
 	block_hash HASH NOT NULL,
 	transaction_hash HASH NOT NULL,
 	block_number INTEGER NOT NULL,
+	block_timestamp TIMESTAMP NOT NULL,
 	emitter_addr ADDRESS NOT NULL,
 
 	stability_pool_address ADDRESS NOT NULL
@@ -543,6 +587,7 @@ CREATE TABLE liquity_events_stability_pool_bold_balance_updated (
 	block_hash HASH NOT NULL,
 	transaction_hash HASH NOT NULL,
 	block_number INTEGER NOT NULL,
+	block_timestamp TIMESTAMP NOT NULL,
 	emitter_addr ADDRESS NOT NULL,
 
 	new_balance HUGEINT NOT NULL
@@ -554,6 +599,7 @@ CREATE TABLE liquity_events_stability_pool_coll_balance_updated (
 	block_hash HASH NOT NULL,
 	transaction_hash HASH NOT NULL,
 	block_number INTEGER NOT NULL,
+	block_timestamp TIMESTAMP NOT NULL,
 	emitter_addr ADDRESS NOT NULL,
 
 	new_balance HUGEINT NOT NULL
@@ -565,6 +611,7 @@ CREATE TABLE liquity_events_trove_manager_address_added (
 	block_hash HASH NOT NULL,
 	transaction_hash HASH NOT NULL,
 	block_number INTEGER NOT NULL,
+	block_timestamp TIMESTAMP NOT NULL,
 	emitter_addr ADDRESS NOT NULL,
 
 	new_trove_manager_address ADDRESS NOT NULL
@@ -576,6 +623,7 @@ CREATE TABLE liquity_events_trove_manager_address_changed (
 	block_hash HASH NOT NULL,
 	transaction_hash HASH NOT NULL,
 	block_number INTEGER NOT NULL,
+	block_timestamp TIMESTAMP NOT NULL,
 	emitter_addr ADDRESS NOT NULL,
 
 	new_trove_manager_address ADDRESS NOT NULL
@@ -587,6 +635,7 @@ CREATE TABLE liquity_events_trove_nft_address_changed (
 	block_hash HASH NOT NULL,
 	transaction_hash HASH NOT NULL,
 	block_number INTEGER NOT NULL,
+	block_timestamp TIMESTAMP NOT NULL,
 	emitter_addr ADDRESS NOT NULL,
 
 	new_trove_nft_address ADDRESS NOT NULL
@@ -598,6 +647,7 @@ CREATE TABLE liquity_events_trove_nft_approval (
 	block_hash HASH NOT NULL,
 	transaction_hash HASH NOT NULL,
 	block_number INTEGER NOT NULL,
+	block_timestamp TIMESTAMP NOT NULL,
 	emitter_addr ADDRESS NOT NULL,
 
 	owner ADDRESS NOT NULL,
@@ -611,6 +661,7 @@ CREATE TABLE liquity_events_trove_nft_approval_for_all (
 	block_hash HASH NOT NULL,
 	transaction_hash HASH NOT NULL,
 	block_number INTEGER NOT NULL,
+	block_timestamp TIMESTAMP NOT NULL,
 	emitter_addr ADDRESS NOT NULL,
 
 	owner ADDRESS NOT NULL,
@@ -624,6 +675,7 @@ CREATE TABLE liquity_events_trove_nft_transfer (
 	block_hash HASH NOT NULL,
 	transaction_hash HASH NOT NULL,
 	block_number INTEGER NOT NULL,
+	block_timestamp TIMESTAMP NOT NULL,
 	emitter_addr ADDRESS NOT NULL,
 
 	from_address ADDRESS NOT NULL,
@@ -637,6 +689,7 @@ CREATE TABLE liquity_events_trove_operation (
 	block_hash HASH NOT NULL,
 	transaction_hash HASH NOT NULL,
 	block_number INTEGER NOT NULL,
+	block_timestamp TIMESTAMP NOT NULL,
 	emitter_addr ADDRESS NOT NULL,
 
 	trove_id HUGEINT NOT NULL,
@@ -655,6 +708,7 @@ CREATE TABLE liquity_events_trove_updated (
 	block_hash HASH NOT NULL,
 	transaction_hash HASH NOT NULL,
 	block_number INTEGER NOT NULL,
+	block_timestamp TIMESTAMP NOT NULL,
 	emitter_addr ADDRESS NOT NULL,
 
 	trove_id HUGEINT NOT NULL,
@@ -672,6 +726,7 @@ CREATE TABLE liquity_events_weth_address_changed (
 	block_hash HASH NOT NULL,
 	transaction_hash HASH NOT NULL,
 	block_number INTEGER NOT NULL,
+	block_timestamp TIMESTAMP NOT NULL,
 	emitter_addr ADDRESS NOT NULL,
 
 	weth_address ADDRESS NOT NULL

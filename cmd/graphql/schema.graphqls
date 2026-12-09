@@ -1661,8 +1661,9 @@ type Query {
   Filters apply to the address-matching events used to select transactions, not
   to the complete event list returned for each selected transaction.
   Results are ordered by blockNumber descending, then transactionHash and
-  blockHash ascending. limit must be positive and offset nonnegative; pagination
-  applies to transactions, not individual events.
+  blockHash ascending. limit must be between 1 and 100 inclusive and offset
+  nonnegative; larger limits return an error. Pagination applies to transactions,
+  not individual events.
   """
   supportTransactionsDetails(
     address: Address!

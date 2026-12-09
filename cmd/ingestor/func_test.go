@@ -22,12 +22,13 @@ func TestHandleLogCallback(t *testing.T) {
 	txHash := common.HexToHash("0x5678")
 	data := common.LeftPadBytes(big.NewInt(25).Bytes(), 32)
 	log := ethTypes.Log{
-		Address:     emitter,
-		Topics:      []common.Hash{liquity.TopicBaseRateUpdated},
-		Data:        data,
-		BlockHash:   blockHash,
-		TxHash:      txHash,
-		BlockNumber: 99,
+		Address:        emitter,
+		Topics:         []common.Hash{liquity.TopicBaseRateUpdated},
+		Data:           data,
+		BlockHash:      blockHash,
+		TxHash:         txHash,
+		BlockNumber:    99,
+		BlockTimestamp: uint64(testBlockTimestamp.Unix()),
 	}
 
 	var table string
@@ -49,6 +50,7 @@ func TestHandleLogCallback(t *testing.T) {
 	require.Equal(t, blockHash.String(), event.BlockHash)
 	require.Equal(t, txHash.String(), event.TransactionHash)
 	require.Equal(t, uint64(99), event.BlockNumber)
+	require.Equal(t, testBlockTimestamp, event.BlockTimestamp)
 	require.Equal(t, emitter.String(), event.EmitterAddr)
 }
 

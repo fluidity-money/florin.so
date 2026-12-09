@@ -6,6 +6,7 @@ CREATE TABLE liquity_events_operation_queued (
 	block_hash HASH NOT NULL,
 	transaction_hash HASH NOT NULL,
 	block_number INTEGER NOT NULL,
+	block_timestamp TIMESTAMP NOT NULL,
 	emitter_addr ADDRESS NOT NULL,
 
 	digest HASH NOT NULL
@@ -17,6 +18,7 @@ CREATE TABLE liquity_events_operation_executed (
 	block_hash HASH NOT NULL,
 	transaction_hash HASH NOT NULL,
 	block_number INTEGER NOT NULL,
+	block_timestamp TIMESTAMP NOT NULL,
 	emitter_addr ADDRESS NOT NULL,
 
 	digest HASH NOT NULL
@@ -28,6 +30,7 @@ CREATE TABLE liquity_events_operation_cancelled (
 	block_hash HASH NOT NULL,
 	transaction_hash HASH NOT NULL,
 	block_number INTEGER NOT NULL,
+	block_timestamp TIMESTAMP NOT NULL,
 	emitter_addr ADDRESS NOT NULL,
 
 	digest HASH NOT NULL
@@ -39,6 +42,7 @@ CREATE TABLE liquity_events_storage_wiped (
 	block_hash HASH NOT NULL,
 	transaction_hash HASH NOT NULL,
 	block_number INTEGER NOT NULL,
+	block_timestamp TIMESTAMP NOT NULL,
 	emitter_addr ADDRESS NOT NULL
 );
 
@@ -48,6 +52,7 @@ CREATE TABLE liquity_events_upgraded (
 	block_hash HASH NOT NULL,
 	transaction_hash HASH NOT NULL,
 	block_number INTEGER NOT NULL,
+	block_timestamp TIMESTAMP NOT NULL,
 	emitter_addr ADDRESS NOT NULL,
 
 	implementation ADDRESS NOT NULL

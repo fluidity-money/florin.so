@@ -11,9 +11,11 @@ import (
 	"database/sql"
 	"encoding/hex"
 	"encoding/json"
+	"fmt"
 	"log"
 	"log/slog"
 	"math/big"
+	"net"
 	"net/http"
 	"os"
 	"strings"
@@ -93,6 +95,23 @@ func (m middleware) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(204)
 		return
 	}
+	ipAddr, _, err := net.SplitHostPort(r.RemoteAddr)
+	if err != nil {
+		ipAddr = r.RemoteAddr
+	}
+	// Only the local proxy can access the permission-restricted Unix socket.
+	// It must overwrite X-Real-IP or append the client to X-Forwarded-For.
+	if local, ok := r.Context().Value(http.LocalAddrContextKey).(*net.UnixAddr); ok && local != nil {
+		forwarded := r.Header.Get("X-Real-IP")
+		if forwarded == "" {
+			chain := strings.Split(r.Header.Get("X-Forwarded-For"), ",")
+			forwarded = chain[len(chain)-1]
+		}
+		if ip := net.ParseIP(strings.TrimSpace(forwarded)); ip != nil {
+			ipAddr = ip.String()
+		}
+	}
+	r = r.WithContext(context.WithValue(r.Context(), "ip addr", ipAddr))
 	switch bearer := r.Header.Get("Authorization"); bearer {
 	case "":
 		m.srv.ServeHTTP(w, r)
@@ -150,6 +169,16 @@ WHERE eoa_addr = $1 AND secret = $2`,
 			eoa,
 		)))
 	}
+}
+
+// validateLimit runs after GraphQL argument coercion and before the resolver,
+// covering literals, variables, aliases, and fragments alike.
+func validateLimit(ctx context.Context, next graphql.Resolver) (any, error) {
+	field := graphql.GetFieldContext(ctx)
+	if limit, ok := field.Args["limit"].(int); ok && limit > 100 {
+		return nil, fmt.Errorf("limit must not exceed 100")
+	}
+	return next(ctx)
 }
 
 func main() {
@@ -211,6 +240,7 @@ func main() {
 			ChainId:                chainId,
 		},
 	}))
+	srv.AroundFields(validateLimit)
 	srv.AddTransport(transport.Options{})
 	// Read BEFORE resolvers: the checkpoint and events commit atomically, so
 	// this is a conservative inclusive lower bound for every field returned.
