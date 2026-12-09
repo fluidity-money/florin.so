@@ -115,7 +115,7 @@ async function ensureRobinhoodTestnet(provider: NonNullable<ReturnType<typeof us
 // to keep the form short; /open keeps them.
 // collapsible: start on the two inputs only and grow the rest in once either
 // box is clicked or focused. Used by the landing page.
-export function OpenPositionForm({ initialMarkets, showNotes = true, collapsible = false }: { initialMarkets: FlorinMarkets; showNotes?: boolean; collapsible?: boolean }) {
+export function OpenPositionForm({ initialMarkets, showNotes = true, collapsible = false, animateLoanToken = true }: { initialMarkets: FlorinMarkets; showNotes?: boolean; collapsible?: boolean; animateLoanToken?: boolean }) {
 	const wallet = useWallet();
 	const marketClosed = useMarketClosed();
 	const enableAccounts = useFeature('enable-accounts');
@@ -141,7 +141,7 @@ export function OpenPositionForm({ initialMarkets, showNotes = true, collapsible
 	const [rate, setRate] = useState(DEFAULT_RATE);
 
 	const [loanToken, setLoanToken] = useState<LoanToken>('FUSD');
-	const [loanTokenIntro, setLoanTokenIntro] = useState(true);
+	const [loanTokenIntro, setLoanTokenIntro] = useState(animateLoanToken);
 	const usdgSelected = loanToken === 'USDG';
 	const [stage, setStage] = useState<TxStage>('idle');
 	const [error, setError] = useState<TransactionErrorDescription | null>(null);
