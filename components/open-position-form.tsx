@@ -28,6 +28,7 @@ import {
 import { parseDisplayPercent, spyMarket, type FlorinMarkets } from '../lib/florin-markets';
 import { useFlorinMarkets, useMarketAction } from '../lib/use-florin-markets';
 import { graphSpyDisplayPrice } from '../lib/spy-display-price';
+import { displayMaxLtv } from '../lib/ltv-display';
 import {
 	describeTransactionError,
 	type TransactionErrorDescription,
@@ -555,8 +556,9 @@ export function OpenPositionForm({ initialMarkets, showNotes = true, collapsible
 	}
 
 	function renderBorrowCollateral() {
-		// Only the oracle label is optimistic; borrowing capacity stays RPC-backed.
+		// Only labels are optimistic; borrowing capacity stays RPC-backed.
 		const displayPrice = spyPrice > 0 ? spyPrice : graphSpyDisplayPrice(markets.spyPrice);
+		const maxLtvDisplay = displayMaxLtv(openingState.data?.mcr, markets.mcr);
 		return (<>
 			<div className="swap__field">
 				<span className="swap__label">Collateral</span>
@@ -592,7 +594,7 @@ export function OpenPositionForm({ initialMarkets, showNotes = true, collapsible
 				<span>
 					Oracle price <b>{displayPrice ? `$${money(displayPrice)}` : openingState.isError || openingState.data ? 'unavailable' : 'loading…'}</b>{' '}
 				</span>
-				<span>Max LTV <b>{quoteReady ? pct(100 / minimumRatio, 1) : '−'}</b></span>
+				<span>Max LTV <b>{maxLtvDisplay !== null ? pct(maxLtvDisplay, 1) : '−'}</b></span>
 			</div>
 		</>);
 	}

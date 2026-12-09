@@ -1634,6 +1634,8 @@ type Query {
   going on-chain.
   """
   spyPrice: Amount!,
+  """BorrowerOperations MCR, raw 18-decimal ratio. Display only; validate via RPC before execution."""
+  mcr: Amount!,
 
   """
   The same borrowing metrics as borrowDetails, returned as human-unit numbers.
