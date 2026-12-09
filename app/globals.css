@@ -913,6 +913,14 @@ input:focus-visible {
   background: var(--paper);
 }
 
+/* Borrow-first landing page: the header goes clear and sits above the hero's
+   blurred painting, which runs up behind it. */
+body:has([data-landing-hero]) .site-header {
+  position: relative;
+  z-index: 1;
+  background: transparent;
+}
+
 .site-header__row {
   width: min(100%, 1500px);
   max-width: none;

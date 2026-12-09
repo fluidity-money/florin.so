@@ -24,13 +24,13 @@
 	scroll-margin-top: 96px;
 }
 
-/* Full width, from the header down. The painting is blurred and scaled
+/* Full width, from the top of the header down. The painting is blurred and scaled
    inside a clipped box so the soft edges never show, then washed with the
    page colour and faded into it at the bottom. */
 .heroBg {
 	position: absolute;
 	z-index: -1;
-	top: calc(-1 * var(--bleed-top, 60px));
+	top: calc(-1 * var(--bleed-top, 170px));
 	bottom: 0;
 	left: calc(50% - 50vw);
 	right: calc(50% - 50vw);
