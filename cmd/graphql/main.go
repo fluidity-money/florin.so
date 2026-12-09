@@ -116,11 +116,19 @@ func (m middleware) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		// Normalise with ethCommon's representation of addresses (which include
 		// the 0x):
 		eoaPreferred := strings.ToLower(ethCommon.HexToAddress(eoaPreferred_).String())
-		_, err := hex.DecodeString(bearerS[1])
-		if err != nil {
-			slog.Error("error decoding bearer",
+		if len(bearerS) != 2 {
+			slog.Error("malformed authorization header")
+			w.WriteHeader(http.StatusBadRequest)
+			return
+		}
+		// The secret column is a bytes32 (character(64)), so anything other
+		// than exactly 32 bytes (64 hex characters) is rejected here, before
+		// it reaches the database.
+		secretB, err := hex.DecodeString(bearerS[1])
+		if err != nil || len(secretB) != 32 {
+			slog.Error("invalid bearer secret",
 				"err", err,
-				"bearer", bearerS,
+				"secret length", len(bearerS[1]),
 			)
 			w.WriteHeader(http.StatusBadRequest)
 			return
@@ -135,8 +143,10 @@ WHERE eoa_addr = $1 AND secret = $2`,
 		)
 		var count int
 		if err := row.Scan(&count); err != nil {
+			slog.Error("error scanning secrets",
+				"err", err,
+			)
 			w.WriteHeader(http.StatusUnauthorized)
-			log.Fatalf("error scanning secrets, snowflake: %v: %v", "snowflake", err)
 			writeUnauthorised(w)
 			return
 		}
