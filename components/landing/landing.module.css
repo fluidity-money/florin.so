@@ -5,12 +5,15 @@
 	display: flex;
 	flex-direction: column;
 	gap: clamp(72px, 9vw, 128px);
-	margin-top: clamp(-40px, -3vw, -20px);
+	margin-top: 0;
 }
 
-/* Hero: the real borrow form, centred on a blurred painting that fills the
-   first screen, with two quiet ways out and a scroll cue below it. The
-   content offset is measured in landing.tsx; its fallback fits desktop. */
+.borrowForm {
+	width: 100%;
+}
+
+/* The shell shares these CSS dimensions from the first server-rendered paint.
+   No hydration measurement changes either the form or painting position. */
 .hero {
 	position: relative;
 	isolation: isolate;
@@ -19,7 +22,7 @@
 	align-items: center;
 	justify-content: center;
 	gap: 22px;
-	min-height: calc(100svh - var(--hero-offset, 220px));
+	min-height: calc(100svh - var(--landing-header-height) - var(--landing-top-space));
 	padding-bottom: 84px;
 	scroll-margin-top: 96px;
 }
@@ -30,8 +33,8 @@
 .heroBg {
 	position: absolute;
 	z-index: -1;
-	top: calc(-1 * var(--hero-offset, 220px));
-	left: calc(50% - 50vw);
+	top: 0;
+	left: 0;
 	width: 100vw;
 	height: 100svh;
 	overflow: hidden;
