@@ -579,7 +579,7 @@ export function OpenPositionForm({ initialMarkets, showNotes = true, collapsible
 			<div className="swap__field">
 				<span className="swap__label">Collateral</span>
 				<div className="swap__row">
-					<input autoFocus={!collapsible} disabled={pending} className="swap__amount" inputMode="decimal" placeholder="0.00" value={spyStr}
+					<input disabled={pending} className="swap__amount" inputMode="decimal" placeholder="0.00" value={spyStr}
 						onChange={(event) => {
 							markFormStarted('collateral');
 							setSpyStr(event.target.value);
