@@ -49,13 +49,22 @@
 }
 
 .heroBg::before {
-	background: url('/hero.webp') center 62% / cover no-repeat;
+	/* Sampled from the painting: visible immediately, beneath the image.
+	   Both layers share the existing blur, colour treatment and scrim. */
+	background-image: url('/hero.webp'), linear-gradient(to bottom,
+		#91b6dd 0%, #abc5dd 14%, #bfcdd9 29%, #a4b8c7 43%,
+		#728978 57%, #838f63 71%, #99986a 86%, #baa775 100%);
+	background-position: center 62%;
+	background-size: cover;
+	background-repeat: no-repeat;
 	filter: blur(12px) saturate(1.15);
 	transform: scale(1.06);
 }
 
 :global(:root[data-theme='dark']) .heroBg::before {
-	background-image: url('/hero-night.webp');
+	background-image: url('/hero-night.webp'), linear-gradient(to bottom,
+		#1e2227 0%, #2a313a 14%, #3e4858 29%, #41505a 43%,
+		#2b3935 57%, #2d3c37 71%, #2f3c37 86%, #303d38 100%);
 }
 
 .heroBg::after {
