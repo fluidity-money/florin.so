@@ -17,8 +17,11 @@ import (
 	"math/big"
 	"net/http"
 	"os"
+	"os/signal"
 	"strings"
 	"sync"
+	"syscall"
+	"time"
 
 	"github.com/fluidity-money/florin.so/cmd/graphql/gen"
 
@@ -66,7 +69,7 @@ const (
 	EnvSafetyRouter = "SPN_SAFETY_ROUTER_ADDR"
 
 	// EnvBorrowerOperations to interact with using the graph to create borrowing.
-	EnvBorrowerOperations = "SPN_BORROWER_OPERATIONS"
+	EnvBorrowerOperations = "SPN_BORROWER_OPERATIONS_ADDR"
 
 	// EnvFaucet to use to get the WETH amounts for the borrow collateral from.
 	EnvFaucet = "SPN_FAUCET_ADDR"
@@ -84,6 +87,7 @@ type middleware struct {
 }
 
 func (m middleware) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	r = r.WithContext(gen.WithProductAlarmRequest(r.Context()))
 	origin := r.Header.Get("Origin")
 	if origin != "" {
 		w.Header().Set("Access-Control-Allow-Origin", origin)
@@ -233,6 +237,17 @@ func main() {
 		log.Fatal("price feed address")
 	}
 	addrPriceFeed := ethCommon.HexToAddress(addrPriceFeedS)
+	provider, err := configureProductAlarms(context.Background(), os.Getenv("SPN_POSTHOG_LOGS_ENDPOINT"), os.Getenv("SPN_POSTHOG_PROJECT_TOKEN"))
+	if err != nil {
+		log.Fatal(err)
+	}
+	defer func() {
+		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+		defer cancel()
+		if err := provider.Shutdown(ctx); err != nil {
+			slog.Error("flush product alarms", "err", err)
+		}
+	}()
 	srv := handler.New(gen.NewExecutableSchema(gen.Config{
 		Resolvers: &gen.Resolver{
 			Db:                     db,
@@ -274,11 +289,34 @@ func main() {
 	if err != nil {
 		log.Fatalf("listeners: %v", err)
 	}
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
 	var wg sync.WaitGroup
+	servers := make([]*http.Server, 0, len(l))
+	serveErrors := make(chan error, len(l))
 	for _, l := range l {
+		server := &http.Server{Handler: http.DefaultServeMux}
+		servers = append(servers, server)
 		wg.Go(func() {
-			panic(http.Serve(l, nil))
+			serveErrors <- server.Serve(l)
 		})
+	}
+	if len(servers) == 0 {
+		slog.Error("no activated GraphQL listeners")
+		return
+	}
+	select {
+	case <-ctx.Done():
+	case err := <-serveErrors:
+		slog.Error("GraphQL server stopped", "err", err)
+	}
+	shutdownCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	for _, server := range servers {
+		if err := server.Shutdown(shutdownCtx); err != nil {
+			slog.Error("shutdown GraphQL server", "err", err)
+			server.Close()
+		}
 	}
 	wg.Wait()
 }

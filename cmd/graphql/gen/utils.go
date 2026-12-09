@@ -1,8 +1,10 @@
 package gen
 
 import (
+	"context"
 	"database/sql"
 	"encoding/hex"
+	"encoding/json"
 	"fmt"
 	"log/slog"
 	"math"
@@ -10,6 +12,12 @@ import (
 	"math/rand"
 	"strings"
 	"time"
+
+	"github.com/99designs/gqlgen/graphql"
+	ethCommon "github.com/ethereum/go-ethereum/common"
+	"go.opentelemetry.io/otel"
+	"go.opentelemetry.io/otel/attribute"
+	otellog "go.opentelemetry.io/otel/log"
 
 	acc_convertor "github.com/fluidity-money/accounts.superposition.so/lib/convertor"
 	acc_types "github.com/fluidity-money/accounts.superposition.so/lib/types"
@@ -19,8 +27,71 @@ import (
 	"github.com/fluidity-money/florin.so/cmd/graphql/gen/model"
 )
 
-// productAlarm is reserved for product error notifications.
-func productAlarm(error) {}
+type productAlarmStartKey struct{}
+
+// WithProductAlarmRequest records when the request started, without retaining its payload.
+func WithProductAlarmRequest(ctx context.Context) context.Context {
+	return context.WithValue(ctx, productAlarmStartKey{}, time.Now())
+}
+
+func productAlarm(ctx context.Context, err error) {
+	if err == nil {
+		return
+	}
+	fields := map[string]any{
+		"service": "florin-graphql",
+		"event":   "product_alarm",
+		"error":   err.Error(),
+	}
+	attrs := []attribute.KeyValue{
+		attribute.String("service", "florin-graphql"),
+		attribute.String("event", "product_alarm"),
+		attribute.String("error", err.Error()),
+	}
+	var address, source string
+	if authed, _ := ctx.Value("authed").(bool); authed {
+		if eoa, ok := ctx.Value("eoa").(ethCommon.Address); ok {
+			address, source = eoa.Hex(), "authenticated"
+		}
+	}
+	if field := graphql.GetFieldContext(ctx); field != nil {
+		fields["feature"] = field.Field.Name
+		attrs = append(attrs, attribute.String("feature", field.Field.Name))
+		if address == "" {
+			// These identify the query subject, not a verified caller.
+			for _, key := range []string{"owner", "address"} {
+				if value, ok := field.Args[key].(string); ok && ethCommon.IsHexAddress(value) {
+					address, source = value, "argument"
+					break
+				}
+			}
+			if account, ok := field.Args["createAccount"].(model.CreateAccount); ok && ethCommon.IsHexAddress(account.EoaAddr) {
+				address, source = account.EoaAddr, "argument"
+			}
+			if position, ok := field.Args["openPosition"].(model.FlorinOpenPosition); address == "" && ok && ethCommon.IsHexAddress(position.Owner) {
+				address, source = position.Owner, "argument"
+			}
+		}
+	}
+	if address != "" {
+		address = strings.ToLower(address)
+		fields["address"], fields["posthogDistinctId"], fields["address_source"] = address, address, source
+		attrs = append(attrs, attribute.String("address", address), attribute.String("posthogDistinctId", address), attribute.String("address_source", source))
+	}
+	if start, ok := ctx.Value(productAlarmStartKey{}).(time.Time); ok {
+		duration := time.Since(start).Milliseconds()
+		fields["duration_ms"] = duration
+		attrs = append(attrs, attribute.Int64("duration_ms", duration))
+	}
+	body, _ := json.Marshal(fields) // Only strings and int64 values are stored above.
+	var record otellog.Record
+	record.SetTimestamp(time.Now())
+	record.SetSeverity(otellog.SeverityError)
+	record.SetSeverityText("ERROR")
+	record.SetBody(attribute.StringValue(string(body)))
+	record.AddAttributes(attrs...)
+	otel.GetLoggerProvider().Logger("florin-graphql").Emit(ctx, record)
+}
 
 func createAccountToFreshBackwardsGraph(
 	pubKey [32]byte,

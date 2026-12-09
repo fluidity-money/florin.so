@@ -33,12 +33,12 @@ import (
 func (r *mutationResolver) CreateAccountFlorinOpenPosition(ctx context.Context, createAccount model.CreateAccount, openPosition model.FlorinOpenPosition, gasToken model.Asset, gasTokenAmt string, dryrun *bool) (*model.CreateAccountExec, error) {
 	err := fmt.Errorf("stop trying to use unreleased features")
 	slog.ErrorContext(ctx, "Resolver request failed", "resolver", "CreateAccountFlorinOpenPosition", "err", err)
-	productAlarm(err)
+	productAlarm(ctx, err)
 	return nil, err
 	snowflake, _ := ctx.Value("snowflake").(int)
 	f, err := createAccountToFreshBackwardsGraph(r.AccPubKey, createAccount)
 	if err != nil {
-		productAlarm(err)
+		productAlarm(ctx, err)
 		slog.Error("create account",
 			"create account", createAccount,
 			"open position", openPosition,
@@ -49,7 +49,7 @@ func (r *mutationResolver) CreateAccountFlorinOpenPosition(ctx context.Context, 
 	if !ethCommon.IsHexAddress(createAccount.EoaAddr) {
 		err := fmt.Errorf("not eoa address")
 		slog.ErrorContext(ctx, "Resolver request failed", "resolver", "CreateAccountFlorinOpenPosition", "err", err)
-		productAlarm(err)
+		productAlarm(ctx, err)
 		return nil, err
 	}
 	eoa := ethCommon.HexToAddress(createAccount.EoaAddr)
@@ -58,7 +58,7 @@ func (r *mutationResolver) CreateAccountFlorinOpenPosition(ctx context.Context, 
 	if asset == nil {
 		err := fmt.Errorf("bad asset: %v", openPosition.Asset)
 		slog.ErrorContext(ctx, "Resolver request failed", "resolver", "CreateAccountFlorinOpenPosition", "err", err)
-		productAlarm(err)
+		productAlarm(ctx, err)
 		return nil, err
 	}
 	var permit *acc_types.Permit
@@ -71,7 +71,7 @@ func (r *mutationResolver) CreateAccountFlorinOpenPosition(ctx context.Context, 
 			p.PermitS,
 		)
 		if err != nil {
-			productAlarm(err)
+			productAlarm(ctx, err)
 			slog.Error("Error creating permit graph blob",
 				"err", err,
 				"permit", p,
@@ -83,12 +83,12 @@ func (r *mutationResolver) CreateAccountFlorinOpenPosition(ctx context.Context, 
 	if !ok {
 		err := fmt.Errorf("bad collateral amt")
 		slog.ErrorContext(ctx, "Resolver request failed", "resolver", "CreateAccountFlorinOpenPosition", "err", err)
-		productAlarm(err)
+		productAlarm(ctx, err)
 		return nil, err
 	}
 	collateralAmtB, err := bigToBytes32(collateralAmt)
 	if err != nil {
-		productAlarm(err)
+		productAlarm(ctx, err)
 		slog.Error("Big to bytes32 failed for collateral amt",
 			"err", err,
 			"amt", collateralAmt,
@@ -98,7 +98,7 @@ func (r *mutationResolver) CreateAccountFlorinOpenPosition(ctx context.Context, 
 	if !ethCommon.IsHexAddress(openPosition.Owner) {
 		err := fmt.Errorf("open position owner bad")
 		slog.ErrorContext(ctx, "Resolver request failed", "resolver", "CreateAccountFlorinOpenPosition", "err", err)
-		productAlarm(err)
+		productAlarm(ctx, err)
 		return nil, err
 	}
 	owner := ethCommon.HexToAddress(openPosition.Owner)
@@ -106,42 +106,42 @@ func (r *mutationResolver) CreateAccountFlorinOpenPosition(ctx context.Context, 
 	if !ok {
 		err := fmt.Errorf("owner index bad")
 		slog.ErrorContext(ctx, "Resolver request failed", "resolver", "CreateAccountFlorinOpenPosition", "err", err)
-		productAlarm(err)
+		productAlarm(ctx, err)
 		return nil, err
 	}
 	boldAmt, ok := bigFromStr(openPosition.BoldAmt)
 	if !ok {
 		err := fmt.Errorf("bold amount bad")
 		slog.ErrorContext(ctx, "Resolver request failed", "resolver", "CreateAccountFlorinOpenPosition", "err", err)
-		productAlarm(err)
+		productAlarm(ctx, err)
 		return nil, err
 	}
 	upperHint, ok := bigFromStr(openPosition.UpperHint)
 	if !ok {
 		err := fmt.Errorf("upper hint bad")
 		slog.ErrorContext(ctx, "Resolver request failed", "resolver", "CreateAccountFlorinOpenPosition", "err", err)
-		productAlarm(err)
+		productAlarm(ctx, err)
 		return nil, err
 	}
 	lowerHint, ok := bigFromStr(openPosition.LowerHint)
 	if !ok {
 		err := fmt.Errorf("lower hint bad")
 		slog.ErrorContext(ctx, "Resolver request failed", "resolver", "CreateAccountFlorinOpenPosition", "err", err)
-		productAlarm(err)
+		productAlarm(ctx, err)
 		return nil, err
 	}
 	annualInterestRate, ok := bigFromStr(openPosition.AnnualInterestRate)
 	if !ok {
 		err := fmt.Errorf("annual interest rate bad")
 		slog.ErrorContext(ctx, "Resolver request failed", "resolver", "CreateAccountFlorinOpenPosition", "err", err)
-		productAlarm(err)
+		productAlarm(ctx, err)
 		return nil, err
 	}
 	maxUpfrontFee, ok := bigFromStr(openPosition.MaxUpfrontFee)
 	if !ok {
 		err := fmt.Errorf("max upfront fee bad")
 		slog.ErrorContext(ctx, "Resolver request failed", "resolver", "CreateAccountFlorinOpenPosition", "err", err)
-		productAlarm(err)
+		productAlarm(ctx, err)
 		return nil, err
 	}
 	addManager := ethCommon.HexToAddress("0x0000000000000000000000000000000000000000")
@@ -150,7 +150,7 @@ func (r *mutationResolver) CreateAccountFlorinOpenPosition(ctx context.Context, 
 		if !ethCommon.IsHexAddress(*x) {
 			err := fmt.Errorf("bad add manager")
 			slog.ErrorContext(ctx, "Resolver request failed", "resolver", "CreateAccountFlorinOpenPosition", "err", err)
-			productAlarm(err)
+			productAlarm(ctx, err)
 			return nil, err
 		}
 		addManager = ethCommon.HexToAddress(*x)
@@ -159,7 +159,7 @@ func (r *mutationResolver) CreateAccountFlorinOpenPosition(ctx context.Context, 
 		if !ethCommon.IsHexAddress(*x) {
 			err := fmt.Errorf("bad remove manager")
 			slog.ErrorContext(ctx, "Resolver request failed", "resolver", "CreateAccountFlorinOpenPosition", "err", err)
-			productAlarm(err)
+			productAlarm(ctx, err)
 			return nil, err
 		}
 		removeManager = ethCommon.HexToAddress(*x)
@@ -178,7 +178,7 @@ func (r *mutationResolver) CreateAccountFlorinOpenPosition(ctx context.Context, 
 	)
 	if err != nil {
 		slog.ErrorContext(ctx, "receive WETH tagging", "resolver", "CreateAccountFlorinOpenPosition", "err", err)
-		productAlarm(err)
+		productAlarm(ctx, err)
 		return nil, fmt.Errorf("receive WETH tagging: %w", err)
 	}
 	err = acc_convertor.TagFreshBackwardsNoToken(
@@ -190,7 +190,7 @@ func (r *mutationResolver) CreateAccountFlorinOpenPosition(ctx context.Context, 
 	)
 	if err != nil {
 		slog.ErrorContext(ctx, "approve WETH tagging", "resolver", "CreateAccountFlorinOpenPosition", "err", err)
-		productAlarm(err)
+		productAlarm(ctx, err)
 		return nil, fmt.Errorf("approve WETH tagging: %w", err)
 	}
 	err = acc_convertor.TagFreshBackwards(
@@ -216,7 +216,7 @@ func (r *mutationResolver) CreateAccountFlorinOpenPosition(ctx context.Context, 
 		pickMsTsBig(2),
 	)
 	if err != nil {
-		productAlarm(err)
+		productAlarm(ctx, err)
 		slog.Error("Error creating the mint blob",
 			"err", err,
 			"snowflake", snowflake,
@@ -226,7 +226,7 @@ func (r *mutationResolver) CreateAccountFlorinOpenPosition(ctx context.Context, 
 	}
 	privKey, sender, err := acc_db.PickPrivateKey(ctx, r.Db)
 	if err != nil {
-		productAlarm(err)
+		productAlarm(ctx, err)
 		slog.Error("Error picking the private key",
 			"err", err,
 			"snowflake", snowflake,
@@ -256,7 +256,7 @@ func (r *mutationResolver) CreateAccountFlorinOpenPosition(ctx context.Context, 
 		isDryrun(dryrun),
 	)
 	if err != nil {
-		productAlarm(err)
+		productAlarm(ctx, err)
 		slog.Error("error creating an account",
 			"sender", sender,
 			"fresh backwards", f,
@@ -291,7 +291,7 @@ VALUES ($1, $2)`,
 			secretX,
 		)
 		if err != nil {
-			productAlarm(err)
+			productAlarm(ctx, err)
 			slog.Error("error inserting a secret", "err", err)
 			return nil, fmt.Errorf("error inserting secret")
 		}
@@ -307,7 +307,7 @@ VALUES ($1, $2)`,
 func (r *mutationResolver) FlorinOpenPosition(ctx context.Context, openPosition model.FlorinOpenPosition) (*model.FlorinOpenPositionResult, error) {
 	err := fmt.Errorf("not implemented: FlorinOpenPosition - florinOpenPosition")
 	slog.ErrorContext(ctx, "Resolver not implemented", "resolver", "FlorinOpenPosition", "err", err)
-	productAlarm(err)
+	productAlarm(ctx, err)
 	panic(err)
 }
 
@@ -316,7 +316,7 @@ func (r *mutationResolver) RecordQuestion(ctx context.Context, text string) (boo
 	if len(text) > 300 {
 		err := fmt.Errorf("text too much")
 		slog.ErrorContext(ctx, "Resolver request failed", "resolver", "RecordQuestion", "err", err)
-		productAlarm(err)
+		productAlarm(ctx, err)
 		return false, err
 	}
 	ipAddr, _ := ctx.Value("ip addr").(string)
@@ -325,7 +325,7 @@ func (r *mutationResolver) RecordQuestion(ctx context.Context, text string) (boo
 		text,
 	)
 	if err != nil {
-		productAlarm(err)
+		productAlarm(ctx, err)
 		slog.Error("Insert question error when executing",
 			"err", err,
 			"ip address", ipAddr,
@@ -356,25 +356,25 @@ CROSS JOIN florin_fusd_outstanding_1 fusd`).Scan(
 	)
 	if err != nil {
 		slog.ErrorContext(ctx, "query borrow details", "resolver", "BorrowDetails", "err", err)
-		productAlarm(err)
+		productAlarm(ctx, err)
 		return nil, fmt.Errorf("query borrow details: %w", err)
 	}
 	deposited, err := formatAmount(collateral)
 	if err != nil {
 		slog.ErrorContext(ctx, "format collateral deposited", "resolver", "BorrowDetails", "err", err)
-		productAlarm(err)
+		productAlarm(ctx, err)
 		return nil, fmt.Errorf("format collateral deposited: %w", err)
 	}
 	debtIssued, err := formatAmount(debt)
 	if err != nil {
 		slog.ErrorContext(ctx, "format debt issued", "resolver", "BorrowDetails", "err", err)
-		productAlarm(err)
+		productAlarm(ctx, err)
 		return nil, fmt.Errorf("format debt issued: %w", err)
 	}
 	averageRate, err := formatPercent(averageRateRaw)
 	if err != nil {
 		slog.ErrorContext(ctx, "format average rate", "resolver", "BorrowDetails", "err", err)
-		productAlarm(err)
+		productAlarm(ctx, err)
 		return nil, fmt.Errorf("format average rate: %w", err)
 	}
 	return []*model.BorrowDetails{{
@@ -396,7 +396,7 @@ func (r *queryResolver) SpyPrice(ctx context.Context) (string, error) {
 		nil,
 	)
 	if err != nil {
-		productAlarm(err)
+		productAlarm(ctx, err)
 		slog.Error("Error looking up the price feed",
 			"err", err,
 		)
@@ -411,7 +411,7 @@ func (r *queryResolver) Mcr(ctx context.Context) (string, error) {
 	if r.Client == nil || r.AddrBorrowerOperations == (ethCommon.Address{}) {
 		err := fmt.Errorf("MCR RPC or borrower operations is not configured")
 		slog.ErrorContext(ctx, "Resolver request failed", "resolver", "Mcr", "err", err)
-		productAlarm(err)
+		productAlarm(ctx, err)
 		return "", err
 	}
 	resp, err := r.Client.CallContract(ctx, ethereum.CallMsg{
@@ -421,13 +421,13 @@ func (r *queryResolver) Mcr(ctx context.Context) (string, error) {
 	}, nil)
 	if err != nil {
 		slog.ErrorContext(ctx, "lookup MCR", "resolver", "Mcr", "err", err)
-		productAlarm(err)
+		productAlarm(ctx, err)
 		return "", fmt.Errorf("lookup MCR: %w", err)
 	}
 	if len(resp) != 32 {
 		err := fmt.Errorf("invalid MCR response length: %d", len(resp))
 		slog.ErrorContext(ctx, "Resolver request failed", "resolver", "Mcr", "err", err)
-		productAlarm(err)
+		productAlarm(ctx, err)
 		return "", err
 	}
 	return new(big.Int).SetBytes(resp).String(), nil
@@ -453,7 +453,7 @@ CROSS JOIN florin_fusd_outstanding_1 fusd`).Scan(
 	)
 	if err != nil {
 		slog.ErrorContext(ctx, "query support borrow details", "resolver", "BorrowDetailsSupport", "err", err)
-		productAlarm(err)
+		productAlarm(ctx, err)
 		return nil, fmt.Errorf("query support borrow details: %w", err)
 	}
 	details.Collateral = &model.Collateral{Name: "SPY"}
@@ -509,31 +509,31 @@ CROSS JOIN florin_fusd_outstanding_1 fusd`).Scan(
 	)
 	if err != nil {
 		slog.ErrorContext(ctx, "query earn rewards", "resolver", "EarnRewards", "err", err)
-		productAlarm(err)
+		productAlarm(ctx, err)
 		return nil, fmt.Errorf("query earn rewards: %w", err)
 	}
 	apr7d, err := formatPercent(apr7dRaw)
 	if err != nil {
 		slog.ErrorContext(ctx, "format stability pool 7d APR", "resolver", "EarnRewards", "err", err)
-		productAlarm(err)
+		productAlarm(ctx, err)
 		return nil, fmt.Errorf("format stability pool 7d APR: %w", err)
 	}
 	apr24h, err := formatPercent(apr24hRaw)
 	if err != nil {
 		slog.ErrorContext(ctx, "format stability pool 24h APR", "resolver", "EarnRewards", "err", err)
-		productAlarm(err)
+		productAlarm(ctx, err)
 		return nil, fmt.Errorf("format stability pool 24h APR: %w", err)
 	}
 	poolSize, err := formatAmount(poolSizeRaw)
 	if err != nil {
 		slog.ErrorContext(ctx, "format stability pool size", "resolver", "EarnRewards", "err", err)
-		productAlarm(err)
+		productAlarm(ctx, err)
 		return nil, fmt.Errorf("format stability pool size: %w", err)
 	}
 	coverage, err := formatPercent(coverageRaw)
 	if err != nil {
 		slog.ErrorContext(ctx, "format stability pool coverage", "resolver", "EarnRewards", "err", err)
-		productAlarm(err)
+		productAlarm(ctx, err)
 		return nil, fmt.Errorf("format stability pool coverage: %w", err)
 	}
 	return []*model.EarnRewards{{
@@ -550,7 +550,7 @@ func (r *queryResolver) OpenPositions(ctx context.Context, owner string) ([]*mod
 	normalizedOwner, err := normalizeAddress(owner)
 	if err != nil {
 		slog.ErrorContext(ctx, "invalid owner address", "resolver", "OpenPositions", "err", err)
-		productAlarm(err)
+		productAlarm(ctx, err)
 		return nil, fmt.Errorf("invalid owner address: %w", err)
 	}
 	rows, err := r.Db.QueryContext(ctx, `
@@ -568,13 +568,13 @@ WHERE LOWER(owner::text) = LOWER($1)
 ORDER BY block_number DESC, trove_id`, normalizedOwner)
 	if err != nil {
 		slog.ErrorContext(ctx, "query open positions", "resolver", "OpenPositions", "err", err)
-		productAlarm(err)
+		productAlarm(ctx, err)
 		return nil, fmt.Errorf("query open positions: %w", err)
 	}
 	defer func() {
 		if err := rows.Close(); err != nil {
 			slog.ErrorContext(ctx, "close query rows", "err", err)
-			productAlarm(err)
+			productAlarm(ctx, err)
 		}
 	}()
 
@@ -594,13 +594,13 @@ ORDER BY block_number DESC, trove_id`, normalizedOwner)
 			&batchManager,
 		); err != nil {
 			slog.ErrorContext(ctx, "scan open position", "resolver", "OpenPositions", "err", err)
-			productAlarm(err)
+			productAlarm(ctx, err)
 			return nil, fmt.Errorf("scan open position: %w", err)
 		}
 		position.AnnualInterestRate, err = formatPercent(annualInterestRateRaw)
 		if err != nil {
 			slog.ErrorContext(ctx, "format annual interest rate for trove", "resolver", "OpenPositions", "trove_id", position.TroveID, "err", err)
-			productAlarm(err)
+			productAlarm(ctx, err)
 			return nil, fmt.Errorf("format annual interest rate for trove %s: %w", position.TroveID, err)
 		}
 		if batchManager.Valid {
@@ -610,7 +610,7 @@ ORDER BY block_number DESC, trove_id`, normalizedOwner)
 	}
 	if err := rows.Err(); err != nil {
 		slog.ErrorContext(ctx, "iterate open positions", "resolver", "OpenPositions", "err", err)
-		productAlarm(err)
+		productAlarm(ctx, err)
 		return nil, fmt.Errorf("iterate open positions: %w", err)
 	}
 	return positions, nil
@@ -627,7 +627,7 @@ GROUP BY created_by::DATE
 ORDER BY created_by::DATE ASC`,
 	)
 	if err != nil {
-		productAlarm(err)
+		productAlarm(ctx, err)
 		slog.Error("Failed to scan apr percentages",
 			"err", err,
 		)
@@ -636,7 +636,7 @@ ORDER BY created_by::DATE ASC`,
 	defer func() {
 		if err := rows.Close(); err != nil {
 			slog.ErrorContext(ctx, "close query rows", "err", err)
-			productAlarm(err)
+			productAlarm(ctx, err)
 		}
 	}()
 	pcts := make([]string, 30)
@@ -644,7 +644,7 @@ ORDER BY created_by::DATE ASC`,
 	for ; rows.Next(); count++ {
 		var pct string
 		if err := rows.Scan(&pct); err != nil {
-			productAlarm(err)
+			productAlarm(ctx, err)
 			slog.Error("Failed to scan percentage",
 				"err", err,
 			)
@@ -653,13 +653,13 @@ ORDER BY created_by::DATE ASC`,
 		pcts[count], err = formatPercent(pct)
 		if err != nil {
 			slog.ErrorContext(ctx, "format stability pool APR", "resolver", "StabilityPoolApr", "err", err)
-			productAlarm(err)
+			productAlarm(ctx, err)
 			return nil, fmt.Errorf("format stability pool APR: %w", err)
 		}
 	}
 	if err := rows.Err(); err != nil {
 		slog.ErrorContext(ctx, "iterate stability pool APR", "resolver", "StabilityPoolApr", "err", err)
-		productAlarm(err)
+		productAlarm(ctx, err)
 		return nil, fmt.Errorf("iterate stability pool APR: %w", err)
 	}
 	return pcts[:count], nil
@@ -670,13 +670,13 @@ func (r *queryResolver) SupportTransactionsDetails(ctx context.Context, address 
 	normalizedAddress, err := normalizeAddress(address)
 	if err != nil {
 		slog.ErrorContext(ctx, "invalid support address", "resolver", "SupportTransactionsDetails", "err", err)
-		productAlarm(err)
+		productAlarm(ctx, err)
 		return nil, fmt.Errorf("invalid support address: %w", err)
 	}
 	if limit <= 0 || offset < 0 {
 		err := fmt.Errorf("limit must be positive and offset nonnegative")
 		slog.ErrorContext(ctx, "Resolver request failed", "resolver", "SupportTransactionsDetails", "err", err)
-		productAlarm(err)
+		productAlarm(ctx, err)
 		return nil, err
 	}
 	if filter == nil {
@@ -685,13 +685,13 @@ func (r *queryResolver) SupportTransactionsDetails(ctx context.Context, address 
 	if filter.FromBlock != nil && *filter.FromBlock < 0 || filter.ToBlock != nil && *filter.ToBlock < 0 {
 		err := fmt.Errorf("block bounds must be nonnegative")
 		slog.ErrorContext(ctx, "Resolver request failed", "resolver", "SupportTransactionsDetails", "err", err)
-		productAlarm(err)
+		productAlarm(ctx, err)
 		return nil, err
 	}
 	if filter.FromBlock != nil && filter.ToBlock != nil && *filter.FromBlock > *filter.ToBlock {
 		err := fmt.Errorf("fromBlock must not exceed toBlock")
 		slog.ErrorContext(ctx, "Resolver request failed", "resolver", "SupportTransactionsDetails", "err", err)
-		productAlarm(err)
+		productAlarm(ctx, err)
 		return nil, err
 	}
 	rows, err := r.Db.QueryContext(ctx, `
@@ -702,13 +702,13 @@ FROM florin_support_transactions_details_1($1, $2, $3, $4, $5, $6, $7, $8)`,
 	)
 	if err != nil {
 		slog.ErrorContext(ctx, "query support transactions", "resolver", "SupportTransactionsDetails", "err", err)
-		productAlarm(err)
+		productAlarm(ctx, err)
 		return nil, fmt.Errorf("query support transactions: %w", err)
 	}
 	defer func() {
 		if err := rows.Close(); err != nil {
 			slog.ErrorContext(ctx, "close query rows", "err", err)
-			productAlarm(err)
+			productAlarm(ctx, err)
 		}
 	}()
 	transactions := make([]*model.SupportTransactionDetails, 0)
@@ -717,7 +717,7 @@ FROM florin_support_transactions_details_1($1, $2, $3, $4, $5, $6, $7, $8)`,
 		var payload []byte
 		if err := rows.Scan(&transaction.TransactionHash, &transaction.BlockHash, &transaction.BlockNumber, &payload); err != nil {
 			slog.ErrorContext(ctx, "scan support transaction", "resolver", "SupportTransactionsDetails", "err", err)
-			productAlarm(err)
+			productAlarm(ctx, err)
 			return nil, fmt.Errorf("scan support transaction: %w", err)
 		}
 		var events []struct {
@@ -726,7 +726,7 @@ FROM florin_support_transactions_details_1($1, $2, $3, $4, $5, $6, $7, $8)`,
 		}
 		if err := json.Unmarshal(payload, &events); err != nil {
 			slog.ErrorContext(ctx, "decode support transaction events", "resolver", "SupportTransactionsDetails", "err", err)
-			productAlarm(err)
+			productAlarm(ctx, err)
 			return nil, fmt.Errorf("decode support transaction events: %w", err)
 		}
 		transaction.Events = make([]model.SupportTransactionEvent, 0, len(events))
@@ -920,12 +920,12 @@ FROM florin_support_transactions_details_1($1, $2, $3, $4, $5, $6, $7, $8)`,
 			default:
 				err := fmt.Errorf("unknown support event type: %s", event.Type)
 				slog.ErrorContext(ctx, "Resolver request failed", "resolver", "SupportTransactionsDetails", "err", err)
-				productAlarm(err)
+				productAlarm(ctx, err)
 				return nil, err
 			}
 			if err := json.Unmarshal(event.Data, decoded); err != nil {
 				slog.ErrorContext(ctx, "decode support event", "resolver", "SupportTransactionsDetails", "event_type", event.Type, "transaction_hash", transaction.TransactionHash, "err", err)
-				productAlarm(err)
+				productAlarm(ctx, err)
 				return nil, fmt.Errorf("decode %s: %w", event.Type, err)
 			}
 			// These companions are presentation values; raw event fields remain exact.
@@ -1056,7 +1056,7 @@ FROM florin_support_transactions_details_1($1, $2, $3, $4, $5, $6, $7, $8)`,
 				number, err := parseNumber(field.raw)
 				if err != nil {
 					slog.ErrorContext(ctx, "decode human value", "resolver", "SupportTransactionsDetails", "event_type", event.Type, "transaction_hash", transaction.TransactionHash, "err", err)
-					productAlarm(err)
+					productAlarm(ctx, err)
 					return nil, fmt.Errorf("decode human value for %s: %w", event.Type, err)
 				}
 				number.Quo(number, big.NewRat(field.divisor, 1))
@@ -1064,7 +1064,7 @@ FROM florin_support_transactions_details_1($1, $2, $3, $4, $5, $6, $7, $8)`,
 				if math.IsInf(value, 0) || math.IsNaN(value) {
 					err := fmt.Errorf("human value for %s is outside Float range", event.Type)
 					slog.ErrorContext(ctx, "Resolver request failed", "resolver", "SupportTransactionsDetails", "err", err)
-					productAlarm(err)
+					productAlarm(ctx, err)
 					return nil, err
 				}
 				*field.target = value
@@ -1075,7 +1075,7 @@ FROM florin_support_transactions_details_1($1, $2, $3, $4, $5, $6, $7, $8)`,
 	}
 	if err := rows.Err(); err != nil {
 		slog.ErrorContext(ctx, "iterate support transactions", "resolver", "SupportTransactionsDetails", "err", err)
-		productAlarm(err)
+		productAlarm(ctx, err)
 		return nil, fmt.Errorf("iterate support transactions: %w", err)
 	}
 	return transactions, nil
