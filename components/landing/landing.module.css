@@ -9,8 +9,8 @@
 }
 
 /* Hero: the real borrow form, centred on a blurred painting that fills the
-   first screen, with two quiet ways out and a scroll cue below it. The two
-   custom properties are measured in landing.tsx; the fallbacks fit desktop. */
+   first screen, with two quiet ways out and a scroll cue below it. The
+   content offset is measured in landing.tsx; its fallback fits desktop. */
 .hero {
 	position: relative;
 	isolation: isolate;
@@ -24,16 +24,16 @@
 	scroll-margin-top: 96px;
 }
 
-/* Full width, from the top of the header down. The painting is blurred and scaled
-   inside a clipped box so the soft edges never show, then washed with the
-   page colour and faded into it at the bottom. */
+/* Keep the painting independent of form height and hydration measurements.
+   Stable viewport units also avoid rescaling as mobile browser chrome moves.
+   Blur stays clipped; the wash fades the painting into the page colour. */
 .heroBg {
-	position: absolute;
+	position: fixed;
 	z-index: -1;
-	top: calc(-1 * var(--bleed-top, 170px));
-	bottom: 0;
-	left: calc(50% - 50vw);
-	right: calc(50% - 50vw);
+	top: 0;
+	left: 0;
+	width: 100%;
+	height: 100svh;
 	overflow: hidden;
 	pointer-events: none;
 }
