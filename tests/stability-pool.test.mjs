@@ -14,6 +14,25 @@ test('stability page reads the connected wallet position and rewards', () => {
   assert.match(stability, /Your pool position/);
 });
 
+test('disconnected pool position opens only the wallet prompt and reports connection failures', async () => {
+	const card = stability.slice(stability.indexOf('<div className="pool pool--position">'), stability.indexOf('<Tabs'));
+	assert.match(card, /!wallet.connected &&/);
+	assert.match(card, /type="button"/);
+	assert.match(card, /aria-label="Connect wallet to view your pool position"/);
+	const handler = card.match(/onClick=\{async \(\) => \{([\s\S]*?)\n\t{6}\}\}/);
+	assert.ok(handler);
+	const errors = [];
+	let connections = 0;
+	const wallet = { connect: async () => { connections++; } };
+	const click = new Function('wallet', 'setError', 'errorMessage', `return async () => {${handler[1]}}`)(wallet, value => errors.push(value), cause => cause.message);
+	await click();
+	assert.equal(connections, 1);
+	assert.deepEqual(errors, [null]);
+	wallet.connect = async () => { throw new Error('Connection rejected'); };
+	await click();
+	assert.deepEqual(errors, [null, null, 'Connection rejected']);
+});
+
 test('stability page can deposit and withdraw FUSD', () => {
   assert.match(stability, /functionName: 'provideToSP'/);
   assert.match(stability, /functionName: 'withdrawFromSP'/);

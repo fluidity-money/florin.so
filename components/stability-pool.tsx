@@ -617,7 +617,22 @@ export function StabilityPool({ initialMarkets }: { initialMarkets: FlorinMarket
         </div>
       </div>
 
-      <div className="pool">
+			<div className="pool pool--position">
+				{!wallet.connected && (
+					<button
+						type="button"
+						className="pool__connect"
+						aria-label="Connect wallet to view your pool position"
+						onClick={async () => {
+							setError(null);
+							try {
+								await wallet.connect();
+							} catch (cause) {
+								setError(errorMessage(cause));
+							}
+						}}
+					/>
+				)}
         <div className="pool__head">
           <div className="pool__ident">
             <TokenIcon symbol="FUSD" size={30} />
