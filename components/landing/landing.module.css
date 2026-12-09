@@ -38,7 +38,6 @@
 	width: 100vw;
 	height: 100svh;
 	overflow: hidden;
-	background: #000;
 	pointer-events: none;
 }
 
@@ -51,12 +50,8 @@
 
 .heroBg::before {
 	background: url('/hero.webp') center 62% / cover no-repeat;
-	--hero-saturation: 1.15;
-	--hero-brightness: 1;
-	opacity: 0;
-	filter: blur(40px) saturate(var(--hero-saturation)) brightness(var(--hero-brightness));
+	filter: blur(12px) saturate(1.15);
 	transform: scale(1.06);
-	transition: opacity 1.2s ease-out, filter 1.6s ease-out;
 }
 
 :global(:root[data-theme='dark']) .heroBg::before {
@@ -72,20 +67,7 @@
 
 /* The night painting is already dark, so it gets a lighter wash and a lift. */
 :global(:root[data-theme='dark']) .heroBg::before {
-	--hero-saturation: 1.2;
-	--hero-brightness: 1.35;
-}
-
-:global(:root:not([data-theme='dark'])) .heroBg[data-ready-theme='light']::before,
-:global(:root[data-theme='dark']) .heroBg[data-ready-theme='dark']::before {
-	opacity: 1;
-	filter: blur(12px) saturate(var(--hero-saturation)) brightness(var(--hero-brightness));
-}
-
-@media (prefers-reduced-motion: reduce) {
-	.heroBg::before {
-		transition: none;
-	}
+	filter: blur(12px) saturate(1.2) brightness(1.35);
 }
 
 :global(:root[data-theme='dark']) .heroBg::after {
