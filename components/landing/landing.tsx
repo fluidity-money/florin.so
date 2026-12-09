@@ -67,45 +67,17 @@ export function Landing({ markets, initialSpyPrice }: { markets: FlorinMarkets; 
 			</section>
 
 			<section className={s.section} aria-labelledby="landing-stats">
-				<div>
-					<h2 className={s.h2} id="landing-stats">People are already borrowing.</h2>
-					<div className={s.ctaRow}>
-						<Link className={s.btn} href="/open" onClick={productClick('borrow', 'landing_stats', '/open')}>Start borrowing →</Link>
-					</div>
-				</div>
+				<h2 className={s.h2} id="landing-stats">People are already borrowing.</h2>
 				<Stats items={stats} />
 			</section>
 
-			<nav className="home-action-grid" aria-label="Products">
-				<Link href="/open" className="card home-action" onClick={productClick('borrow', 'landing_cards', '/open')}>
-					<span className="card__row">
-						<span className="card__title">Borrow</span>
-						<span className="card__arrow">→</span>
-					</span>
-					<span className="card__body">Mint FUSD against your collateral at whatever interest rate you want</span>
-				</Link>
-				<Link href="/multiply" className="card home-action" onClick={productClick('multiply', 'landing_cards', '/multiply')}>
-					<span className="card__row">
-						<span className="card__title">Multiply</span>
-						<span className="card__arrow">→</span>
-					</span>
-					<span className="card__body">Increase your exposure to tokenized equities and their dividends with a single click</span>
-				</Link>
-				<Link href="/stability" className="card home-action" onClick={productClick('earn', 'landing_cards', '/stability')}>
-					<span className="card__row">
-						<span className="card__title">Earn with FUSD</span>
-						<span className="card__arrow">→</span>
-					</span>
-					<span className="card__body">Deposit FUSD to earn protocol revenues and liquidation proceeds</span>
-				</Link>
-			</nav>
-
-			<MarketsClient initialData={markets} />
 
 			<section className={s.section} id="calculators" aria-labelledby="landing-calc">
 				<h2 className={s.h2} id="landing-calc">Do the math before you connect.</h2>
 				<Calculators spyPrice={price} earnApr={earnApr} />
 			</section>
+
+			<MarketsClient initialData={markets} />
 
 			<section className={s.section} aria-labelledby="landing-steps">
 				<h2 className={s.h2} id="landing-steps">Three steps.</h2>
@@ -156,12 +128,8 @@ export function Landing({ markets, initialSpyPrice }: { markets: FlorinMarkets; 
 					<div className="hero__cta">
 						<div className="hero__cta-row">
 							<a className="hero__btn hero__btn--solid" href="#borrow" onClick={borrowClick('landing_closer')}>Borrow</a>
+							<Link className="hero__btn hero__btn--ghost" href="/multiply" onClick={productClick('multiply', 'landing_closer', '/multiply')}>Multiply</Link>
 							<Link className="hero__btn hero__btn--ghost" href="/stability" onClick={productClick('earn', 'landing_closer', '/stability')}>Earn with FUSD</Link>
-							<a className="hero__btn hero__btn--faucet" href={FAUCET} onClick={faucetClick('landing_closer')}>
-								<span className="hero__btn-spark" aria-hidden="true">✦</span>
-								Florin SPY Faucet
-								<span className="hero__btn-arrow" aria-hidden="true">↗</span>
-							</a>
 						</div>
 					</div>
 				</div>

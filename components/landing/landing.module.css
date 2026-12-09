@@ -42,11 +42,6 @@
 	scroll-margin-top: 96px;
 }
 
-/* A button straight under a section heading. */
-.h2 + .ctaRow {
-	margin-top: 24px;
-}
-
 .h2 {
 	margin: 0;
 	font-size: clamp(32px, 4.6vw, 60px);
