@@ -108,7 +108,10 @@ export function Landing({ markets, initialSpyPrice }: { markets: FlorinMarkets; 
 				</ol>
 				{/* The live tables sit with the steps so the page answers "where do I go"
 				    right after "what do I do". */}
-				<MarketsClient initialData={markets} />
+				<div className={s.marketsBlock}>
+					<h3 className={s.h3}>Live markets.</h3>
+					<MarketsClient initialData={markets} />
+				</div>
 			</section>
 
 			{/* The original home hero, kept as the closing band: same painting, scrim and copy. */}
