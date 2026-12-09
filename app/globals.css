@@ -896,6 +896,12 @@ body:has([data-landing-hero]) .site-header {
   background: transparent;
 }
 
+/* main clips at 1500px; let the landing blur reach the edges of wider screens.
+   body still hides horizontal overflow. */
+body:has([data-landing-hero]) .main {
+  overflow-x: visible;
+}
+
 body:has([data-landing-hero]) .safety-mode-banner {
   position: relative;
   z-index: 1;
