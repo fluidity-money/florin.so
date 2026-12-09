@@ -1,0 +1,59 @@
+name: Warm web build cache
+
+on:
+  push:
+    branches: [trunk]
+    paths:
+      - 'app/**'
+      - 'components/**'
+      - 'hooks/**'
+      - 'lib/**/*.ts'
+      - 'lib/**/*.tsx'
+      - 'lib/**/*.js'
+      - 'lib/**/*.mjs'
+      - 'lib/**/*.cjs'
+      - 'lib/**/*.json'
+      - 'public/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.npmrc'
+      - 'next.config.js'
+      - 'tsconfig*.json'
+      - '.github/workflows/warm-web-cache.yml'
+      - '.github/workflows/deploy-vercel.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Only the newest branch build needs to populate the cache; never cancel releases.
+concurrency:
+  group: warm-web-cache-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  warm:
+    # Default-branch caches are visible to release tags. No production secrets or
+    # deployment commands are used here; this is only an incremental build seed.
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Restore Next.js build cache
+        # Keep this key in sync with deploy-vercel.yml.
+        uses: actions/cache@v4
+        with:
+          path: .next/cache
+          key: ${{ runner.os }}-${{ runner.arch }}-node22-next-v1-${{ hashFiles('package-lock.json', 'next.config.js', 'tsconfig.json') }}-${{ github.sha }}
+          restore-keys: |
+            ${{ runner.os }}-${{ runner.arch }}-node22-next-v1-${{ hashFiles('package-lock.json', 'next.config.js', 'tsconfig.json') }}-
+      - name: Install dependencies
+        run: npm ci
+      - name: Warm compilation and TypeScript caches
+        run: npm run build
