@@ -94,8 +94,20 @@ export function Landing({ markets, initialSpyPrice }: { markets: FlorinMarkets; 
 				</a>
 			</section>
 
-			<section className={s.section} id="stats" aria-labelledby="landing-stats">
-				<h2 className={s.h2} id="landing-stats">People are already borrowing.</h2>
+			<section className={s.split} id="stats" aria-labelledby="landing-about">
+				<div className={s.about}>
+					<span className={s.badge}>
+						Built on
+						{/* alt carries the wordmark, so the badge reads "Built on Robinhood Chain". */}
+						<img className={s.badgeLogo} src="/robinhood-chain.svg" alt="Robinhood Chain" />
+					</span>
+					<h2 className={s.h2} id="landing-about">Never sell a share.</h2>
+					<p className={s.aboutLead}>
+						Florin is a lending market for tokenized equities. Deposit SPY as
+						collateral, mint FUSD, and borrow dollars without giving up your
+						position or the dividends it pays.
+					</p>
+				</div>
 				<Stats items={stats} />
 			</section>
 
@@ -142,28 +154,35 @@ export function Landing({ markets, initialSpyPrice }: { markets: FlorinMarkets; 
 				</div>
 			</section>
 
-			{/* The original home hero, kept as the closing band: same painting, scrim and copy. */}
-			<section className={`hero ${s.closer}`} aria-labelledby="landing-closer">
-				<div className="hero__bg" aria-hidden="true" />
-				<div className="hero__scrim" aria-hidden="true" />
-				<div className="hero__inner">
-					<span className="hero__badge">
-						Built on
-						<img className="hero__badge-logo" src="/robinhood-chain.svg" alt="Robinhood Chain" />
-					</span>
-					<h2 className="hero__title" id="landing-closer">Never sell a share.</h2>
-					<p className="hero__lead">
-						Florin is a lending market for tokenized equities. Deposit SPY as
-						collateral, mint FUSD, and borrow dollars without giving up your
-						position or the dividends it pays.
-					</p>
-					<div className="hero__cta">
-						<div className="hero__cta-row">
-							<a className="hero__btn hero__btn--solid" href="#borrow" onClick={borrowClick('landing_closer')}>Borrow</a>
-							<Link className="hero__btn hero__btn--ghost" href="/multiply" onClick={productClick('multiply', 'landing_closer', '/multiply')}>Multiply</Link>
-							<Link className="hero__btn hero__btn--ghost" href="/stability" onClick={productClick('earn', 'landing_closer', '/stability')}>Earn with FUSD</Link>
-						</div>
-					</div>
+			<section className={s.section} aria-labelledby="landing-connect">
+				<h2 className={s.h2} id="landing-connect">Connect with us.</h2>
+				<div className={s.connect}>
+					<a
+						className="card home-action"
+						href="https://docs.florin.so"
+						target="_blank"
+						rel="noopener noreferrer"
+						onClick={() => captureEvent('docs_link_clicked', { source: 'landing_connect' })}
+					>
+						<span className="card__row">
+							<span className="card__title">Docs</span>
+							<span className="card__arrow" aria-hidden="true">↗</span>
+						</span>
+						<span className="card__body">How Florin works, from your first loan to liquidations, plus short answers to common questions</span>
+					</a>
+					<a
+						className="card home-action"
+						href="https://x.com/FlorinProtocol"
+						target="_blank"
+						rel="noopener noreferrer"
+						onClick={() => captureEvent('social_follow_clicked', { account: 'florinprotocol', source: 'landing_connect' })}
+					>
+						<span className="card__row">
+							<span className="card__title">Follow us on X</span>
+							<span className="card__arrow" aria-hidden="true">↗</span>
+						</span>
+						<span className="card__body">News and updates from the team at @FlorinProtocol</span>
+					</a>
 				</div>
 			</section>
 		</div>
