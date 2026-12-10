@@ -64,7 +64,7 @@ import { graphSpyDisplayPrice } from '../lib/spy-display-price';
 import { robinhoodPublicClient as publicClient } from '../lib/robinhood-client';
 const RISK_LABEL: Record<RiskLevel, string> = { low: 'Low', medium: 'Medium', high: 'High' };
 
-type Stage = 'idle' | 'switching' | 'approving' | 'opening' | 'confirming';
+type Stage = 'idle' | 'switching' | 'preparing' | 'approving' | 'opening' | 'confirming';
 
 function parseToken(value: string): bigint {
 	try {
@@ -254,7 +254,7 @@ export function MultiplyForm({ initialMarkets }: { initialMarkets: FlorinMarkets
 		try {
 			enterStage('switching');
 			await ensureRobinhoodTestnet(wallet.provider);
-			failureStage = 'preparing';
+			enterStage('preparing');
 
 			// Verify the spender and exchange identities before asking for any approval.
 			const [{ balance, allowance, nativeBalance }, initialQuote, troveCount] = await Promise.all([
@@ -493,6 +493,7 @@ export function MultiplyForm({ initialMarkets }: { initialMarkets: FlorinMarkets
 		const stageLabels: Record<Stage, string> = {
 			idle: 'Multiply SPY →',
 			switching: 'Switching network…',
+			preparing: 'Preparing position…',
 			approving: 'Approve SPY in wallet…',
 			opening: 'Confirm multiply in wallet…',
 			confirming: 'Waiting for confirmation…',

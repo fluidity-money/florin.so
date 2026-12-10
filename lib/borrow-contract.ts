@@ -349,9 +349,10 @@ export function hintTrials(troveCount: bigint): bigint {
   return BigInt(Math.max(1, Math.ceil(15 * Math.sqrt(Number(troveCount)))));
 }
 
-// Robinhood's public RPC caps eth_call at 50M gas. Keep each sampling
-// call small rather than letting the sqrt(position count) search exceed it.
-const HINT_TRIALS_PER_CALL = 50n;
+// Robinhood's public RPC caps eth_call at 50M gas. A trial costs ~22.5k gas,
+// so 1000 per call uses under half the cap; the old 50 meant ~50 sequential
+// round trips (~12s) before a position could open.
+const HINT_TRIALS_PER_CALL = 1000n;
 
 export async function getApproxHintBatched(
   client: Pick<PublicClient, 'readContract'>,
