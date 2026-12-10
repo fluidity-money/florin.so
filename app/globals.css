@@ -1015,6 +1015,20 @@ body:has([data-landing-hero]) .safety-mode-banner {
   color: var(--ink);
 }
 
+.wallet-account-popup {
+	margin: auto;
+	padding: 24px;
+	max-width: calc(100vw - 32px);
+	border: 1px solid var(--line);
+	border-radius: 16px;
+	background: var(--paper);
+	color: var(--ink);
+}
+
+.wallet-account-popup p {
+	margin: 0 0 16px;
+}
+
 .language-selector {
 	position: relative;
 	flex-shrink: 0;

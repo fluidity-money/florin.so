@@ -22,7 +22,7 @@ test('SSR CSS hides only the small-screen landing header connect CTA without ref
 	assert.match(rule, /:not\(:has\(\[data-past-borrow-form='true'\]\)\) \.site-header \[data-connect-wallet='true'\]/);
 	assert.match(rule, /visibility: hidden/);
 	assert.doesNotMatch(rule, /display: none/);
-	assert.match(read('../components/Header.tsx'), /data-connect-wallet=\{!w.connected\}/);
+	assert.match(read('../components/Header.tsx'), /data-connect-wallet=\{true\}/);
 	assert.match(landing, /data-past-borrow-form=\{pastBorrowForm\}/);
 	assert.match(landing, /<div className=\{s.borrowForm\} ref=\{formRef\}>\s*<OpenPositionForm/);
 	assert.match(read('../components/open-position-form.tsx'), /Connect wallet to continue/);
