@@ -1,4 +1,4 @@
-import type { PublicClient } from 'viem';
+import { BaseError, type PublicClient } from 'viem';
 import { CONTRACTS, getApproxHintBatched, multiTroveGetterAbi, sortedTrovesAbi } from './borrow-contract';
 
 // Each step reads a whole position (~31k gas), so a page stays well under
@@ -17,11 +17,27 @@ export async function getFormOpeningHints(
 	const approxHint = await getApproxHintBatched(client, rateWei, troveCount);
 	try {
 		return await findInsertPosition(client, rateWei, approxHint);
-	} catch {
+	} catch (sampledError) {
+		// Inspect the underlying RPC failure, not viem's generic contract wrapper:
+		// even an internal RPC error can be labelled "contract reverted".
+		const cause = sampledError instanceof BaseError ? sampledError.walk() : sampledError;
+		const message = cause && typeof cause === 'object' && 'message' in cause ? cause.message : undefined;
+		if (typeof message !== 'string'
+			|| !/execution reverted|out of gas|gas required exceeds allowance/i.test(message)) {
+			throw sampledError;
+		}
 		// A new position goes after every position at the same rate. When the
 		// sampled hint lands inside a long run at that rate (thousands sit at
 		// the default rate), walking to the run's end exceeds the RPC gas cap.
-		return walkToInsertPosition(client, rateWei);
+		try {
+			return await walkToInsertPosition(client, rateWei);
+		} catch (fallbackError) {
+			throw new AggregateError(
+				[sampledError, fallbackError],
+				'Opening hint lookup and its paginated fallback both failed.',
+				{ cause: fallbackError },
+			);
+		}
 	}
 }
 

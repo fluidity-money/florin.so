@@ -246,7 +246,7 @@ export function MultiplyForm({ initialMarkets }: { initialMarkets: FlorinMarkets
 		setTxHash(null);
 		setOpenedPosition(null);
 		let failureStage: TransactionFailureStage = 'switching';
-		let transactionHash: Hash | null = null;
+		let openingTransactionHash: Hash | null = null;
 		function enterStage(next: Exclude<Stage, 'idle'>) {
 			failureStage = next;
 			setStage(next);
@@ -289,9 +289,9 @@ export function MultiplyForm({ initialMarkets }: { initialMarkets: FlorinMarkets
 						args: [zapperAddress, depositWei],
 					});
 					const approvalHash = await walletClient.writeContract(approval.request);
-					transactionHash = approvalHash;
 					setTxHash(approvalHash);
-					enterStage('confirming');
+					// Confirming approval is still an approval failure, not an opening failure.
+					setStage('confirming');
 					const receipt = await publicClient.waitForTransactionReceipt({ hash: approvalHash });
 					if (receipt.status !== 'success') throw new Error('The SPY approval transaction reverted.');
 				}
@@ -352,7 +352,7 @@ export function MultiplyForm({ initialMarkets }: { initialMarkets: FlorinMarkets
 				value: LIQUIDATOR_COMPENSATION_WETH,
 			});
 			const hash = await walletClient.writeContract(simulation.request);
-			transactionHash = hash;
+			openingTransactionHash = hash;
 			setTxHash(hash);
 			enterStage('confirming');
 			let replacementInvalid = false;
@@ -378,7 +378,7 @@ export function MultiplyForm({ initialMarkets }: { initialMarkets: FlorinMarkets
 				error_code: description.code,
 				chain_id: ROBINHOOD_TESTNET_CHAIN_ID,
 				wallet_kind: wallet.kind,
-				had_transaction: transactionHash !== null,
+				had_transaction: openingTransactionHash !== null,
 			});
 			setError(errorMessage(cause));
 		} finally {

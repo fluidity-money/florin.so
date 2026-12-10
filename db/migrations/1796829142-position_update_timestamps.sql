@@ -120,13 +120,4 @@ SELECT *
 FROM positions
 WHERE debt > 0 AND coll > 0;
 
-CREATE OR REPLACE VIEW liquidations_current_positions_1 AS
-	SELECT
-		trove_id AS id,
-		coll AS collateral,
-		debt,
-		annual_interest_rate AS interest_rate,
-		updated_at
-	FROM florin_outstanding_positions_1;
-
 -- migrate:down
