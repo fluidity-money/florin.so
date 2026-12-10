@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useHydrated } from '../lib/use-hydrated';
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { useAppKit, useAppKitNetworkCore } from '@reown/appkit/react';
 import { robinhoodTestnet } from '@reown/appkit/networks';
 import { useWallet } from './wallet/wallet';
@@ -24,7 +24,7 @@ const NAV = [
 // Quiet when correct: a dot and the truncated address, with the full chain
 // name on hover. Loud when not: the pill turns red and says so, which is the
 // only moment the network is worth a reader's attention. Clicking opens the
-// network sheet either way.
+// account sheet, including network selection and disconnect.
 //
 // Only mounted when the real (Reown) provider is active, so the AppKit hooks
 // are safe to call.
@@ -43,8 +43,8 @@ function ReownAccountControl({ short }: { short: string }) {
       className={onExpected ? 'account-pill' : 'account-pill account-pill--wrong'}
       title={net ? `Connected to ${net}` : 'No network selected'}
       onClick={() => {
-        captureEvent('network_selector_opened', { current_chain: net ?? 'none' });
-        void open({ view: 'Networks' });
+				captureEvent('wallet_account_opened', { current_chain: net ?? 'none' });
+				void open({ view: 'Account' });
       }}
     >
       <span className="account-pill__dot" aria-hidden="true" />
@@ -59,6 +59,7 @@ export function Header() {
   // The active link is only marked after hydration; see useHydrated.
   const activePath = useHydrated() ? path : null;
   const [walletError, setWalletError] = useState(false);
+	const accountPopupId = useId();
 
   async function toggleWallet() {
     setWalletError(false);
@@ -103,21 +104,27 @@ export function Header() {
         </nav>
 
         <div className="site-header__conn">
-          {w.connected && w.short &&
-            (w.kind === 'reown'
-              ? <ReownAccountControl short={w.short} />
-              : /* Injected wallets have no network sheet to open, so the
-                   address stays a plain chip rather than a dead button. */
-                <span className="addr-chip">{w.short}</span>)}
-          {walletError && <span className="addr-chip">Wallet unavailable</span>}
-          <Button
-            data-connect-wallet={!w.connected}
-            variant={w.connected ? 'ghost' : 'primary'}
-            onClick={() => void toggleWallet()}
-          >
-            {w.connected ? 'Disconnect' : 'Connect wallet'}
-          </Button>
-          {w.mock && !w.connected}
+					{w.connected ? (
+						w.kind === 'reown' ? <ReownAccountControl short={w.short ?? 'Wallet'} /> : (
+							<>
+								<button type="button" className="account-pill" popoverTarget={accountPopupId} aria-haspopup="dialog">
+									<span className="account-pill__text">{w.short ?? 'Wallet'}</span>
+								</button>
+								<div id={accountPopupId} popover="auto" role="dialog" aria-label="Wallet account" className="wallet-account-popup">
+									<p>{w.short ?? 'Wallet'}</p>
+									{walletError && <p role="alert">Could not disconnect. Please try again.</p>}
+									<Button onClick={() => void toggleWallet()}>Disconnect</Button>
+								</div>
+							</>
+						)
+					) : (
+						<>
+							{walletError && <span role="alert">Wallet unavailable</span>}
+							<Button data-connect-wallet={true} variant="primary" onClick={() => void toggleWallet()}>
+								Connect wallet
+							</Button>
+						</>
+					)}
         </div>
       </div>
     </header>
