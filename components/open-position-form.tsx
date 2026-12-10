@@ -189,7 +189,6 @@ export function OpenPositionForm({ initialMarkets, showNotes = true, collapsible
 	const marketClosed = useMarketClosed();
 	const enableAccounts = useFeature('enable-accounts');
 	const enableLoanTokenSpin = useFeature('enable-loan-token-spin', false);
-	const enableZeroPercentCaret = useFeature('enable-0-percent-caret', false);
 	const { createAccountFlorinOpenPosition } = useAccount();
 	const markets = useFlorinMarkets(initialMarkets);
 	const prepareMarketAction = useMarketAction();
@@ -724,7 +723,7 @@ export function OpenPositionForm({ initialMarkets, showNotes = true, collapsible
 				<div className="swap__row swap__row--opening-rate">
 					<span className="swap__amount swap__amount--rate">{pct(rate * 100, 2)}</span>
 					<div className="swap__rate-control">
-						<input ref={interestRateInput} disabled={pending} className="slider swap__slider" type="range" enterKeyHint="done" min={0} max={MAX_RATE} step={0.0025}
+						<input ref={interestRateInput} disabled={pending} className="slider swap__slider" type="range" enterKeyHint="done" min={MIN_RATE} max={MAX_RATE} step={0.0025}
 							onKeyDown={(event) => {
 								if (event.key !== 'Enter' || event.nativeEvent.isComposing) return;
 								event.preventDefault();
@@ -732,14 +731,8 @@ export function OpenPositionForm({ initialMarkets, showNotes = true, collapsible
 							}}
 							value={rate} onChange={(event) => {
 								markFormStarted('interest_rate');
-								const nextRate = parseFloat(event.target.value);
-								// Skip unsupported positive rates below the protocol minimum in either direction.
-								setRate(nextRate > 0 && nextRate < MIN_RATE ? (rate === 0 ? MIN_RATE : 0) : nextRate);
-							}} aria-label="Interest rate" aria-describedby={enableZeroPercentCaret ? 'zero-interest-rate-note' : undefined} />
-						<span className="swap__zero-rate" id="zero-interest-rate-note" aria-hidden={!enableZeroPercentCaret} style={{ visibility: enableZeroPercentCaret ? 'visible' : 'hidden' }}>
-							<span className="swap__zero-rate-caret" aria-hidden="true" />
-							0% interest rate positions
-						</span>
+								setRate(Math.max(MIN_RATE, parseFloat(event.target.value)));
+							}} aria-label="Interest rate" />
 					</div>
 				</div>
 				<span className="swap__usd">{usdgSelected && !quoteReady ? '−' : money(annualInterest)} FUSD / year</span>
@@ -766,7 +759,7 @@ export function OpenPositionForm({ initialMarkets, showNotes = true, collapsible
 
 	function renderBorrowWarnings() {
 		return (<>
-			{protocolError && active && rate !== 0 && <p className="warn">{protocolError}</p>}
+			{protocolError && active && <p className="warn">{protocolError}</p>}
 			{usdgSelected && amountError && !active && <p className="warn">{amountError}</p>}
 			{usdgSelected && (openingState.error || openingQuote.error) && <p className="warn" role="alert">{(openingState.error || openingQuote.error)?.message}</p>}
 			{quoteReady && collateralWei > 0n && maxBorrowWei === 0n && (
@@ -797,7 +790,6 @@ export function OpenPositionForm({ initialMarkets, showNotes = true, collapsible
 	function renderBorrowSubmit() {
 		const stageLabels: Record<TxStage, string> = { idle: usdgSelected ? 'Borrow USDG →' : 'Mint FUSD →', switching: 'Switching network…', preparing: 'Preparing position…', 'signing-permit': 'Sign SPY permit in wallet…', opening: 'Confirm position in wallet…', confirming: 'Waiting for confirmation…' };
 		const buttonLabel = wallet.connected ? stageLabels[stage] : 'Connect wallet to continue';
-		const submitLabel = rate === 0 ? '0% interest rate positions — coming soon' : buttonLabel;
 		return (<>
 			{marketClosed && <MarketClosedNotice paused="Opening positions is" />}
 			<Button
@@ -807,7 +799,7 @@ export function OpenPositionForm({ initialMarkets, showNotes = true, collapsible
 					void openTrove();
 				}}
 			>
-				{submitLabel}
+				{buttonLabel}
 			</Button>
 		</>);
 	}

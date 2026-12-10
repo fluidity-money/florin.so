@@ -89,43 +89,23 @@ test('both controls share selection; even reselecting FUSD cancels intro without
 	}
 	assert.doesNotMatch(body, /setDebtStr|setSpyStr|setAutoMaxLoan/);
 	assert.match(form, /onIntroEnd=\{\(\) => setLoanTokenIntro\(false\)\}/);
-	const submit = form.match(/<Button\s+variant="primary"[\s\S]*?\{submitLabel\}[\s\S]*?<\/Button>/)[0];
+	const submit = form.match(/<Button\s+variant="primary"[\s\S]*?\{buttonLabel\}[\s\S]*?<\/Button>/)[0];
 	assert.doesNotMatch(submit, /usdgSelected/);
 	assert.match(submit, /void openTrove\(\)/);
 });
 
-test('zero interest is a labelled preview that cannot open a position', async () => {
-	assert.match(form, /min=\{0\} max=\{MAX_RATE\}/);
-	assert.match(form, /useFeature\('enable-0-percent-caret', false\)/);
-	assert.match(form, /className="swap__zero-rate"[^>]*aria-hidden=\{!enableZeroPercentCaret\}/);
-	const visibility = new Function('enableZeroPercentCaret', `return ${form.match(/visibility: (enableZeroPercentCaret[^}]+)/)[1]}`);
-	for (const enabled of [false, undefined, true]) {
-		assert.equal(visibility(enabled), enabled ? 'visible' : 'hidden');
+test('interest selection starts at the protocol minimum without a zero-rate preview', async () => {
+	assert.match(form, /min=\{MIN_RATE\} max=\{MAX_RATE\}/);
+	assert.doesNotMatch(form, /enable-0-percent-caret|swap__zero-rate|zero-interest-rate-note|0% interest rate positions/);
+	assert.doesNotMatch(css, /swap__zero-rate/);
+	const selection = new Function('event', 'MIN_RATE', `return ${form.match(/setRate\((Math.max[^;]+)\);/)[1]}`);
+	for (const value of ['0', '0.0025', '0.005']) {
+		assert.equal(selection({ target: { value } }, 0.005), 0.005);
 	}
-	const description = new Function('enableZeroPercentCaret', `return ${form.match(/aria-describedby=\{([^}]+)\}/)[1]}`);
-	for (const enabled of [false, undefined, true]) {
-		assert.equal(description(enabled), enabled ? 'zero-interest-rate-note' : undefined);
-	}
-	assert.match(form, /className="swap__zero-rate-caret" aria-hidden="true"/);
-	assert.match(form, /0% interest rate positions/);
-	const disabledExpression = form.match(/disabled=\{(rate === 0[^\n]+)\}/)[1];
-	const disabled = new Function('rate', 'wallet', 'marketClosed', 'active', 'protocolError', 'unsafe', 'insufficientSpy', 'pending', 'chainReady', 'feeReady', 'chainState', 'openingQuote', `return ${disabledExpression}`);
-	for (const connected of [false, true]) {
-		assert.equal(disabled(0, { connected }, false, true, null, false, false, false, true, true, { isError: false }, { isError: false }), true);
-		assert.equal(disabled(0.005, { connected }, false, true, null, false, false, false, true, true, { isError: false }, { isError: false }), false);
-	}
-	const label = new Function('rate', 'usdgSelected', 'buttonLabel', `return ${form.match(/const submitLabel = (.*);/)[1]}`);
-	assert.match(label(0, false, 'Mint FUSD'), /coming soon/);
-	assert.match(label(0, true, 'Mint FUSD'), /coming soon/);
-	assert.equal(label(0.005, false, 'Mint FUSD'), 'Mint FUSD');
-	// Execute the actual early guard without providing a wallet: it must return before accessing one.
+	assert.equal(selection({ target: { value: '0.0075' } }, 0.005), 0.0075);
+	// Retain the defensive guard even though the slider no longer allows zero.
 	const guard = form.match(/async function openTrove\(\) \{([\s\S]*?)if \(!wallet.connected/)[1];
 	await new Function('rate', `return (async () => { ${guard} throw new Error('guard bypassed'); })()`)(0);
-	const selection = new Function('nextRate', 'rate', 'MIN_RATE', `return ${form.match(/setRate\((nextRate >[^;]+)\);/)[1]}`);
-	assert.equal(selection(0.0025, 0, 0.005), 0.005);
-	assert.equal(selection(0.0025, 0.005, 0.005), 0);
-	assert.equal(selection(0, 0.005, 0.005), 0);
-	assert.equal(selection(0.0075, 0.005, 0.005), 0.0075);
 });
 
 test('CSS clips vertical reel, finishes on FUSD, supports reduced motion and keyboard focus', () => {
