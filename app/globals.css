@@ -944,6 +944,9 @@ body:has([data-landing-hero]) .safety-mode-banner {
 }
 
 .site-header__row {
+	/* Equal side columns keep navigation centered as wallet controls change. */
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   width: min(100%, 1500px);
   max-width: none;
   min-height: 112px;
@@ -976,8 +979,8 @@ body:has([data-landing-hero]) .safety-mode-banner {
 }
 
 .site-nav {
-  justify-content: center;
-  gap: clamp(8px, 2vw, 34px);
+	justify-content: center;
+	gap: clamp(8px, 2vw, 34px);
 }
 
 .site-nav__link {
@@ -999,7 +1002,10 @@ body:has([data-landing-hero]) .safety-mode-banner {
 }
 
 .site-header__conn {
-  gap: 10px;
+	min-width: 0;
+	flex-wrap: wrap;
+	justify-content: flex-end;
+	gap: 10px;
 }
 
 .addr-chip,
@@ -3974,6 +3980,7 @@ input:focus-visible {
 
 @media (max-width: 760px) {
   .site-header__row {
+		display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
