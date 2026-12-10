@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import Script from 'next/script';
 import type { ReactNode } from 'react';
 import './globals.css';
 import { Providers } from '../components/Providers';
@@ -64,7 +63,6 @@ export default function RootLayout({
           <Footer />
         </Providers>
         <CookieConsent />
-		<Script src="/intercom.js" strategy="afterInteractive" />
       </body>
     </html>
   );

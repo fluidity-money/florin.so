@@ -1,15 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
-const source = read('public/intercom.js');
+const source = read('docs/_static/intercom.js');
 
-test('site loads the same Intercom integration as the docs after hydration', () => {
-	assert.equal(source, read('docs/_static/intercom.js'));
-	assert.match(read('app/layout.tsx'), /import Script from 'next\/script'/);
-	assert.match(read('app/layout.tsx'), /<Script src="\/intercom.js" strategy="afterInteractive" \/>/);
+test('Intercom is available only in the docs, not the site', () => {
+	assert.doesNotMatch(read('app/layout.tsx'), /intercom/i);
+	assert.equal(existsSync(new URL('../public/intercom.js', import.meta.url)), false);
+	assert.match(read('docs/conf.py'), /html_js_files = .*'intercom\.js'/);
 });
 
 test('loader configures the docs workspace and queues calls without duplicate scripts', () => {
