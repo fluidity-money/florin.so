@@ -604,7 +604,8 @@ export function OpenPositionForm({ initialMarkets, showNotes = true, collapsible
 					<span className="swap__pill"><Token symbol="SPY" size={18} /></span>
 				</div>
 				<span className="swap__usd">
-					${money(collateralUsd)} {wallet.connected && <>· wallet {money(walletBalance, 4)} SPY</>}
+					{spy > 0 && <>${money(collateralUsd)}</>}
+					{wallet.connected && <>{spy > 0 && ' · '}wallet {money(walletBalance, 4)} SPY</>}
 				</span>
 			</div>
 			<div className="swap__meta">
@@ -662,9 +663,9 @@ export function OpenPositionForm({ initialMarkets, showNotes = true, collapsible
 								<span>{quoteReady ? `At least ${formatUnits(outputWei, swap!.decimals)} USDG received` : 'USDG quote unavailable'}</span>
 								<span>{quoteReady ? `${formatUnits(borrowedWei, 18)} FUSD principal` : 'Debt and repayments are in FUSD'}</span>
 							</>
-						) : (
+						) : borrow > 0 ? (
 							<span className="swap__loan-usd" title={`$${money(borrow)}`}>${money(borrow)}</span>
-						)}
+						) : null}
 					</div>
 					<span className="swap__suggest" role={debtSuggestions.length > 0 ? 'group' : undefined} aria-label={debtSuggestions.length > 0 ? 'Suggested loan amounts' : undefined}>
 						{debtSuggestions.map(({ amount, risk }) => (
