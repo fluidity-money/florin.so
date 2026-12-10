@@ -94,7 +94,6 @@ export function Landing({ markets, initialSpyPrice }: { markets: FlorinMarkets; 
 				</div>
 				<div className={s.heroLinks}>
 					<a href={FAUCET} onClick={faucetClick('landing_hero')}>No SPY yet? Get 100 free testnet SPY ↗</a>
-					<a href="#calculators">See what you could earn ↓</a>
 				</div>
 				<a className={s.scrollCue} href="#stats" onClick={scrollDown}>
 					Scroll to learn more
