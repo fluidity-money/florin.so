@@ -7,6 +7,12 @@ const SORTED_WALK_PAGE = 1000n;
 
 type HintClient = Pick<PublicClient, 'readContract'>;
 
+// Keep these reads out of the client's multicall batching. Inside a multicall
+// a revert loses its RPC message, so the fallback check below can't recognise
+// it, and every batched call shares one 50M gas cap. viem's readContract
+// forwards `batch` to `call` but leaves it out of its parameter types.
+const UNBATCHED = { batch: false } as const;
+
 /** Resolve insertion hints without sampling an empty sorted-trove list. */
 export async function getFormOpeningHints(
 	client: HintClient,
@@ -47,6 +53,7 @@ async function findInsertPosition(client: HintClient, rateWei: bigint, hint: big
 		abi: sortedTrovesAbi,
 		functionName: 'findInsertPosition',
 		args: [rateWei, hint, hint],
+		...UNBATCHED,
 	});
 	return { upperHint, lowerHint };
 }
@@ -63,6 +70,7 @@ async function walkToInsertPosition(client: HintClient, rateWei: bigint) {
 			abi: multiTroveGetterAbi,
 			functionName: 'getDebtPerInterestRateAscending',
 			args: [0n, start, SORTED_WALK_PAGE],
+			...UNBATCHED,
 		});
 		if (page[0].interestRate >= rateWei) break;
 		below = start;
