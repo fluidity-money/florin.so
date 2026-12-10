@@ -21,7 +21,13 @@ import { LeverageField, MAX_LTV } from './leverage-field';
 import { useWallet } from './wallet/wallet';
 import { MarketClosedNotice } from './market-closed-notice';
 import { useMarketClosed } from '../lib/use-market-hours';
-import { isMarketClosedError, MARKET_CLOSED_EXPLANATION, MARKET_CLOSED_TITLE } from '../lib/transaction-error';
+import {
+	describeTransactionError,
+	isMarketClosedError,
+	MARKET_CLOSED_EXPLANATION,
+	MARKET_CLOSED_TITLE,
+	type TransactionFailureStage,
+} from '../lib/transaction-error';
 import Link from 'next/link';
 import { getFormOpeningHints } from '../lib/form-opening-hints';
 import { pendingPositions, positionsFromReceipt } from '../lib/pending-positions';
@@ -235,13 +241,20 @@ export function MultiplyForm({ initialMarkets }: { initialMarkets: FlorinMarkets
 		}
 		if (!active || invalidData || pending || unsafe || belowMinimumDebt || insufficientSpy || insufficientEth) return;
 
-		captureEvent('multiply_open_requested');
+		captureEvent('multiply_open_requested', { chain_id: ROBINHOOD_TESTNET_CHAIN_ID, wallet_kind: wallet.kind });
 		setError(null);
 		setTxHash(null);
 		setOpenedPosition(null);
+		let failureStage: TransactionFailureStage = 'switching';
+		let transactionHash: Hash | null = null;
+		function enterStage(next: Exclude<Stage, 'idle'>) {
+			failureStage = next;
+			setStage(next);
+		}
 		try {
-			setStage('switching');
+			enterStage('switching');
 			await ensureRobinhoodTestnet(wallet.provider);
+			failureStage = 'preparing';
 
 			// Verify the spender and exchange identities before asking for any approval.
 			const [{ balance, allowance, nativeBalance }, initialQuote, troveCount] = await Promise.all([
@@ -267,7 +280,7 @@ export function MultiplyForm({ initialMarkets }: { initialMarkets: FlorinMarkets
 
 			async function approveMultiplyDeposit() {
 				if (allowance < depositWei) {
-					setStage('approving');
+					enterStage('approving');
 					const approval = await publicClient.simulateContract({
 						account,
 						address: BORROW_CONTRACTS.spyToken,
@@ -276,8 +289,9 @@ export function MultiplyForm({ initialMarkets }: { initialMarkets: FlorinMarkets
 						args: [zapperAddress, depositWei],
 					});
 					const approvalHash = await walletClient.writeContract(approval.request);
+					transactionHash = approvalHash;
 					setTxHash(approvalHash);
-					setStage('confirming');
+					enterStage('confirming');
 					const receipt = await publicClient.waitForTransactionReceipt({ hash: approvalHash });
 					if (receipt.status !== 'success') throw new Error('The SPY approval transaction reverted.');
 				}
@@ -286,6 +300,7 @@ export function MultiplyForm({ initialMarkets }: { initialMarkets: FlorinMarkets
 			const { submittedBoldAmount, feeCeiling } = await refreshMultiplyTerms();
 
 			async function refreshMultiplyTerms() {
+				failureStage = 'preparing';
 				// Hints and wallet approval can take minutes: do not submit their old quote/fee/oracle.
 				const [freshQuote, oracleSimulation, freshWallet] = await Promise.all([
 					quoteMultiply(publicClient, exchangeAddress, BORROW_CONTRACTS, amounts.flashLoanAmount),
@@ -327,7 +342,7 @@ export function MultiplyForm({ initialMarkets }: { initialMarkets: FlorinMarkets
 				receiver: zeroAddress,
 			} as const;
 
-			setStage('opening');
+			enterStage('opening');
 			const simulation = await publicClient.simulateContract({
 				account,
 				address: zapperAddress,
@@ -337,8 +352,9 @@ export function MultiplyForm({ initialMarkets }: { initialMarkets: FlorinMarkets
 				value: LIQUIDATOR_COMPENSATION_WETH,
 			});
 			const hash = await walletClient.writeContract(simulation.request);
+			transactionHash = hash;
 			setTxHash(hash);
-			setStage('confirming');
+			enterStage('confirming');
 			let replacementInvalid = false;
 			const receipt = await publicClient.waitForTransactionReceipt({
 				hash,
@@ -353,9 +369,17 @@ export function MultiplyForm({ initialMarkets }: { initialMarkets: FlorinMarkets
 			setOpenedPosition(positionsFromReceipt(account, BORROW_CONTRACTS.troveManager, receipt)[0] ?? null);
 			await chainState.refetch();
 			setComplete(true);
-			captureEvent('multiply_open_succeeded');
+			captureEvent('multiply_open_succeeded', { chain_id: ROBINHOOD_TESTNET_CHAIN_ID, wallet_kind: wallet.kind });
 		} catch (cause) {
-			captureEvent('multiply_open_failed');
+			const description = describeTransactionError(cause, failureStage);
+			captureEvent('multiply_open_failed', {
+				failure_stage: description.stage,
+				error_title: description.title,
+				error_code: description.code,
+				chain_id: ROBINHOOD_TESTNET_CHAIN_ID,
+				wallet_kind: wallet.kind,
+				had_transaction: transactionHash !== null,
+			});
 			setError(errorMessage(cause));
 		} finally {
 			setStage('idle');
