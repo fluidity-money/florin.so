@@ -12,6 +12,7 @@ import {
 } from 'viem';
 import { robinhoodTestnet } from '@reown/appkit/networks';
 import { Button } from './ui';
+import { BORROW_PREFILL_EVENT, type BorrowPrefill } from './landing/scroll';
 import { Token, TokenIcon } from './token-icon';
 import { TokenSelect } from './token-select';
 import { LoanTokenToggle } from './loan-token-toggle';
@@ -234,6 +235,18 @@ export function OpenPositionForm({ initialMarkets, showNotes = true, collapsible
 	const collateralWei = useMemo(() => parseToken(spyStr), [spyStr]);
 
 	const rateWei = usdgSelected ? parseUnits(rate.toFixed(4), 18) : BigInt(Math.round(rate * 1e18));
+
+	// A landing call to action (the Earn calculator) can fill in the loan in FUSD.
+	useEffect(() => {
+		function prefill(event: Event) {
+			const { fusd } = (event as CustomEvent<BorrowPrefill>).detail;
+			if (stage !== 'idle') return;
+			setLoanToken('FUSD');
+			setDebtStr(fusd);
+		}
+		window.addEventListener(BORROW_PREFILL_EVENT, prefill);
+		return () => window.removeEventListener(BORROW_PREFILL_EVENT, prefill);
+	}, [stage]);
 
 	const queryClient = useQueryClient();
 	const { branchState, openingStateKey, openingState, openingQuote, stateReady, quoteReady, swap, outputWei, borrowedWei, amountError, swapError } = useOpeningPreview({ engaged, loanToken, debtStr, collateralWei, rateWei });
