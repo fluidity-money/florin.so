@@ -13,6 +13,6 @@ Higher leverage puts you closer to liquidation, so small price drops matter more
 .. raw:: html
 
 	<figure class="faq-anim">
-		<img class="faq-anim-light" src="../_static/images/faq/multiply-light.webp" width="499" height="679" alt="Entering 10 SPY and dragging the leverage from 2x to 3x" loading="lazy">
-		<img class="faq-anim-dark" src="../_static/images/faq/multiply-dark.webp" width="499" height="679" alt="Entering 10 SPY and dragging the leverage from 2x to 3x" loading="lazy">
+		<img class="faq-anim-light" src="../_static/images/faq/leverage-light.webp" width="499" height="679" alt="Entering 10 SPY and dragging the leverage from 2x to 3x" loading="lazy">
+		<img class="faq-anim-dark" src="../_static/images/faq/leverage-dark.webp" width="499" height="679" alt="Entering 10 SPY and dragging the leverage from 2x to 3x" loading="lazy">
 	</figure>
