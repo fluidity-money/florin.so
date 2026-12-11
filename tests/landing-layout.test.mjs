@@ -8,6 +8,12 @@ const landing = read('../components/landing/landing.tsx');
 const css = read('../components/landing/landing.module.css');
 const globals = read('../app/globals.css');
 
+test('oracle price and Max LTV stay on the same row on small screens', () => {
+	assert.match(read('../components/open-position-form.tsx'), /className="swap__meta swap__meta--oracle"/);
+	const mobile = globals.slice(globals.indexOf('@media (max-width: 540px)', globals.indexOf('.swap--borrow .swap__meta {')));
+	assert.match(mobile, /\.swap--borrow \.swap__meta--oracle \{\s*grid-template-columns: minmax\(0, 1fr\) max-content;\s*column-gap: 12px;\s*align-items: baseline;/);
+});
+
 test('landing layout and document-anchored painting do not change at hydration', () => {
 	assert.doesNotMatch(landing + css, /useLayoutEffect|hero-offset|style\.setProperty/);
 	assert.match(css, /min-height: calc\(100svh - var\(--landing-header-height\) - var\(--landing-top-space\)\)/);

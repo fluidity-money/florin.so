@@ -1,4 +1,4 @@
-\restrict M0v5oMzqwescD58CkyMT9lCbifghJLWwTf5M9mceTzMLeoePS2DOX0SjwHhM23r
+\restrict MjZB0bfhmwkY5KNsEliryliHS5T0gSLVpDb1JnkSKzaEitH5AydvcHWR6Leyjmf
 
 -- Dumped from database version 16.15 (Ubuntu 16.15-1.pgdg22.04+2)
 -- Dumped by pg_dump version 17.11 (Debian 17.11-0+deb13u1)
@@ -290,6 +290,125 @@ CREATE FUNCTION public.florin_support_transactions_details_1(p_address text, p_e
 		ON e.transaction_hash = m.transaction_hash AND e.block_hash = m.block_hash
 	GROUP BY m.transaction_hash, m.block_hash, m.block_number
 	ORDER BY m.block_number DESC, m.transaction_hash, m.block_hash;
+$$;
+
+
+--
+-- Name: swagyolo(public.hash, bigint); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.swagyolo(p_hash public.hash, p_timestamp bigint) RETURNS void
+    LANGUAGE sql
+    AS $$
+	SELECT swagyolo(p_hash, to_timestamp(p_timestamp::double precision) AT TIME ZONE 'UTC');
+$$;
+
+
+--
+-- Name: swagyolo(public.hash, timestamp without time zone); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.swagyolo(p_hash public.hash, p_timestamp timestamp without time zone) RETURNS void
+    LANGUAGE plpgsql
+    AS $$
+BEGIN
+	IF p_hash IS NULL OR p_timestamp IS NULL THEN
+		RAISE EXCEPTION 'hash and timestamp must not be NULL';
+	END IF;
+
+	UPDATE liquity_events_active_pool_address_added SET block_timestamp = p_timestamp WHERE block_hash = p_hash;
+	UPDATE liquity_events_active_pool_address_changed SET block_timestamp = p_timestamp WHERE block_hash = p_hash;
+	UPDATE liquity_events_active_pool_bold_debt_updated SET block_timestamp = p_timestamp WHERE block_hash = p_hash;
+	UPDATE liquity_events_active_pool_coll_balance_updated SET block_timestamp = p_timestamp WHERE block_hash = p_hash;
+	UPDATE liquity_events_add_manager_updated SET block_timestamp = p_timestamp WHERE block_hash = p_hash;
+	UPDATE liquity_events_b_updated SET block_timestamp = p_timestamp WHERE block_hash = p_hash;
+	UPDATE liquity_events_base_rate_updated SET block_timestamp = p_timestamp WHERE block_hash = p_hash;
+	UPDATE liquity_events_batch_updated SET block_timestamp = p_timestamp WHERE block_hash = p_hash;
+	UPDATE liquity_events_batched_trove_updated SET block_timestamp = p_timestamp WHERE block_hash = p_hash;
+	UPDATE liquity_events_bold_token_address_changed SET block_timestamp = p_timestamp WHERE block_hash = p_hash;
+	UPDATE liquity_events_bold_token_approval SET block_timestamp = p_timestamp WHERE block_hash = p_hash;
+	UPDATE liquity_events_bold_token_transfer SET block_timestamp = p_timestamp WHERE block_hash = p_hash;
+	UPDATE liquity_events_borrower_operations_address_added SET block_timestamp = p_timestamp WHERE block_hash = p_hash;
+	UPDATE liquity_events_borrower_operations_address_changed SET block_timestamp = p_timestamp WHERE block_hash = p_hash;
+	UPDATE liquity_events_coll_balance_updated SET block_timestamp = p_timestamp WHERE block_hash = p_hash;
+	UPDATE liquity_events_coll_sent SET block_timestamp = p_timestamp WHERE block_hash = p_hash;
+	UPDATE liquity_events_coll_surplus_pool_address_changed SET block_timestamp = p_timestamp WHERE block_hash = p_hash;
+	UPDATE liquity_events_coll_token_address_changed SET block_timestamp = p_timestamp WHERE block_hash = p_hash;
+	UPDATE liquity_events_collateral_registry_address_changed SET block_timestamp = p_timestamp WHERE block_hash = p_hash;
+	UPDATE liquity_events_default_pool_address_changed SET block_timestamp = p_timestamp WHERE block_hash = p_hash;
+	UPDATE liquity_events_default_pool_bold_debt_updated SET block_timestamp = p_timestamp WHERE block_hash = p_hash;
+	UPDATE liquity_events_default_pool_coll_balance_updated SET block_timestamp = p_timestamp WHERE block_hash = p_hash;
+	UPDATE liquity_events_deposit_operation SET block_timestamp = p_timestamp WHERE block_hash = p_hash;
+	UPDATE liquity_events_deposit_updated SET block_timestamp = p_timestamp WHERE block_hash = p_hash;
+	UPDATE liquity_events_gas_pool_address_changed SET block_timestamp = p_timestamp WHERE block_hash = p_hash;
+	UPDATE liquity_events_hint_helpers_address_changed SET block_timestamp = p_timestamp WHERE block_hash = p_hash;
+	UPDATE liquity_events_interest_router_address_changed SET block_timestamp = p_timestamp WHERE block_hash = p_hash;
+	UPDATE liquity_events_last_good_price_updated SET block_timestamp = p_timestamp WHERE block_hash = p_hash;
+	UPDATE liquity_events_last_fee_op_time_updated SET block_timestamp = p_timestamp WHERE block_hash = p_hash;
+	UPDATE liquity_events_liquidation SET block_timestamp = p_timestamp WHERE block_hash = p_hash;
+	UPDATE liquity_events_metadata_nft_address_changed SET block_timestamp = p_timestamp WHERE block_hash = p_hash;
+	UPDATE liquity_events_multi_trove_getter_address_changed SET block_timestamp = p_timestamp WHERE block_hash = p_hash;
+	UPDATE liquity_events_ownership_transferred SET block_timestamp = p_timestamp WHERE block_hash = p_hash;
+	UPDATE liquity_events_p_updated SET block_timestamp = p_timestamp WHERE block_hash = p_hash;
+	UPDATE liquity_events_price_feed_address_changed SET block_timestamp = p_timestamp WHERE block_hash = p_hash;
+	UPDATE liquity_events_redemption SET block_timestamp = p_timestamp WHERE block_hash = p_hash;
+	UPDATE liquity_events_redemption_fee_paid_to_trove SET block_timestamp = p_timestamp WHERE block_hash = p_hash;
+	UPDATE liquity_events_remove_manager_and_receiver_updated SET block_timestamp = p_timestamp WHERE block_hash = p_hash;
+	UPDATE liquity_events_s_updated SET block_timestamp = p_timestamp WHERE block_hash = p_hash;
+	UPDATE liquity_events_scale_updated SET block_timestamp = p_timestamp WHERE block_hash = p_hash;
+	UPDATE liquity_events_shut_down_from_oracle_failure SET block_timestamp = p_timestamp WHERE block_hash = p_hash;
+	UPDATE liquity_events_sorted_troves_address_changed SET block_timestamp = p_timestamp WHERE block_hash = p_hash;
+	UPDATE liquity_events_stability_pool_address_added SET block_timestamp = p_timestamp WHERE block_hash = p_hash;
+	UPDATE liquity_events_stability_pool_address_changed SET block_timestamp = p_timestamp WHERE block_hash = p_hash;
+	UPDATE liquity_events_stability_pool_bold_balance_updated SET block_timestamp = p_timestamp WHERE block_hash = p_hash;
+	UPDATE liquity_events_stability_pool_coll_balance_updated SET block_timestamp = p_timestamp WHERE block_hash = p_hash;
+	UPDATE liquity_events_trove_manager_address_added SET block_timestamp = p_timestamp WHERE block_hash = p_hash;
+	UPDATE liquity_events_trove_manager_address_changed SET block_timestamp = p_timestamp WHERE block_hash = p_hash;
+	UPDATE liquity_events_trove_nft_address_changed SET block_timestamp = p_timestamp WHERE block_hash = p_hash;
+	UPDATE liquity_events_trove_nft_approval SET block_timestamp = p_timestamp WHERE block_hash = p_hash;
+	UPDATE liquity_events_trove_nft_approval_for_all SET block_timestamp = p_timestamp WHERE block_hash = p_hash;
+	UPDATE liquity_events_trove_nft_transfer SET block_timestamp = p_timestamp WHERE block_hash = p_hash;
+	UPDATE liquity_events_trove_operation SET block_timestamp = p_timestamp WHERE block_hash = p_hash;
+	UPDATE liquity_events_trove_updated SET block_timestamp = p_timestamp WHERE block_hash = p_hash;
+	UPDATE liquity_events_weth_address_changed SET block_timestamp = p_timestamp WHERE block_hash = p_hash;
+	UPDATE liquity_events_operation_queued SET block_timestamp = p_timestamp WHERE block_hash = p_hash;
+	UPDATE liquity_events_operation_executed SET block_timestamp = p_timestamp WHERE block_hash = p_hash;
+	UPDATE liquity_events_operation_cancelled SET block_timestamp = p_timestamp WHERE block_hash = p_hash;
+	UPDATE liquity_events_storage_wiped SET block_timestamp = p_timestamp WHERE block_hash = p_hash;
+	UPDATE liquity_events_upgraded SET block_timestamp = p_timestamp WHERE block_hash = p_hash;
+	UPDATE yearn_events_deposit SET block_timestamp = p_timestamp WHERE block_hash = p_hash;
+	UPDATE yearn_events_withdraw SET block_timestamp = p_timestamp WHERE block_hash = p_hash;
+	UPDATE yearn_events_transfer SET block_timestamp = p_timestamp WHERE block_hash = p_hash;
+	UPDATE yearn_events_approval SET block_timestamp = p_timestamp WHERE block_hash = p_hash;
+	UPDATE yearn_events_strategy_changed SET block_timestamp = p_timestamp WHERE block_hash = p_hash;
+	UPDATE yearn_events_strategy_reported SET block_timestamp = p_timestamp WHERE block_hash = p_hash;
+	UPDATE yearn_events_debt_updated SET block_timestamp = p_timestamp WHERE block_hash = p_hash;
+	UPDATE yearn_events_role_set SET block_timestamp = p_timestamp WHERE block_hash = p_hash;
+	UPDATE yearn_events_update_future_role_manager SET block_timestamp = p_timestamp WHERE block_hash = p_hash;
+	UPDATE yearn_events_update_role_manager SET block_timestamp = p_timestamp WHERE block_hash = p_hash;
+	UPDATE yearn_events_update_accountant SET block_timestamp = p_timestamp WHERE block_hash = p_hash;
+	UPDATE yearn_events_update_deposit_hook SET block_timestamp = p_timestamp WHERE block_hash = p_hash;
+	UPDATE yearn_events_update_withdraw_hook SET block_timestamp = p_timestamp WHERE block_hash = p_hash;
+	UPDATE yearn_events_update_transfer_hook SET block_timestamp = p_timestamp WHERE block_hash = p_hash;
+	UPDATE yearn_events_update_default_queue SET block_timestamp = p_timestamp WHERE block_hash = p_hash;
+	UPDATE yearn_events_update_use_default_queue SET block_timestamp = p_timestamp WHERE block_hash = p_hash;
+	UPDATE yearn_events_update_auto_allocate SET block_timestamp = p_timestamp WHERE block_hash = p_hash;
+	UPDATE yearn_events_update_paused SET block_timestamp = p_timestamp WHERE block_hash = p_hash;
+	UPDATE yearn_events_updated_max_debt_for_strategy SET block_timestamp = p_timestamp WHERE block_hash = p_hash;
+	UPDATE yearn_events_update_deposit_limit SET block_timestamp = p_timestamp WHERE block_hash = p_hash;
+	UPDATE yearn_events_update_minimum_total_idle SET block_timestamp = p_timestamp WHERE block_hash = p_hash;
+	UPDATE yearn_events_update_profit_max_unlock_time SET block_timestamp = p_timestamp WHERE block_hash = p_hash;
+	UPDATE yearn_events_debt_purchased SET block_timestamp = p_timestamp WHERE block_hash = p_hash;
+	UPDATE yearn_events_shutdown SET block_timestamp = p_timestamp WHERE block_hash = p_hash;
+	UPDATE yearn_events_new_vault SET block_timestamp = p_timestamp WHERE block_hash = p_hash;
+	UPDATE yearn_events_update_protocol_fee_bps SET block_timestamp = p_timestamp WHERE block_hash = p_hash;
+	UPDATE yearn_events_update_protocol_fee_recipient SET block_timestamp = p_timestamp WHERE block_hash = p_hash;
+	UPDATE yearn_events_update_custom_protocol_fee SET block_timestamp = p_timestamp WHERE block_hash = p_hash;
+	UPDATE yearn_events_removed_custom_protocol_fee SET block_timestamp = p_timestamp WHERE block_hash = p_hash;
+	UPDATE yearn_events_factory_shutdown SET block_timestamp = p_timestamp WHERE block_hash = p_hash;
+	UPDATE yearn_events_governance_transferred SET block_timestamp = p_timestamp WHERE block_hash = p_hash;
+	UPDATE yearn_events_update_pending_governance SET block_timestamp = p_timestamp WHERE block_hash = p_hash;
+END;
 $$;
 
 
@@ -605,7 +724,8 @@ CREATE TABLE public.liquity_events_active_pool_coll_balance_updated (
     transaction_hash public.hash NOT NULL,
     block_number integer NOT NULL,
     emitter_addr public.address NOT NULL,
-    coll_balance public.hugeint NOT NULL
+    coll_balance public.hugeint NOT NULL,
+    block_timestamp timestamp without time zone
 );
 
 
@@ -620,7 +740,8 @@ CREATE TABLE public.liquity_events_default_pool_coll_balance_updated (
     transaction_hash public.hash NOT NULL,
     block_number integer NOT NULL,
     emitter_addr public.address NOT NULL,
-    coll_balance public.hugeint NOT NULL
+    coll_balance public.hugeint NOT NULL,
+    block_timestamp timestamp without time zone
 );
 
 
@@ -697,7 +818,8 @@ CREATE TABLE public.liquity_events_bold_token_address_changed (
     transaction_hash public.hash NOT NULL,
     block_number integer NOT NULL,
     emitter_addr public.address NOT NULL,
-    new_bold_token_address public.address NOT NULL
+    new_bold_token_address public.address NOT NULL,
+    block_timestamp timestamp without time zone
 );
 
 
@@ -714,7 +836,8 @@ CREATE TABLE public.liquity_events_bold_token_transfer (
     emitter_addr public.address NOT NULL,
     from_address public.address NOT NULL,
     to_address public.address NOT NULL,
-    value public.hugeint NOT NULL
+    value public.hugeint NOT NULL,
+    block_timestamp timestamp without time zone
 );
 
 
@@ -823,7 +946,8 @@ CREATE TABLE public.liquity_events_batch_updated (
     annual_interest_rate public.hugeint NOT NULL,
     annual_management_fee public.hugeint NOT NULL,
     total_debt_shares public.hugeint NOT NULL,
-    debt_increase_from_upfront_fee public.hugeint NOT NULL
+    debt_increase_from_upfront_fee public.hugeint NOT NULL,
+    block_timestamp timestamp without time zone
 );
 
 
@@ -844,7 +968,8 @@ CREATE TABLE public.liquity_events_batched_trove_updated (
     coll public.hugeint NOT NULL,
     stake public.hugeint NOT NULL,
     snapshot_of_total_coll_redist public.hugeint NOT NULL,
-    snapshot_of_total_debt_redist public.hugeint NOT NULL
+    snapshot_of_total_debt_redist public.hugeint NOT NULL,
+    block_timestamp timestamp without time zone
 );
 
 
@@ -859,7 +984,8 @@ CREATE TABLE public.liquity_events_trove_nft_address_changed (
     transaction_hash public.hash NOT NULL,
     block_number integer NOT NULL,
     emitter_addr public.address NOT NULL,
-    new_trove_nft_address public.address NOT NULL
+    new_trove_nft_address public.address NOT NULL,
+    block_timestamp timestamp without time zone
 );
 
 
@@ -876,7 +1002,8 @@ CREATE TABLE public.liquity_events_trove_nft_transfer (
     emitter_addr public.address NOT NULL,
     from_address public.address NOT NULL,
     to_address public.address NOT NULL,
-    token_id public.hugeint NOT NULL
+    token_id public.hugeint NOT NULL,
+    block_timestamp timestamp without time zone
 );
 
 
@@ -898,7 +1025,8 @@ CREATE TABLE public.liquity_events_trove_operation (
     debt_increase_from_upfront_fee public.hugeint NOT NULL,
     debt_change_from_operation public.hugeint NOT NULL,
     coll_increase_from_redist public.hugeint NOT NULL,
-    coll_change_from_operation public.hugeint NOT NULL
+    coll_change_from_operation public.hugeint NOT NULL,
+    block_timestamp timestamp without time zone
 );
 
 
@@ -919,7 +1047,8 @@ CREATE TABLE public.liquity_events_trove_updated (
     stake public.hugeint NOT NULL,
     annual_interest_rate public.hugeint NOT NULL,
     snapshot_of_total_coll_redist public.hugeint NOT NULL,
-    snapshot_of_total_debt_redist public.hugeint NOT NULL
+    snapshot_of_total_debt_redist public.hugeint NOT NULL,
+    block_timestamp timestamp without time zone
 );
 
 
@@ -1023,6 +1152,115 @@ CREATE VIEW public.florin_outstanding_positions_1 AS
 
 
 --
+-- Name: florin_outstanding_positions_2; Type: VIEW; Schema: public; Owner: -
+--
+
+CREATE VIEW public.florin_outstanding_positions_2 AS
+ WITH latest_operation AS (
+         SELECT DISTINCT ON (liquity_events_trove_operation.emitter_addr, liquity_events_trove_operation.trove_id) liquity_events_trove_operation.id,
+            liquity_events_trove_operation.block_hash,
+            liquity_events_trove_operation.transaction_hash,
+            liquity_events_trove_operation.block_number,
+            liquity_events_trove_operation.block_timestamp,
+            liquity_events_trove_operation.emitter_addr,
+            liquity_events_trove_operation.trove_id,
+            liquity_events_trove_operation.operation,
+            liquity_events_trove_operation.annual_interest_rate
+           FROM public.liquity_events_trove_operation
+          ORDER BY liquity_events_trove_operation.emitter_addr, liquity_events_trove_operation.trove_id, liquity_events_trove_operation.block_number DESC, liquity_events_trove_operation.id DESC
+        ), latest_mode_change AS (
+         SELECT DISTINCT ON (liquity_events_trove_operation.emitter_addr, liquity_events_trove_operation.trove_id) liquity_events_trove_operation.emitter_addr,
+            liquity_events_trove_operation.trove_id,
+            liquity_events_trove_operation.operation
+           FROM public.liquity_events_trove_operation
+          WHERE (liquity_events_trove_operation.operation = ANY (ARRAY[0, 1, 5, 7, 8, 9]))
+          ORDER BY liquity_events_trove_operation.emitter_addr, liquity_events_trove_operation.trove_id, liquity_events_trove_operation.block_number DESC, liquity_events_trove_operation.id DESC
+        ), latest_batch AS (
+         SELECT DISTINCT ON (liquity_events_batch_updated.emitter_addr, liquity_events_batch_updated.interest_batch_manager) liquity_events_batch_updated.emitter_addr,
+            liquity_events_batch_updated.interest_batch_manager,
+            liquity_events_batch_updated.debt,
+            liquity_events_batch_updated.annual_interest_rate,
+            liquity_events_batch_updated.total_debt_shares,
+            liquity_events_batch_updated.block_number,
+            liquity_events_batch_updated.block_timestamp
+           FROM public.liquity_events_batch_updated
+          ORDER BY liquity_events_batch_updated.emitter_addr, liquity_events_batch_updated.interest_batch_manager, liquity_events_batch_updated.block_number DESC, liquity_events_batch_updated.id DESC
+        ), latest_batched_trove AS (
+         SELECT DISTINCT ON (liquity_events_batched_trove_updated.emitter_addr, liquity_events_batched_trove_updated.trove_id) liquity_events_batched_trove_updated.emitter_addr,
+            liquity_events_batched_trove_updated.trove_id,
+            liquity_events_batched_trove_updated.interest_batch_manager,
+            liquity_events_batched_trove_updated.batch_debt_shares
+           FROM public.liquity_events_batched_trove_updated
+          ORDER BY liquity_events_batched_trove_updated.emitter_addr, liquity_events_batched_trove_updated.trove_id, liquity_events_batched_trove_updated.block_number DESC, liquity_events_batched_trove_updated.id DESC
+        ), latest_trove_nft AS (
+         SELECT DISTINCT ON (liquity_events_trove_nft_address_changed.emitter_addr) liquity_events_trove_nft_address_changed.emitter_addr AS trove_manager,
+            liquity_events_trove_nft_address_changed.new_trove_nft_address AS trove_nft
+           FROM public.liquity_events_trove_nft_address_changed
+          ORDER BY liquity_events_trove_nft_address_changed.emitter_addr, liquity_events_trove_nft_address_changed.block_number DESC, liquity_events_trove_nft_address_changed.id DESC
+        ), latest_owner AS (
+         SELECT DISTINCT ON (liquity_events_trove_nft_transfer.emitter_addr, liquity_events_trove_nft_transfer.token_id) liquity_events_trove_nft_transfer.emitter_addr AS trove_nft,
+            liquity_events_trove_nft_transfer.token_id,
+            liquity_events_trove_nft_transfer.to_address AS owner
+           FROM public.liquity_events_trove_nft_transfer
+          ORDER BY liquity_events_trove_nft_transfer.emitter_addr, liquity_events_trove_nft_transfer.token_id, liquity_events_trove_nft_transfer.block_number DESC, liquity_events_trove_nft_transfer.id DESC
+        ), positions AS (
+         SELECT o.block_hash,
+            o.transaction_hash,
+            o.block_number,
+            o.emitter_addr AS trove_manager,
+            o.trove_id,
+            owner.owner,
+                CASE
+                    WHEN ((mode.operation = ANY (ARRAY[7, 8])) AND (b.trove_id IS NOT NULL)) THEN trunc((((batch.debt)::numeric * (b.batch_debt_shares)::numeric) / NULLIF((batch.total_debt_shares)::numeric, (0)::numeric)))
+                    ELSE (t.debt)::numeric
+                END AS debt,
+            COALESCE(t.coll, b.coll) AS coll,
+            COALESCE(t.stake, b.stake) AS stake,
+                CASE
+                    WHEN (mode.operation = ANY (ARRAY[7, 8])) THEN batch.annual_interest_rate
+                    ELSE COALESCE(t.annual_interest_rate, o.annual_interest_rate)
+                END AS annual_interest_rate,
+            COALESCE(t.snapshot_of_total_coll_redist, b.snapshot_of_total_coll_redist) AS snapshot_of_total_coll_redist,
+            COALESCE(t.snapshot_of_total_debt_redist, b.snapshot_of_total_debt_redist) AS snapshot_of_total_debt_redist,
+                CASE
+                    WHEN (mode.operation = ANY (ARRAY[7, 8])) THEN (batched.interest_batch_manager)::bpchar
+                    ELSE NULL::bpchar
+                END AS interest_batch_manager,
+                CASE
+                    WHEN ((mode.operation = ANY (ARRAY[7, 8])) AND (batch.block_number > o.block_number)) THEN batch.block_timestamp
+                    ELSE o.block_timestamp
+                END AS updated_at,
+            o.block_timestamp
+           FROM (((((((latest_operation o
+             JOIN latest_mode_change mode ON ((((mode.emitter_addr)::bpchar = (o.emitter_addr)::bpchar) AND ((mode.trove_id)::numeric = (o.trove_id)::numeric))))
+             LEFT JOIN public.liquity_events_trove_updated t ON ((((t.emitter_addr)::bpchar = (o.emitter_addr)::bpchar) AND ((t.trove_id)::numeric = (o.trove_id)::numeric) AND ((t.transaction_hash)::bpchar = (o.transaction_hash)::bpchar))))
+             LEFT JOIN public.liquity_events_batched_trove_updated b ON ((((b.emitter_addr)::bpchar = (o.emitter_addr)::bpchar) AND ((b.trove_id)::numeric = (o.trove_id)::numeric) AND ((b.transaction_hash)::bpchar = (o.transaction_hash)::bpchar))))
+             LEFT JOIN latest_batched_trove batched ON ((((batched.emitter_addr)::bpchar = (o.emitter_addr)::bpchar) AND ((batched.trove_id)::numeric = (o.trove_id)::numeric))))
+             LEFT JOIN latest_batch batch ON ((((batch.emitter_addr)::bpchar = (batched.emitter_addr)::bpchar) AND ((batch.interest_batch_manager)::bpchar = (batched.interest_batch_manager)::bpchar))))
+             LEFT JOIN latest_trove_nft nft ON (((nft.trove_manager)::bpchar = (o.emitter_addr)::bpchar)))
+             LEFT JOIN latest_owner owner ON ((((owner.trove_nft)::bpchar = (nft.trove_nft)::bpchar) AND ((owner.token_id)::numeric = (o.trove_id)::numeric))))
+          WHERE (o.operation <> ALL (ARRAY[1, 5]))
+        )
+ SELECT block_hash,
+    transaction_hash,
+    block_number,
+    trove_manager,
+    trove_id,
+    owner,
+    debt,
+    coll,
+    stake,
+    annual_interest_rate,
+    snapshot_of_total_coll_redist,
+    snapshot_of_total_debt_redist,
+    interest_batch_manager,
+    updated_at,
+    block_timestamp
+   FROM positions
+  WHERE ((debt > (0)::numeric) AND ((coll)::numeric > (0)::numeric));
+
+
+--
 -- Name: florin_questions_and_answers_question_1; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -1065,7 +1303,8 @@ CREATE TABLE public.liquity_events_stability_pool_bold_balance_updated (
     transaction_hash public.hash NOT NULL,
     block_number integer NOT NULL,
     emitter_addr public.address NOT NULL,
-    new_balance public.hugeint NOT NULL
+    new_balance public.hugeint NOT NULL,
+    block_timestamp timestamp without time zone
 );
 
 
@@ -1095,7 +1334,8 @@ CREATE TABLE public.liquity_events_active_pool_address_added (
     transaction_hash public.hash NOT NULL,
     block_number integer NOT NULL,
     emitter_addr public.address NOT NULL,
-    new_active_pool_address public.address NOT NULL
+    new_active_pool_address public.address NOT NULL,
+    block_timestamp timestamp without time zone
 );
 
 
@@ -1110,7 +1350,8 @@ CREATE TABLE public.liquity_events_active_pool_address_changed (
     transaction_hash public.hash NOT NULL,
     block_number integer NOT NULL,
     emitter_addr public.address NOT NULL,
-    new_active_pool_address public.address NOT NULL
+    new_active_pool_address public.address NOT NULL,
+    block_timestamp timestamp without time zone
 );
 
 
@@ -1125,7 +1366,8 @@ CREATE TABLE public.liquity_events_active_pool_bold_debt_updated (
     transaction_hash public.hash NOT NULL,
     block_number integer NOT NULL,
     emitter_addr public.address NOT NULL,
-    recorded_debt_sum public.hugeint NOT NULL
+    recorded_debt_sum public.hugeint NOT NULL,
+    block_timestamp timestamp without time zone
 );
 
 
@@ -1141,7 +1383,8 @@ CREATE TABLE public.liquity_events_add_manager_updated (
     block_number integer NOT NULL,
     emitter_addr public.address NOT NULL,
     trove_id public.hugeint NOT NULL,
-    new_add_manager public.address NOT NULL
+    new_add_manager public.address NOT NULL,
+    block_timestamp timestamp without time zone
 );
 
 
@@ -1157,7 +1400,8 @@ CREATE TABLE public.liquity_events_b_updated (
     block_number integer NOT NULL,
     emitter_addr public.address NOT NULL,
     b public.hugeint NOT NULL,
-    scale public.hugeint NOT NULL
+    scale public.hugeint NOT NULL,
+    block_timestamp timestamp without time zone
 );
 
 
@@ -1172,7 +1416,8 @@ CREATE TABLE public.liquity_events_base_rate_updated (
     transaction_hash public.hash NOT NULL,
     block_number integer NOT NULL,
     emitter_addr public.address NOT NULL,
-    base_rate public.hugeint NOT NULL
+    base_rate public.hugeint NOT NULL,
+    block_timestamp timestamp without time zone
 );
 
 
@@ -1189,7 +1434,8 @@ CREATE TABLE public.liquity_events_bold_token_approval (
     emitter_addr public.address NOT NULL,
     owner public.address NOT NULL,
     spender public.address NOT NULL,
-    value public.hugeint NOT NULL
+    value public.hugeint NOT NULL,
+    block_timestamp timestamp without time zone
 );
 
 
@@ -1204,7 +1450,8 @@ CREATE TABLE public.liquity_events_borrower_operations_address_added (
     transaction_hash public.hash NOT NULL,
     block_number integer NOT NULL,
     emitter_addr public.address NOT NULL,
-    new_borrower_operations_address public.address NOT NULL
+    new_borrower_operations_address public.address NOT NULL,
+    block_timestamp timestamp without time zone
 );
 
 
@@ -1219,7 +1466,8 @@ CREATE TABLE public.liquity_events_borrower_operations_address_changed (
     transaction_hash public.hash NOT NULL,
     block_number integer NOT NULL,
     emitter_addr public.address NOT NULL,
-    new_borrower_operations_address public.address NOT NULL
+    new_borrower_operations_address public.address NOT NULL,
+    block_timestamp timestamp without time zone
 );
 
 
@@ -1235,7 +1483,8 @@ CREATE TABLE public.liquity_events_coll_balance_updated (
     block_number integer NOT NULL,
     emitter_addr public.address NOT NULL,
     account public.address NOT NULL,
-    new_balance public.hugeint NOT NULL
+    new_balance public.hugeint NOT NULL,
+    block_timestamp timestamp without time zone
 );
 
 
@@ -1251,7 +1500,8 @@ CREATE TABLE public.liquity_events_coll_sent (
     block_number integer NOT NULL,
     emitter_addr public.address NOT NULL,
     to_address public.address NOT NULL,
-    amount public.hugeint NOT NULL
+    amount public.hugeint NOT NULL,
+    block_timestamp timestamp without time zone
 );
 
 
@@ -1266,7 +1516,8 @@ CREATE TABLE public.liquity_events_coll_surplus_pool_address_changed (
     transaction_hash public.hash NOT NULL,
     block_number integer NOT NULL,
     emitter_addr public.address NOT NULL,
-    coll_surplus_pool_address public.address NOT NULL
+    coll_surplus_pool_address public.address NOT NULL,
+    block_timestamp timestamp without time zone
 );
 
 
@@ -1281,7 +1532,8 @@ CREATE TABLE public.liquity_events_coll_token_address_changed (
     transaction_hash public.hash NOT NULL,
     block_number integer NOT NULL,
     emitter_addr public.address NOT NULL,
-    new_coll_token_address public.address NOT NULL
+    new_coll_token_address public.address NOT NULL,
+    block_timestamp timestamp without time zone
 );
 
 
@@ -1296,7 +1548,8 @@ CREATE TABLE public.liquity_events_collateral_registry_address_changed (
     transaction_hash public.hash NOT NULL,
     block_number integer NOT NULL,
     emitter_addr public.address NOT NULL,
-    collateral_registry_address public.address NOT NULL
+    collateral_registry_address public.address NOT NULL,
+    block_timestamp timestamp without time zone
 );
 
 
@@ -1311,7 +1564,8 @@ CREATE TABLE public.liquity_events_default_pool_address_changed (
     transaction_hash public.hash NOT NULL,
     block_number integer NOT NULL,
     emitter_addr public.address NOT NULL,
-    new_default_pool_address public.address NOT NULL
+    new_default_pool_address public.address NOT NULL,
+    block_timestamp timestamp without time zone
 );
 
 
@@ -1326,7 +1580,8 @@ CREATE TABLE public.liquity_events_default_pool_bold_debt_updated (
     transaction_hash public.hash NOT NULL,
     block_number integer NOT NULL,
     emitter_addr public.address NOT NULL,
-    bold_debt public.hugeint NOT NULL
+    bold_debt public.hugeint NOT NULL,
+    block_timestamp timestamp without time zone
 );
 
 
@@ -1348,7 +1603,8 @@ CREATE TABLE public.liquity_events_deposit_operation (
     yield_gain_since_last_operation public.hugeint NOT NULL,
     yield_gain_claimed public.hugeint NOT NULL,
     eth_gain_since_last_operation public.hugeint NOT NULL,
-    eth_gain_claimed public.hugeint NOT NULL
+    eth_gain_claimed public.hugeint NOT NULL,
+    block_timestamp timestamp without time zone
 );
 
 
@@ -1369,7 +1625,8 @@ CREATE TABLE public.liquity_events_deposit_updated (
     snapshot_p public.hugeint NOT NULL,
     snapshot_s public.hugeint NOT NULL,
     snapshot_b public.hugeint NOT NULL,
-    snapshot_scale public.hugeint NOT NULL
+    snapshot_scale public.hugeint NOT NULL,
+    block_timestamp timestamp without time zone
 );
 
 
@@ -1384,7 +1641,8 @@ CREATE TABLE public.liquity_events_gas_pool_address_changed (
     transaction_hash public.hash NOT NULL,
     block_number integer NOT NULL,
     emitter_addr public.address NOT NULL,
-    gas_pool_address public.address NOT NULL
+    gas_pool_address public.address NOT NULL,
+    block_timestamp timestamp without time zone
 );
 
 
@@ -1399,7 +1657,8 @@ CREATE TABLE public.liquity_events_hint_helpers_address_changed (
     transaction_hash public.hash NOT NULL,
     block_number integer NOT NULL,
     emitter_addr public.address NOT NULL,
-    hint_helpers_address public.address NOT NULL
+    hint_helpers_address public.address NOT NULL,
+    block_timestamp timestamp without time zone
 );
 
 
@@ -1414,7 +1673,8 @@ CREATE TABLE public.liquity_events_interest_router_address_changed (
     transaction_hash public.hash NOT NULL,
     block_number integer NOT NULL,
     emitter_addr public.address NOT NULL,
-    interest_router_address public.address NOT NULL
+    interest_router_address public.address NOT NULL,
+    block_timestamp timestamp without time zone
 );
 
 
@@ -1429,7 +1689,8 @@ CREATE TABLE public.liquity_events_last_fee_op_time_updated (
     transaction_hash public.hash NOT NULL,
     block_number integer NOT NULL,
     emitter_addr public.address NOT NULL,
-    last_fee_op_time public.hugeint NOT NULL
+    last_fee_op_time public.hugeint NOT NULL,
+    block_timestamp timestamp without time zone
 );
 
 
@@ -1444,7 +1705,8 @@ CREATE TABLE public.liquity_events_last_good_price_updated (
     transaction_hash public.hash NOT NULL,
     block_number integer NOT NULL,
     emitter_addr public.address NOT NULL,
-    last_good_price public.hugeint NOT NULL
+    last_good_price public.hugeint NOT NULL,
+    block_timestamp timestamp without time zone
 );
 
 
@@ -1468,7 +1730,8 @@ CREATE TABLE public.liquity_events_liquidation (
     coll_surplus public.hugeint NOT NULL,
     l_eth public.hugeint NOT NULL,
     l_bold_debt public.hugeint NOT NULL,
-    price public.hugeint NOT NULL
+    price public.hugeint NOT NULL,
+    block_timestamp timestamp without time zone
 );
 
 
@@ -1483,7 +1746,8 @@ CREATE TABLE public.liquity_events_metadata_nft_address_changed (
     transaction_hash public.hash NOT NULL,
     block_number integer NOT NULL,
     emitter_addr public.address NOT NULL,
-    metadata_nft_address public.address NOT NULL
+    metadata_nft_address public.address NOT NULL,
+    block_timestamp timestamp without time zone
 );
 
 
@@ -1498,7 +1762,8 @@ CREATE TABLE public.liquity_events_multi_trove_getter_address_changed (
     transaction_hash public.hash NOT NULL,
     block_number integer NOT NULL,
     emitter_addr public.address NOT NULL,
-    multi_trove_getter_address public.address NOT NULL
+    multi_trove_getter_address public.address NOT NULL,
+    block_timestamp timestamp without time zone
 );
 
 
@@ -1513,7 +1778,8 @@ CREATE TABLE public.liquity_events_operation_cancelled (
     transaction_hash public.hash NOT NULL,
     block_number integer NOT NULL,
     emitter_addr public.address NOT NULL,
-    digest public.hash NOT NULL
+    digest public.hash NOT NULL,
+    block_timestamp timestamp without time zone
 );
 
 
@@ -1528,7 +1794,8 @@ CREATE TABLE public.liquity_events_operation_executed (
     transaction_hash public.hash NOT NULL,
     block_number integer NOT NULL,
     emitter_addr public.address NOT NULL,
-    digest public.hash NOT NULL
+    digest public.hash NOT NULL,
+    block_timestamp timestamp without time zone
 );
 
 
@@ -1543,7 +1810,8 @@ CREATE TABLE public.liquity_events_operation_queued (
     transaction_hash public.hash NOT NULL,
     block_number integer NOT NULL,
     emitter_addr public.address NOT NULL,
-    digest public.hash NOT NULL
+    digest public.hash NOT NULL,
+    block_timestamp timestamp without time zone
 );
 
 
@@ -1559,7 +1827,8 @@ CREATE TABLE public.liquity_events_ownership_transferred (
     block_number integer NOT NULL,
     emitter_addr public.address NOT NULL,
     previous_owner public.address NOT NULL,
-    new_owner public.address NOT NULL
+    new_owner public.address NOT NULL,
+    block_timestamp timestamp without time zone
 );
 
 
@@ -1574,7 +1843,8 @@ CREATE TABLE public.liquity_events_p_updated (
     transaction_hash public.hash NOT NULL,
     block_number integer NOT NULL,
     emitter_addr public.address NOT NULL,
-    p public.hugeint NOT NULL
+    p public.hugeint NOT NULL,
+    block_timestamp timestamp without time zone
 );
 
 
@@ -1589,7 +1859,8 @@ CREATE TABLE public.liquity_events_price_feed_address_changed (
     transaction_hash public.hash NOT NULL,
     block_number integer NOT NULL,
     emitter_addr public.address NOT NULL,
-    new_price_feed_address public.address NOT NULL
+    new_price_feed_address public.address NOT NULL,
+    block_timestamp timestamp without time zone
 );
 
 
@@ -1609,7 +1880,8 @@ CREATE TABLE public.liquity_events_redemption (
     eth_sent public.hugeint NOT NULL,
     eth_fee public.hugeint NOT NULL,
     price public.hugeint NOT NULL,
-    redemption_price public.hugeint NOT NULL
+    redemption_price public.hugeint NOT NULL,
+    block_timestamp timestamp without time zone
 );
 
 
@@ -1625,7 +1897,8 @@ CREATE TABLE public.liquity_events_redemption_fee_paid_to_trove (
     block_number integer NOT NULL,
     emitter_addr public.address NOT NULL,
     trove_id public.hugeint NOT NULL,
-    eth_fee public.hugeint NOT NULL
+    eth_fee public.hugeint NOT NULL,
+    block_timestamp timestamp without time zone
 );
 
 
@@ -1642,7 +1915,8 @@ CREATE TABLE public.liquity_events_remove_manager_and_receiver_updated (
     emitter_addr public.address NOT NULL,
     trove_id public.hugeint NOT NULL,
     new_remove_manager public.address NOT NULL,
-    new_receiver public.address NOT NULL
+    new_receiver public.address NOT NULL,
+    block_timestamp timestamp without time zone
 );
 
 
@@ -1658,7 +1932,8 @@ CREATE TABLE public.liquity_events_s_updated (
     block_number integer NOT NULL,
     emitter_addr public.address NOT NULL,
     s public.hugeint NOT NULL,
-    scale public.hugeint NOT NULL
+    scale public.hugeint NOT NULL,
+    block_timestamp timestamp without time zone
 );
 
 
@@ -1673,7 +1948,8 @@ CREATE TABLE public.liquity_events_scale_updated (
     transaction_hash public.hash NOT NULL,
     block_number integer NOT NULL,
     emitter_addr public.address NOT NULL,
-    current_scale public.hugeint NOT NULL
+    current_scale public.hugeint NOT NULL,
+    block_timestamp timestamp without time zone
 );
 
 
@@ -1688,7 +1964,8 @@ CREATE TABLE public.liquity_events_shut_down_from_oracle_failure (
     transaction_hash public.hash NOT NULL,
     block_number integer NOT NULL,
     emitter_addr public.address NOT NULL,
-    failed_oracle_addr public.address NOT NULL
+    failed_oracle_addr public.address NOT NULL,
+    block_timestamp timestamp without time zone
 );
 
 
@@ -1703,7 +1980,8 @@ CREATE TABLE public.liquity_events_sorted_troves_address_changed (
     transaction_hash public.hash NOT NULL,
     block_number integer NOT NULL,
     emitter_addr public.address NOT NULL,
-    sorted_troves_address public.address NOT NULL
+    sorted_troves_address public.address NOT NULL,
+    block_timestamp timestamp without time zone
 );
 
 
@@ -1718,7 +1996,8 @@ CREATE TABLE public.liquity_events_stability_pool_address_added (
     transaction_hash public.hash NOT NULL,
     block_number integer NOT NULL,
     emitter_addr public.address NOT NULL,
-    new_stability_pool_address public.address NOT NULL
+    new_stability_pool_address public.address NOT NULL,
+    block_timestamp timestamp without time zone
 );
 
 
@@ -1733,7 +2012,8 @@ CREATE TABLE public.liquity_events_stability_pool_address_changed (
     transaction_hash public.hash NOT NULL,
     block_number integer NOT NULL,
     emitter_addr public.address NOT NULL,
-    stability_pool_address public.address NOT NULL
+    stability_pool_address public.address NOT NULL,
+    block_timestamp timestamp without time zone
 );
 
 
@@ -1748,7 +2028,8 @@ CREATE TABLE public.liquity_events_stability_pool_coll_balance_updated (
     transaction_hash public.hash NOT NULL,
     block_number integer NOT NULL,
     emitter_addr public.address NOT NULL,
-    new_balance public.hugeint NOT NULL
+    new_balance public.hugeint NOT NULL,
+    block_timestamp timestamp without time zone
 );
 
 
@@ -1762,7 +2043,8 @@ CREATE TABLE public.liquity_events_storage_wiped (
     block_hash public.hash NOT NULL,
     transaction_hash public.hash NOT NULL,
     block_number integer NOT NULL,
-    emitter_addr public.address NOT NULL
+    emitter_addr public.address NOT NULL,
+    block_timestamp timestamp without time zone
 );
 
 
@@ -1777,7 +2059,8 @@ CREATE TABLE public.liquity_events_trove_manager_address_added (
     transaction_hash public.hash NOT NULL,
     block_number integer NOT NULL,
     emitter_addr public.address NOT NULL,
-    new_trove_manager_address public.address NOT NULL
+    new_trove_manager_address public.address NOT NULL,
+    block_timestamp timestamp without time zone
 );
 
 
@@ -1792,7 +2075,8 @@ CREATE TABLE public.liquity_events_trove_manager_address_changed (
     transaction_hash public.hash NOT NULL,
     block_number integer NOT NULL,
     emitter_addr public.address NOT NULL,
-    new_trove_manager_address public.address NOT NULL
+    new_trove_manager_address public.address NOT NULL,
+    block_timestamp timestamp without time zone
 );
 
 
@@ -1809,7 +2093,8 @@ CREATE TABLE public.liquity_events_trove_nft_approval (
     emitter_addr public.address NOT NULL,
     owner public.address NOT NULL,
     approved public.address NOT NULL,
-    token_id public.hugeint NOT NULL
+    token_id public.hugeint NOT NULL,
+    block_timestamp timestamp without time zone
 );
 
 
@@ -1826,7 +2111,8 @@ CREATE TABLE public.liquity_events_trove_nft_approval_for_all (
     emitter_addr public.address NOT NULL,
     owner public.address NOT NULL,
     operator public.address NOT NULL,
-    approved boolean NOT NULL
+    approved boolean NOT NULL,
+    block_timestamp timestamp without time zone
 );
 
 
@@ -1841,7 +2127,8 @@ CREATE TABLE public.liquity_events_upgraded (
     transaction_hash public.hash NOT NULL,
     block_number integer NOT NULL,
     emitter_addr public.address NOT NULL,
-    implementation public.address NOT NULL
+    implementation public.address NOT NULL,
+    block_timestamp timestamp without time zone
 );
 
 
@@ -1856,7 +2143,8 @@ CREATE TABLE public.liquity_events_weth_address_changed (
     transaction_hash public.hash NOT NULL,
     block_number integer NOT NULL,
     emitter_addr public.address NOT NULL,
-    weth_address public.address NOT NULL
+    weth_address public.address NOT NULL,
+    block_timestamp timestamp without time zone
 );
 
 
@@ -1873,7 +2161,8 @@ CREATE TABLE public.yearn_events_approval (
     emitter_addr public.address NOT NULL,
     owner public.address NOT NULL,
     spender public.address NOT NULL,
-    value public.hugeint NOT NULL
+    value public.hugeint NOT NULL,
+    block_timestamp timestamp without time zone
 );
 
 
@@ -1889,7 +2178,8 @@ CREATE TABLE public.yearn_events_debt_purchased (
     block_number integer NOT NULL,
     emitter_addr public.address NOT NULL,
     strategy public.address NOT NULL,
-    amount public.hugeint NOT NULL
+    amount public.hugeint NOT NULL,
+    block_timestamp timestamp without time zone
 );
 
 
@@ -1906,7 +2196,8 @@ CREATE TABLE public.yearn_events_debt_updated (
     emitter_addr public.address NOT NULL,
     strategy public.address NOT NULL,
     current_debt public.hugeint NOT NULL,
-    new_debt public.hugeint NOT NULL
+    new_debt public.hugeint NOT NULL,
+    block_timestamp timestamp without time zone
 );
 
 
@@ -1924,7 +2215,8 @@ CREATE TABLE public.yearn_events_deposit (
     sender public.address NOT NULL,
     owner public.address NOT NULL,
     assets public.hugeint NOT NULL,
-    shares public.hugeint NOT NULL
+    shares public.hugeint NOT NULL,
+    block_timestamp timestamp without time zone
 );
 
 
@@ -1938,7 +2230,8 @@ CREATE TABLE public.yearn_events_factory_shutdown (
     block_hash public.hash NOT NULL,
     transaction_hash public.hash NOT NULL,
     block_number integer NOT NULL,
-    emitter_addr public.address NOT NULL
+    emitter_addr public.address NOT NULL,
+    block_timestamp timestamp without time zone
 );
 
 
@@ -1954,7 +2247,8 @@ CREATE TABLE public.yearn_events_governance_transferred (
     block_number integer NOT NULL,
     emitter_addr public.address NOT NULL,
     previous_governance public.address NOT NULL,
-    new_governance public.address NOT NULL
+    new_governance public.address NOT NULL,
+    block_timestamp timestamp without time zone
 );
 
 
@@ -1970,7 +2264,8 @@ CREATE TABLE public.yearn_events_new_vault (
     block_number integer NOT NULL,
     emitter_addr public.address NOT NULL,
     vault_address public.address NOT NULL,
-    asset public.address NOT NULL
+    asset public.address NOT NULL,
+    block_timestamp timestamp without time zone
 );
 
 
@@ -1985,7 +2280,8 @@ CREATE TABLE public.yearn_events_removed_custom_protocol_fee (
     transaction_hash public.hash NOT NULL,
     block_number integer NOT NULL,
     emitter_addr public.address NOT NULL,
-    vault public.address NOT NULL
+    vault public.address NOT NULL,
+    block_timestamp timestamp without time zone
 );
 
 
@@ -2001,7 +2297,8 @@ CREATE TABLE public.yearn_events_role_set (
     block_number integer NOT NULL,
     emitter_addr public.address NOT NULL,
     account public.address NOT NULL,
-    role public.hugeint NOT NULL
+    role public.hugeint NOT NULL,
+    block_timestamp timestamp without time zone
 );
 
 
@@ -2015,7 +2312,8 @@ CREATE TABLE public.yearn_events_shutdown (
     block_hash public.hash NOT NULL,
     transaction_hash public.hash NOT NULL,
     block_number integer NOT NULL,
-    emitter_addr public.address NOT NULL
+    emitter_addr public.address NOT NULL,
+    block_timestamp timestamp without time zone
 );
 
 
@@ -2031,7 +2329,8 @@ CREATE TABLE public.yearn_events_strategy_changed (
     block_number integer NOT NULL,
     emitter_addr public.address NOT NULL,
     strategy public.address NOT NULL,
-    change_type public.hugeint NOT NULL
+    change_type public.hugeint NOT NULL,
+    block_timestamp timestamp without time zone
 );
 
 
@@ -2052,7 +2351,8 @@ CREATE TABLE public.yearn_events_strategy_reported (
     current_debt public.hugeint NOT NULL,
     protocol_fees public.hugeint NOT NULL,
     total_fees public.hugeint NOT NULL,
-    total_refunds public.hugeint NOT NULL
+    total_refunds public.hugeint NOT NULL,
+    block_timestamp timestamp without time zone
 );
 
 
@@ -2069,7 +2369,8 @@ CREATE TABLE public.yearn_events_transfer (
     emitter_addr public.address NOT NULL,
     sender public.address NOT NULL,
     receiver public.address NOT NULL,
-    value public.hugeint NOT NULL
+    value public.hugeint NOT NULL,
+    block_timestamp timestamp without time zone
 );
 
 
@@ -2084,7 +2385,8 @@ CREATE TABLE public.yearn_events_update_accountant (
     transaction_hash public.hash NOT NULL,
     block_number integer NOT NULL,
     emitter_addr public.address NOT NULL,
-    accountant public.address NOT NULL
+    accountant public.address NOT NULL,
+    block_timestamp timestamp without time zone
 );
 
 
@@ -2099,7 +2401,8 @@ CREATE TABLE public.yearn_events_update_auto_allocate (
     transaction_hash public.hash NOT NULL,
     block_number integer NOT NULL,
     emitter_addr public.address NOT NULL,
-    auto_allocate boolean NOT NULL
+    auto_allocate boolean NOT NULL,
+    block_timestamp timestamp without time zone
 );
 
 
@@ -2115,7 +2418,8 @@ CREATE TABLE public.yearn_events_update_custom_protocol_fee (
     block_number integer NOT NULL,
     emitter_addr public.address NOT NULL,
     vault public.address NOT NULL,
-    new_custom_protocol_fee integer NOT NULL
+    new_custom_protocol_fee integer NOT NULL,
+    block_timestamp timestamp without time zone
 );
 
 
@@ -2130,7 +2434,8 @@ CREATE TABLE public.yearn_events_update_default_queue (
     transaction_hash public.hash NOT NULL,
     block_number integer NOT NULL,
     emitter_addr public.address NOT NULL,
-    new_default_queue public.address[] NOT NULL
+    new_default_queue public.address[] NOT NULL,
+    block_timestamp timestamp without time zone
 );
 
 
@@ -2145,7 +2450,8 @@ CREATE TABLE public.yearn_events_update_deposit_hook (
     transaction_hash public.hash NOT NULL,
     block_number integer NOT NULL,
     emitter_addr public.address NOT NULL,
-    deposit_hook public.address NOT NULL
+    deposit_hook public.address NOT NULL,
+    block_timestamp timestamp without time zone
 );
 
 
@@ -2160,7 +2466,8 @@ CREATE TABLE public.yearn_events_update_deposit_limit (
     transaction_hash public.hash NOT NULL,
     block_number integer NOT NULL,
     emitter_addr public.address NOT NULL,
-    deposit_limit public.hugeint NOT NULL
+    deposit_limit public.hugeint NOT NULL,
+    block_timestamp timestamp without time zone
 );
 
 
@@ -2175,7 +2482,8 @@ CREATE TABLE public.yearn_events_update_future_role_manager (
     transaction_hash public.hash NOT NULL,
     block_number integer NOT NULL,
     emitter_addr public.address NOT NULL,
-    future_role_manager public.address NOT NULL
+    future_role_manager public.address NOT NULL,
+    block_timestamp timestamp without time zone
 );
 
 
@@ -2190,7 +2498,8 @@ CREATE TABLE public.yearn_events_update_minimum_total_idle (
     transaction_hash public.hash NOT NULL,
     block_number integer NOT NULL,
     emitter_addr public.address NOT NULL,
-    minimum_total_idle public.hugeint NOT NULL
+    minimum_total_idle public.hugeint NOT NULL,
+    block_timestamp timestamp without time zone
 );
 
 
@@ -2205,7 +2514,8 @@ CREATE TABLE public.yearn_events_update_paused (
     transaction_hash public.hash NOT NULL,
     block_number integer NOT NULL,
     emitter_addr public.address NOT NULL,
-    paused boolean NOT NULL
+    paused boolean NOT NULL,
+    block_timestamp timestamp without time zone
 );
 
 
@@ -2220,7 +2530,8 @@ CREATE TABLE public.yearn_events_update_pending_governance (
     transaction_hash public.hash NOT NULL,
     block_number integer NOT NULL,
     emitter_addr public.address NOT NULL,
-    new_pending_governance public.address NOT NULL
+    new_pending_governance public.address NOT NULL,
+    block_timestamp timestamp without time zone
 );
 
 
@@ -2235,7 +2546,8 @@ CREATE TABLE public.yearn_events_update_profit_max_unlock_time (
     transaction_hash public.hash NOT NULL,
     block_number integer NOT NULL,
     emitter_addr public.address NOT NULL,
-    profit_max_unlock_time public.hugeint NOT NULL
+    profit_max_unlock_time public.hugeint NOT NULL,
+    block_timestamp timestamp without time zone
 );
 
 
@@ -2251,7 +2563,8 @@ CREATE TABLE public.yearn_events_update_protocol_fee_bps (
     block_number integer NOT NULL,
     emitter_addr public.address NOT NULL,
     old_fee_bps integer NOT NULL,
-    new_fee_bps integer NOT NULL
+    new_fee_bps integer NOT NULL,
+    block_timestamp timestamp without time zone
 );
 
 
@@ -2267,7 +2580,8 @@ CREATE TABLE public.yearn_events_update_protocol_fee_recipient (
     block_number integer NOT NULL,
     emitter_addr public.address NOT NULL,
     old_fee_recipient public.address NOT NULL,
-    new_fee_recipient public.address NOT NULL
+    new_fee_recipient public.address NOT NULL,
+    block_timestamp timestamp without time zone
 );
 
 
@@ -2282,7 +2596,8 @@ CREATE TABLE public.yearn_events_update_role_manager (
     transaction_hash public.hash NOT NULL,
     block_number integer NOT NULL,
     emitter_addr public.address NOT NULL,
-    role_manager public.address NOT NULL
+    role_manager public.address NOT NULL,
+    block_timestamp timestamp without time zone
 );
 
 
@@ -2297,7 +2612,8 @@ CREATE TABLE public.yearn_events_update_transfer_hook (
     transaction_hash public.hash NOT NULL,
     block_number integer NOT NULL,
     emitter_addr public.address NOT NULL,
-    transfer_hook public.address NOT NULL
+    transfer_hook public.address NOT NULL,
+    block_timestamp timestamp without time zone
 );
 
 
@@ -2312,7 +2628,8 @@ CREATE TABLE public.yearn_events_update_use_default_queue (
     transaction_hash public.hash NOT NULL,
     block_number integer NOT NULL,
     emitter_addr public.address NOT NULL,
-    use_default_queue boolean NOT NULL
+    use_default_queue boolean NOT NULL,
+    block_timestamp timestamp without time zone
 );
 
 
@@ -2327,7 +2644,8 @@ CREATE TABLE public.yearn_events_update_withdraw_hook (
     transaction_hash public.hash NOT NULL,
     block_number integer NOT NULL,
     emitter_addr public.address NOT NULL,
-    withdraw_hook public.address NOT NULL
+    withdraw_hook public.address NOT NULL,
+    block_timestamp timestamp without time zone
 );
 
 
@@ -2344,7 +2662,8 @@ CREATE TABLE public.yearn_events_updated_max_debt_for_strategy (
     emitter_addr public.address NOT NULL,
     sender public.address NOT NULL,
     strategy public.address NOT NULL,
-    new_debt public.hugeint NOT NULL
+    new_debt public.hugeint NOT NULL,
+    block_timestamp timestamp without time zone
 );
 
 
@@ -2363,7 +2682,8 @@ CREATE TABLE public.yearn_events_withdraw (
     receiver public.address NOT NULL,
     owner public.address NOT NULL,
     assets public.hugeint NOT NULL,
-    shares public.hugeint NOT NULL
+    shares public.hugeint NOT NULL,
+    block_timestamp timestamp without time zone
 );
 
 
@@ -3291,6 +3611,27 @@ UNION ALL
     ARRAY[lower((e.sender)::text), lower((e.receiver)::text)] AS participants,
     jsonb_build_object('id', e.id, 'createdBy', (e.created_by)::text, 'blockHash', e.block_hash, 'transactionHash', e.transaction_hash, 'blockNumber', e.block_number, 'emitterAddr', e.emitter_addr, 'sender', e.sender, 'receiver', e.receiver, 'owner', e.owner, 'assets', (e.assets)::text, 'shares', (e.shares)::text) AS payload
    FROM public.yearn_events_withdraw e;
+
+
+--
+-- Name: liquidations_current_positions_1; Type: VIEW; Schema: public; Owner: -
+--
+
+CREATE VIEW public.liquidations_current_positions_1 AS
+ SELECT trove_id AS id,
+    coll AS collateral,
+    debt,
+    annual_interest_rate AS interest_rate
+   FROM public.florin_outstanding_positions_1;
+
+
+--
+-- Name: liquidations_migrations; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.liquidations_migrations (
+    version character varying(255) NOT NULL
+);
 
 
 --
@@ -8388,6 +8729,14 @@ ALTER TABLE ONLY public.florin_questions_and_answers_question_1
 
 
 --
+-- Name: liquidations_migrations liquidations_migrations_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.liquidations_migrations
+    ADD CONSTRAINT liquidations_migrations_pkey PRIMARY KEY (version);
+
+
+--
 -- Name: liquity_events_active_pool_address_added liquity_events_active_pool_address_added_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -9630,7 +9979,7 @@ CREATE INDEX liquity_events_p_updated_pool_block_id_idx ON public.liquity_events
 -- PostgreSQL database dump complete
 --
 
-\unrestrict M0v5oMzqwescD58CkyMT9lCbifghJLWwTf5M9mceTzMLeoePS2DOX0SjwHhM23r
+\unrestrict MjZB0bfhmwkY5KNsEliryliHS5T0gSLVpDb1JnkSKzaEitH5AydvcHWR6Leyjmf
 
 
 --
@@ -9647,4 +9996,5 @@ INSERT INTO public.florin_migrations (version) VALUES
     ('1794918000'),
     ('1795005000'),
     ('1796716961'),
-    ('1796722361');
+    ('1796722361'),
+    ('1796829142');
