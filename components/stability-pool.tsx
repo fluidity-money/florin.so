@@ -300,6 +300,39 @@ function StabilityPoolActionField({
 	);
 }
 
+// The connected wallet's deposit and unclaimed rewards. Shown only once there
+// is something in it; a failed read still shows, so the error is not hidden.
+function PoolPosition({ connected, readFailed, deposit, fusdReward, spyReward }: {
+	connected: boolean;
+	readFailed: boolean;
+	deposit: bigint;
+	fusdReward: bigint;
+	spyReward: bigint;
+}) {
+	const hasPosition = deposit > 0n || fusdReward > 0n || spyReward > 0n;
+	if (!connected || !(readFailed || hasPosition)) return null;
+	return (
+		<div className="pool pool--position">
+			<div className="pool__head">
+				<div className="pool__ident">
+					<TokenIcon symbol="FUSD" size={30} />
+					<span>
+						<span className="pool__name">Your pool position</span>
+						<span className="pool__tvl">
+							Deposited <b>{money(Number(formatUnits(deposit, 18)), 2)}</b> FUSD
+						</span>
+					</span>
+				</div>
+				<div className="pool__aprs">
+					<span>FUSD rewards <b>{money(Number(formatUnits(fusdReward, 18)), 4)}</b></span>
+					<span className="pool__apr-sub">SPY rewards {money(Number(formatUnits(spyReward, 18)), 6)}</span>
+				</div>
+			</div>
+			{readFailed && <p className="warn">Could not load your onchain pool position.</p>}
+		</div>
+	);
+}
+
 export function StabilityPool({ initialMarkets }: { initialMarkets: FlorinMarkets }) {
   const wallet = useWallet();
   const account = wallet.address as Address | null;
@@ -618,28 +651,13 @@ export function StabilityPool({ initialMarkets }: { initialMarkets: FlorinMarket
         </div>
       </div>
 
-			{/* Only once there is something to show: a deposit or unclaimed rewards.
-					A failed read still shows, so the error is not hidden. */}
-			{wallet.connected && (position.isError || deposit > 0n || fusdReward > 0n || spyReward > 0n) && (
-			<div className="pool pool--position">
-        <div className="pool__head">
-          <div className="pool__ident">
-            <TokenIcon symbol="FUSD" size={30} />
-            <span>
-              <span className="pool__name">Your pool position</span>
-              <span className="pool__tvl">
-                Deposited <b>{money(Number(formatUnits(deposit, 18)), 2)}</b> FUSD
-              </span>
-            </span>
-          </div>
-          <div className="pool__aprs">
-            <span>FUSD rewards <b>{money(Number(formatUnits(fusdReward, 18)), 4)}</b></span>
-            <span className="pool__apr-sub">SPY rewards {money(Number(formatUnits(spyReward, 18)), 6)}</span>
-          </div>
-        </div>
-        {position.isError && <p className="warn">Could not load your onchain pool position.</p>}
-      </div>
-			)}
+			<PoolPosition
+				connected={wallet.connected}
+				readFailed={position.isError}
+				deposit={deposit}
+				fusdReward={fusdReward}
+				spyReward={spyReward}
+			/>
 
       <Tabs
         tab={rewardsMode ? (mode as Tab) : 'update'}
