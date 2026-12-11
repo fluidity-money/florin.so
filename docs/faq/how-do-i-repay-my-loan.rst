@@ -5,7 +5,7 @@ How do I repay or close my loan?
 ================================
 
 Open **Manage**. Repay part of the debt in the Update tab, or repay all of it in the Close
-tab to get your SPY and the 0.001 ETH gas deposit back. Multiply positions can also close by
+tab to get your SPY and the 0.001 ETH gas deposit back. Leverage positions can also close by
 selling some of their SPY, so you don't need FUSD in your wallet.
 
 There is no lockup and no due date.

@@ -75,7 +75,7 @@ export function LeverageField({
   return (
     <div className="swap__field lev">
       <div className="swap__row">
-        <span className="swap__label">{sizeBy === 'liquidation' ? 'Liquidation price' : 'Multiplier'}</span>
+        <span className="swap__label">{sizeBy === 'liquidation' ? 'Liquidation price' : 'Leverage'}</span>
         <span className="seg" role="group" aria-label="Size the position by">
           {(['multiplier', 'liquidation'] as const).map((option) => (
             <button
@@ -88,7 +88,7 @@ export function LeverageField({
                 setLiquidationDraft(null);
               }}
             >
-              {option === 'liquidation' ? 'Liq. price' : 'Multiplier'}
+              {option === 'liquidation' ? 'Liq. price' : 'Leverage'}
             </button>
           ))}
         </span>
@@ -135,7 +135,7 @@ export function LeverageField({
           }}
           disabled={disabled}
           style={{ '--lev-track': TRACK_STOPS } as React.CSSProperties}
-          aria-label="Multiplier"
+          aria-label="Leverage"
           aria-valuetext={`${multiplier.toFixed(2)}x`}
         />
         <div className="lev__ticks" aria-hidden="true">
@@ -147,7 +147,7 @@ export function LeverageField({
       <div className="swap__row lev__foot">
         <span className="swap__usd">
           {sizeBy === 'liquidation'
-            ? `Multiplier ${multiplier.toFixed(2)}x`
+            ? `Leverage ${multiplier.toFixed(2)}x`
             : `Liquidation price ${liquidationPrice > 0 ? `$${money(liquidationPrice)}` : '−'}`}
         </span>
         <span className="swap__usd">SPY price {spyPrice > 0 ? `$${money(spyPrice)}` : '−'}</span>

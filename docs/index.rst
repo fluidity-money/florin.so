@@ -1,12 +1,12 @@
 :seo-title: Borrow against Stock Tokens with Florin
-:seo-description: Explore Florin on Robinhood Chain: borrow FUSD against Stock Tokens, set your interest rate, use Multiply, and understand protocol risks.
+:seo-description: Explore Florin on Robinhood Chain: borrow FUSD against Stock Tokens, set your interest rate, use Leverage, and understand protocol risks.
 
 Introduction
 ============
 
 Florin lets you get dollars from your Robinhood Stock Tokens without selling them.
 Deposit them on Robinhood Chain and borrow FUSD (Florin USD) at an interest rate you
-set yourself, or Multiply your exposure up to 6x.
+set yourself, or leverage your exposure up to 6x.
 
 Florin is an official Liquity Friendly Fork, built on Liquity v2 (BOLD) with changes
 made to accommodate Stock Tokens.

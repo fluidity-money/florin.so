@@ -1,5 +1,5 @@
-:seo-title: Florin use cases: Borrow, Multiply and Earn
-:seo-description: Explore examples of borrowing FUSD against SPY, increasing Stock Token exposure with Multiply, and earning through the Stability Pool, with risks.
+:seo-title: Florin use cases: Borrow, Leverage and Earn
+:seo-description: Explore examples of borrowing FUSD against SPY, increasing Stock Token exposure with Leverage, and earning through the Stability Pool, with risks.
 
 Florin use cases
 ================
@@ -25,12 +25,12 @@ Florin swaps the FUSD to USDG for her in the same transaction.
 * She still owns all 10 SPY, so if SPY goes up, she keeps the gains.
 * When she's ready, she repays 2000 FUSD plus interest and gets her 10 SPY back.
 
-Increase your exposure with Multiply
+Increase your exposure with Leverage
 ------------------------------------
 
 Bob holds 10 SPY and wants more exposure to the S&P 500 without adding more money.
 
-He uses Multiply to take his position to 2x in one click. Florin borrows FUSD against his
+He uses Leverage to take his position to 2x in one click. Florin borrows FUSD against his
 SPY, swaps it for more SPY and adds it to his collateral.
 
 * He now has about 20 SPY of exposure, worth $14,100, against about $7050 of debt.
@@ -38,7 +38,7 @@ SPY, swaps it for more SPY and adds it to his collateral.
 * The same works the other way. If SPY goes down 10%, he loses about 20%, and he can be
   liquidated if SPY falls by around 45%.
 
-Multiply goes up to 6x. The higher he goes, the closer his liquidation price gets to the
+Leverage goes up to 6x. The higher he goes, the closer his liquidation price gets to the
 current price.
 
 Earn with your FUSD

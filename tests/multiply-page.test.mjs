@@ -35,23 +35,27 @@ test('Multiply Max fills the exact wallet balance and guards unavailable states'
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 
-test('home page links to the stablecoin multiply flow', () => {
+test('home page links to the leverage flow', () => {
   const home = read('components/landing/landing.tsx');
 
-  assert.match(home, /href="\/multiply"/);
-  assert.match(home, /Multiply/);
-  assert.doesNotMatch(home, /Multiply[\s\S]{0,160}coming soon/);
+  assert.match(home, /href="\/leverage"/);
+  assert.match(home, /Leverage/);
+  assert.doesNotMatch(home, /Leverage[\s\S]{0,160}coming soon/);
 });
 
-test('multiply page exposes SPY looping controls and risk information', () => {
-  const page = read('app/multiply/page.tsx');
+test('the old /multiply URL redirects to /leverage', () => {
+  assert.match(read('next.config.js'), /source: '\/multiply', destination: '\/leverage', permanent: true/);
+});
+
+test('leverage page exposes SPY looping controls and risk information', () => {
+  const page = read('app/leverage/page.tsx');
   const form = read('components/multiply-form.tsx');
 
   assert.match(page, /MultiplyForm/);
   assert.match(form, /aria-label="SPY deposit"/);
   // The sizing slider is shared with the Manage page's leverage control.
   assert.match(form, /<LeverageField/);
-  assert.match(read('components/leverage-field.tsx'), /aria-label="Multiplier"/);
+  assert.match(read('components/leverage-field.tsx'), /aria-label="Leverage"/);
   assert.match(form, /Exposure/);
   assert.match(read('components/leverage-field.tsx'), /Liquidation price/);
   assert.match(form, /redemption risk/);

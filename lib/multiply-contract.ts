@@ -179,7 +179,7 @@ export async function quoteMultiply(client: ReadClient, exchange: Address, branc
   const quotedInput = (output * price + oracleScale - 1n) / oracleScale;
   const boldAmount = addMultiplySlippage(quotedInput);
   const swapOutput = boldAmount * oracleScale / price;
-  if (boldAmount > maxUint256 || swapOutput > maxUint256) throw new Error('Multiply quote overflows.');
+  if (boldAmount > maxUint256 || swapOutput > maxUint256) throw new Error('Leverage quote overflows.');
   // The loan is outstanding when swapFromBold pays out its entire padded output.
   if (spyBalance < output + swapOutput) throw new Error('Insufficient mock SPY liquidity for both flash loan and swap.');
   return { boldAmount, quotedInput, swapOutput, spyBalance, boldBalance, priceFeed, blockNumber };
@@ -195,7 +195,7 @@ export async function verifyMultiplyDeployment(client: ReadClient, zapper: Addre
     || !sameAddress(coll, branch.spyToken) || !sameAddress(bold, branch.boldToken)
     || !sameAddress(swap, exchange) || !sameAddress(lender, exchange)
     || !sameAddress(operations, branch.borrowerOperations)) {
-    throw new Error('Multiply deployment contracts could not be verified on Robinhood testnet.');
+    throw new Error('Leverage deployment contracts could not be verified on Robinhood testnet.');
   }
 }
 

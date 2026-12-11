@@ -24,6 +24,10 @@ const nextConfig = {
     NEXT_PUBLIC_APP_VERSION: version,
 		NEXT_PUBLIC_RELEASE_TAG: releaseTag(),
   },
+  // Multiply was renamed Leverage. Keep old links and posts working.
+  async redirects() {
+    return [{ source: '/multiply', destination: '/leverage', permanent: true }];
+  },
 };
 
 module.exports = nextConfig;

@@ -1,5 +1,5 @@
 :seo-title: Try Florin on testnet with free tokens
-:seo-description: Get free testnet ETH and SPY from the faucets and try borrowing, Multiply and Earn on Florin without real funds.
+:seo-description: Get free testnet ETH and SPY from the faucets and try borrowing, Leverage and Earn on Florin without real funds.
 
 Can I try Florin without real funds?
 ====================================
