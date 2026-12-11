@@ -607,7 +607,7 @@ export function OpenPositionForm({ initialMarkets, showNotes = true, collapsible
 					{wallet.connected && <>{spy > 0 && ' · '}wallet {money(walletBalance, 4)} SPY</>}
 				</span>
 			</div>
-			<div className="swap__meta">
+			<div className="swap__meta swap__meta--oracle">
 				<span>
 					Oracle price <b>{displayPrice ? `$${money(displayPrice)}` : openingState.isError || openingState.data ? 'unavailable' : 'loading…'}</b>{' '}
 				</span>

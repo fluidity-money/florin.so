@@ -3163,6 +3163,12 @@ input:focus-visible {
 		gap: 0;
 	}
 
+	.swap--borrow .swap__meta--oracle {
+		grid-template-columns: minmax(0, 1fr) max-content;
+		column-gap: 12px;
+		align-items: baseline;
+	}
+
 	.swap--borrow .swap__meta--compact,
 	.swap--borrow .swap__meta--compact + .swap__meta--compact {
 		min-height: 3em;
