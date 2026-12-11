@@ -634,7 +634,7 @@ export function OpenPositionForm({ initialMarkets, showNotes = true, collapsible
 			<div className="swap__field">
 				<span className="swap__label">Loan</span>
 				<div className="swap__row">
-					<input disabled={pending} className="swap__amount" inputMode="decimal" enterKeyHint="next" placeholder="10.00" value={debtStr}
+					<input disabled={pending} className="swap__amount" inputMode="decimal" enterKeyHint="next" placeholder="0.00" value={debtStr}
 						onKeyDown={(event) => {
 							if (event.key !== 'Enter' || event.nativeEvent.isComposing) return;
 							event.preventDefault();
