@@ -23,18 +23,18 @@ jobs:
           node-version: '22'
       - name: Install Aikido CI client
         run: npm install --global @aikidosec/ci-api-client@1.0.27
-      - name: Scan release with Aikido
+      - name: Scan release dependencies with Aikido
         env:
           AIKIDO_CLIENT_API_KEY: ${{ secrets.AIKIDO_CLIENT_API_KEY }}
           # Use the repository name shown in Aikido, not its internal numeric ID.
           AIKIDO_REPOSITORY_NAME: florin.so
-        # Dependency scanning fails the gate by default. Also gate code, IaC and secrets.
+        # Gate dependency vulnerabilities only (SCA, available on the free plan).
+        # Dependency failures are enabled by default; other scan categories are not gates.
         run: |
           : "${AIKIDO_CLIENT_API_KEY:?Set the AIKIDO_CLIENT_API_KEY GitHub Actions secret}"
           aikido-api-client scan-release "$AIKIDO_REPOSITORY_NAME" "$(git rev-parse HEAD)" \
             --apikey "$AIKIDO_CLIENT_API_KEY" \
-            --minimum-severity-level LOW \
-            --fail-on-sast-scan --fail-on-iac-scan --fail-on-secrets-scan
+            --minimum-severity-level LOW
 
   Test-Npm:
     # Run alongside Aikido; deployment requires both checks to succeed.
