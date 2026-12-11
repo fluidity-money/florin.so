@@ -174,12 +174,14 @@ function EarnCalc({ apr }: { apr: number | null }) {
 					/>
 				)}
 				<div className={s.ctaRow}>
-					<Link href="/stability" className={s.btn} onClick={() => captureEvent('product_cta_clicked', { product: 'earn', source: 'landing_calc_earn', destination: '/stability' })}>
-						Start earning →
-					</Link>
-					<a href="#borrow" className={s.textLink} onClick={(e) => { e.preventDefault(); captureEvent('product_cta_clicked', { product: 'borrow', source: 'landing_calc_earn', destination: '#borrow' }); goToBorrowForm(); }}>
-						No FUSD yet? Borrow it ↑
+					{/* Most visitors have no FUSD yet, so borrowing it comes first. The
+							form is filled in with the amount this calculator shows. */}
+					<a href="#borrow" className={s.btn} onClick={(e) => { e.preventDefault(); captureEvent('product_cta_clicked', { product: 'borrow', source: 'landing_calc_earn', destination: '#borrow' }); goToBorrowForm(p > 0 ? { fusd: String(Math.round(p)) } : undefined); }}>
+						Borrow FUSD to start earning ↑
 					</a>
+					<Link href="/stability" className={s.textLink} onClick={() => captureEvent('product_cta_clicked', { product: 'earn', source: 'landing_calc_earn', destination: '/stability' })}>
+						Already have FUSD? Start earning →
+					</Link>
 				</div>
 				<p className={s.fine}>
 					Earn pays you borrower interest and SPY from liquidations. This uses the current 7-day average testnet APR, which moves with borrowing and liquidations and isn&apos;t guaranteed.

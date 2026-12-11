@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import Link from 'next/link';
 import { robinhoodTestnet } from '@reown/appkit/networks';
 import {
   createWalletClient,
@@ -617,39 +618,28 @@ export function StabilityPool({ initialMarkets }: { initialMarkets: FlorinMarket
         </div>
       </div>
 
+			{/* Only once there is something to show: a deposit or unclaimed rewards.
+					A failed read still shows, so the error is not hidden. */}
+			{wallet.connected && (position.isError || deposit > 0n || fusdReward > 0n || spyReward > 0n) && (
 			<div className="pool pool--position">
-				{!wallet.connected && (
-					<button
-						type="button"
-						className="pool__connect"
-						aria-label="Connect wallet to view your pool position"
-						onClick={async () => {
-							setError(null);
-							try {
-								await wallet.connect();
-							} catch (cause) {
-								setError(errorMessage(cause));
-							}
-						}}
-					/>
-				)}
         <div className="pool__head">
           <div className="pool__ident">
             <TokenIcon symbol="FUSD" size={30} />
             <span>
               <span className="pool__name">Your pool position</span>
               <span className="pool__tvl">
-                Deposited <b>{wallet.connected ? money(Number(formatUnits(deposit, 18)), 2) : '—'}</b> FUSD
+                Deposited <b>{money(Number(formatUnits(deposit, 18)), 2)}</b> FUSD
               </span>
             </span>
           </div>
           <div className="pool__aprs">
-            <span>FUSD rewards <b>{wallet.connected ? money(Number(formatUnits(fusdReward, 18)), 4) : '—'}</b></span>
-            <span className="pool__apr-sub">SPY rewards {wallet.connected ? money(Number(formatUnits(spyReward, 18)), 6) : '—'}</span>
+            <span>FUSD rewards <b>{money(Number(formatUnits(fusdReward, 18)), 4)}</b></span>
+            <span className="pool__apr-sub">SPY rewards {money(Number(formatUnits(spyReward, 18)), 6)}</span>
           </div>
         </div>
-        {wallet.connected && position.isError && <p className="warn">Could not load your onchain pool position.</p>}
+        {position.isError && <p className="warn">Could not load your onchain pool position.</p>}
       </div>
+			)}
 
       <Tabs
         tab={rewardsMode ? (mode as Tab) : 'update'}
@@ -678,6 +668,16 @@ export function StabilityPool({ initialMarkets }: { initialMarkets: FlorinMarket
 					setSuccess(null);
 				}}
 			/>
+
+			{/* Many visitors arrive from the landing calculator with no FUSD to deposit. */}
+			{mode === 'deposit' && (!wallet.connected || position.data?.walletBalance === 0n) && (
+				<p className="pool__need">
+					No FUSD yet?{' '}
+					<Link href="/#borrow" onClick={() => captureEvent('product_cta_clicked', { product: 'borrow', source: 'earn_no_fusd', destination: '/#borrow' })}>
+						Borrow it against your SPY →
+					</Link>
+				</p>
+			)}
 
       {amountStr.trim() && validationError && <p className="swap__over">{validationError}</p>}
       <details className="swap__note">
