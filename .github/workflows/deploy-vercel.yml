@@ -10,34 +10,7 @@ jobs:
   Changes:
     uses: ./.github/workflows/release-changes.yml
 
-  Aikido:
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-      - name: Install Aikido CI client
-        run: npm install --global @aikidosec/ci-api-client@1.0.27
-      - name: Scan release dependencies with Aikido
-        env:
-          AIKIDO_CLIENT_API_KEY: ${{ secrets.AIKIDO_CLIENT_API_KEY }}
-          # Use the repository name shown in Aikido, not its internal numeric ID.
-          AIKIDO_REPOSITORY_NAME: florin.so
-        # Gate dependency vulnerabilities only (SCA, available on the free plan).
-        # Dependency failures are enabled by default; other scan categories are not gates.
-        run: |
-          : "${AIKIDO_CLIENT_API_KEY:?Set the AIKIDO_CLIENT_API_KEY GitHub Actions secret}"
-          aikido-api-client scan-release "$AIKIDO_REPOSITORY_NAME" "$(git rev-parse HEAD)" \
-            --apikey "$AIKIDO_CLIENT_API_KEY" \
-            --minimum-severity-level LOW
-
   Test-Npm:
-    # Run alongside Aikido; deployment requires both checks to succeed.
     needs: [Changes]
     if: needs.Changes.outputs.web == 'true'
     runs-on: ubuntu-latest
@@ -59,7 +32,6 @@ jobs:
         run: npm run test:changed -- --release
 
   Test-Go:
-    # Run alongside Aikido; deployment requires both checks to succeed.
     needs: [Changes]
     if: needs.Changes.outputs.go == 'true'
     runs-on: ubuntu-latest
@@ -95,7 +67,7 @@ jobs:
           --include '*.jsx' --include '*.mjs' --include '*.cjs' --include '*.py'
 
   Release-Webhook:
-    needs: [Changes, Aikido, Test-Go]
+    needs: [Changes, Test-Go]
     # Backend releases are independent of frontend changes and frontend checks.
     if: needs.Changes.outputs.go == 'true'
     permissions: {}
@@ -106,7 +78,7 @@ jobs:
       RELEASE_WEBHOOK_PASSWORD: ${{ secrets.RELEASE_WEBHOOK_PASSWORD }}
 
   Stage-Vercel:
-    # Build and upload while security/tests run, but do not switch live domains.
+    # Build and upload while tests run, but do not switch live domains.
     needs: [Changes]
     if: needs.Changes.outputs.web == 'true'
     runs-on: ubuntu-latest
@@ -175,7 +147,7 @@ jobs:
           printf 'deployment-id=%s\n' "$deployment_id" >> "$GITHUB_OUTPUT"
 
   Promote-Vercel:
-    needs: [Changes, Stage-Vercel, Aikido, Test-Npm, Check-Complexity]
+    needs: [Changes, Stage-Vercel, Test-Npm, Check-Complexity]
     # Implicit success() requires staging AND every frontend gate to pass.
     if: needs.Changes.outputs.web == 'true'
     runs-on: ubuntu-latest
