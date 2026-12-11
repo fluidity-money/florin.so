@@ -236,7 +236,7 @@ export function MultiplyForm({ initialMarkets }: { initialMarkets: FlorinMarkets
 			return;
 		}
 		if (!zapperAddress || !exchangeAddress || !zapperConfigured) {
-			setError('Multiply is not configured for this deployment.');
+			setError('Leverage is not configured for this deployment.');
 			return;
 		}
 		if (!active || invalidData || pending || unsafe || belowMinimumDebt || insufficientSpy || insufficientEth) return;
@@ -364,7 +364,7 @@ export function MultiplyForm({ initialMarkets }: { initialMarkets: FlorinMarkets
 				},
 			});
 			if (replacementInvalid) throw new Error('The transaction was cancelled or replaced.');
-			if (receipt.status !== 'success') throw new Error('The multiply transaction reverted.');
+			if (receipt.status !== 'success') throw new Error('The leverage transaction reverted.');
 			pendingPositions.confirm(account, BORROW_CONTRACTS.troveManager, receipt);
 			setOpenedPosition(positionsFromReceipt(account, BORROW_CONTRACTS.troveManager, receipt)[0] ?? null);
 			await chainState.refetch();
@@ -473,14 +473,14 @@ export function MultiplyForm({ initialMarkets }: { initialMarkets: FlorinMarkets
 
 	function renderMultiplyWarnings() {
 		return (<>
-			{!zapperConfigured && <p className="warn">Multiply is disabled. Configure the SPY leverage zapper and mock exchange addresses.</p>}
+			{!zapperConfigured && <p className="warn">Leverage is disabled. Configure the SPY leverage zapper and mock exchange addresses.</p>}
 			{unsafe && <p className="warn">This position is below the protocol&apos;s 110% minimum collateral ratio.</p>}
 			{belowMinimumDebt && <p className="warn">The loop must borrow at least 1,000 FUSD.</p>}
 			{insufficientSpy && <p className="warn">Your wallet does not have enough SPY for this deposit.</p>}
 			{insufficientEth && <p className="warn">You need 0.001 ETH plus network fees for liquidator compensation.</p>}
-			{oraclePrice.isError && <p className="warn">The SPY oracle is unavailable. Multiply is disabled.</p>}
+			{oraclePrice.isError && <p className="warn">The SPY oracle is unavailable. Leverage is disabled.</p>}
 			{swapQuote.isError && <p className="warn">Could not quote the FUSD → SPY loop: {errorMessage(swapQuote.error)}</p>}
-			{chainState.isError && <p className="warn">Could not verify the Multiply deployment or wallet state.</p>}
+			{chainState.isError && <p className="warn">Could not verify the Leverage deployment or wallet state.</p>}
 			{upfrontFee.isError && <p className="warn">Could not quote the upfront fee. Try again before submitting.</p>}
 			{error && <p className="warn" role="alert">{error}</p>}
 			{txHash && pending && (
@@ -491,16 +491,16 @@ export function MultiplyForm({ initialMarkets }: { initialMarkets: FlorinMarkets
 
 	function renderMultiplySubmit() {
 		const stageLabels: Record<Stage, string> = {
-			idle: 'Multiply SPY →',
+			idle: 'Leverage SPY →',
 			switching: 'Switching network…',
 			preparing: 'Preparing position…',
 			approving: 'Approve SPY in wallet…',
-			opening: 'Confirm multiply in wallet…',
+			opening: 'Confirm leverage in wallet…',
 			confirming: 'Waiting for confirmation…',
 		};
 		const buttonLabel = wallet.connected ? stageLabels[stage] : 'Connect wallet to continue';
 		return (<>
-			{marketClosed && <MarketClosedNotice paused="Opening Multiply positions is" />}
+			{marketClosed && <MarketClosedNotice paused="Opening leveraged positions is" />}
 			<Button
 				variant="primary"
 				disabled={wallet.connected && (marketClosed || !zapperConfigured || !active || unsafe || belowMinimumDebt || insufficientSpy || insufficientEth || pending || invalidData)}
@@ -516,8 +516,8 @@ export function MultiplyForm({ initialMarkets }: { initialMarkets: FlorinMarkets
 			<div className="swap">
 				<div className="swap__done">
 					<span className="swap__done-mark" aria-hidden="true">✓</span>
-					<h2>Multiply position opened</h2>
-					<p>{money(deposit, 4)} SPY was multiplied to approximately {money(exposure, 4)} SPY of exposure.</p>
+					<h2>Leverage position opened</h2>
+					<p>{money(deposit, 4)} SPY was leveraged to approximately {money(exposure, 4)} SPY of exposure.</p>
 					<Link className="btn btn--primary" href="/stability">Earn with position →</Link>
 					{openedPosition && openedPosition.owner.toLowerCase() === wallet.address?.toLowerCase() && (
 						<Link className="btn btn--primary" href={managePositionHref(openedPosition)}>Manage position →</Link>
@@ -538,7 +538,7 @@ export function MultiplyForm({ initialMarkets }: { initialMarkets: FlorinMarkets
 	return (
 		<div className="swap">
 			<h1 className="swap__title">
-				<span>Multiply</span>
+				<span>Leverage</span>
 				<span className="swap__pair"><TokenIcon symbol="SPY" size={30} /><span className="swap__tok">SPY</span></span>
 				<span>with</span>
 				<span className="swap__pair"><TokenIcon symbol="FUSD" size={30} /><span className="swap__tok">FUSD</span></span>
@@ -548,9 +548,9 @@ export function MultiplyForm({ initialMarkets }: { initialMarkets: FlorinMarkets
 			{renderMultiplyExposure()}
 			{renderMultiplyInterest()}
 			<details className="swap__note">
-				<summary>How does Multiply work?</summary>
+				<summary>How does leverage work?</summary>
 				<p>
-					Multiply borrows FUSD against your SPY and uses it to buy more SPY, all in one transaction.
+					Leverage borrows FUSD against your SPY and uses it to buy more SPY, all in one transaction.
 					At 2x, a deposit of 10 SPY gives you exposure to 20 SPY.
 				</p>
 				<p>

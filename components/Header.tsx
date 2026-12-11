@@ -11,7 +11,7 @@ import { captureEvent } from '../lib/analytics';
 
 const NAV = [
   { href: '/', label: 'Borrow' },
-  { href: '/multiply', label: 'Multiply' },
+  { href: '/leverage', label: 'Leverage' },
   { href: '/stability', label: 'Earn' },
   { href: '/position', label: 'Manage' },
 ];

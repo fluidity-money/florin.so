@@ -293,7 +293,7 @@ function PositionLine({
         <span className="picker__main">
           {money(position.collateralSPY, 2)} SPY
           <em>${money(position.debtFUSD)} debt</em>
-          {multiply && <span className="pos-tag">Multiply</span>}
+          {multiply && <span className="pos-tag">Leverage</span>}
         </span>
         <span className="picker__sub">
           {priceReady ? (
@@ -721,7 +721,7 @@ function usePositionEditorModel({
 					const fresh = requireFreshRead(freshResult);
 					const leverState = requireFreshRead(leverStateResult);
 					const plan = leverPlan(fresh.entireColl, fresh.entireDebt, leverState.price, leverBps);
-					if (!plan) throw new Error('The position is already at that multiplier.');
+					if (!plan) throw new Error('The position is already at that leverage.');
 					if (plan.kind === 'up') {
 						const fee = await robinhoodPublicClient.readContract({
 							address: CONTRACTS.hintHelpers,
@@ -750,7 +750,7 @@ function usePositionEditorModel({
 					} else {
 						if (plan.debtAfter < MIN_DEBT) {
 							throw new Error(
-								`That would leave less than ${formatUnits(MIN_DEBT, 18)} FUSD of debt. Choose a higher multiplier, or close the position.`,
+								`That would leave less than ${formatUnits(MIN_DEBT, 18)} FUSD of debt. Choose higher leverage, or close the position.`,
 							);
 						}
 						const adjustment = await robinhoodPublicClient.simulateContract({
@@ -1452,7 +1452,7 @@ function PositionSummary({ model }: { model: PositionEditorModel }) {
 			{/* With one position there is no picker to carry the flag. */}
 			{isMultiply && positions.length <= 1 && (
 				<p className="pos-tag-line">
-					<span className="pos-tag">Multiply</span>
+					<span className="pos-tag">Leverage</span>
 				</p>
 			)}
 
@@ -2136,7 +2136,7 @@ function PositionLeverageField({ model }: { model: PositionEditorModel }) {
 				)}
 				{leverTooLow && (
 					<p className="swap__over">
-						That would leave less than 1,000 FUSD of debt. Choose a higher multiplier, or close the position.
+						That would leave less than 1,000 FUSD of debt. Choose higher leverage, or close the position.
 					</p>
 				)}
 				{lever?.kind === 'up' && leverFee.isError && (

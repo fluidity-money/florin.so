@@ -1,5 +1,5 @@
-:seo-title: FAQ: borrowing, FUSD, Multiply and Earn
-:seo-description: Browse Florin FAQ topics on Stock Token collateral, FUSD borrowing, interest rates, liquidations, redemptions, Multiply, Earn, and market pauses.
+:seo-title: FAQ: borrowing, FUSD, Leverage and Earn
+:seo-description: Browse Florin FAQ topics on Stock Token collateral, FUSD borrowing, interest rates, liquidations, redemptions, Leverage, Earn, and market pauses.
 
 FAQ
 ===
@@ -39,14 +39,14 @@ Borrowing
 	faq/what-is-redemption
 	faq/how-do-i-repay-my-loan
 
-Multiply and Earn
+Leverage and Earn
 -----------------
 
 .. toctree::
 	:maxdepth: 1
 	:class: faq-question-list
 
-	faq/what-is-multiply
+	faq/what-is-leverage
 	faq/how-can-i-earn-with-florin
 
 Market hours and safety

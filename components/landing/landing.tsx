@@ -138,11 +138,11 @@ export function Landing({ markets, initialSpyPrice }: { markets: FlorinMarkets; 
 					</li>
 					<li className={s.step}>
 						<span className={s.stepNum}>02</span>
-						<h3>Borrow or Multiply</h3>
-						<p>Borrow FUSD against your SPY at a rate you set, or Multiply your SPY up to 6x exposure in one click.</p>
+						<h3>Borrow or Leverage</h3>
+						<p>Borrow FUSD against your SPY at a rate you set, or leverage your SPY up to 6x exposure in one click.</p>
 						<div className={s.ctaRow}>
 							<a className={s.btn} href="#borrow" onClick={borrowClick('landing_steps')}>Borrow now ↑</a>
-							<Link className={`${s.btn} ${s.btnGhost}`} href="/multiply" onClick={productClick('multiply', 'landing_steps', '/multiply')}>Multiply</Link>
+							<Link className={`${s.btn} ${s.btnGhost}`} href="/leverage" onClick={productClick('multiply', 'landing_steps', '/leverage')}>Leverage</Link>
 						</div>
 					</li>
 					<li className={s.step}>

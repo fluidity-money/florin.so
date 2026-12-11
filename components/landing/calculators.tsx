@@ -16,7 +16,7 @@ const signedPct = (n: number, decimals = 0) => `${n < 0 ? '−' : '+'}${Math.abs
 type Tab = 'earn' | 'multiply';
 const TABS: { id: Tab; label: string }[] = [
 	{ id: 'earn', label: 'Earn' },
-	{ id: 'multiply', label: 'Multiply' },
+	{ id: 'multiply', label: 'Leverage' },
 ];
 
 export function Calculators({ spyPrice, earnApr }: { spyPrice: number; earnApr: number | null }) {
@@ -210,7 +210,7 @@ function MultiplyCalc({ price }: { price: number }) {
 			<div className={s.inputs}>
 				<Amount id="calc-multiply-spy" label="I have" value={spy} onChange={setSpy} unit="SPY" min={1} max={500} step={1}
 					hint={price > 0 ? `${usd(price, 2)} per SPY` : undefined} />
-				<Slider id="calc-multiply-x" label="Multiply" display={`${mult.toFixed(1)}x`} value={mult} onChange={setMult} min={1.1} max={6} step={0.1}
+				<Slider id="calc-multiply-x" label="Leverage" display={`${mult.toFixed(1)}x`} value={mult} onChange={setMult} min={1.1} max={6} step={0.1}
 					chips={[{ label: '2x', value: 2 }, { label: '3x', value: 3 }, { label: '5x', value: 5 }]} />
 				<Slider id="calc-multiply-move" label="If SPY moves" display={signedPct(move)} value={move} onChange={setMove} min={-40} max={50} step={1}
 					chips={[{ label: '−10%', value: -10 }, { label: '+10%', value: 10 }, { label: '+25%', value: 25 }]} />
@@ -237,7 +237,7 @@ function MultiplyCalc({ price }: { price: number }) {
 						band={liqMove > -40 ? { from: -40, to: liqMove, label: 'Liquidation' } : undefined}
 						height={200}
 						series={[
-							{ name: `Multiply ${mult.toFixed(1)}x`, color: 'var(--sp-biscay)', values: xs.map((x) => (x <= liqMove ? null : mult * x)) },
+							{ name: `Leverage ${mult.toFixed(1)}x`, color: 'var(--sp-biscay)', values: xs.map((x) => (x <= liqMove ? null : mult * x)) },
 							{ name: 'Holding SPY', color: 'var(--gray-2)', dashed: true, values: xs.map((x) => x) },
 						]}
 					/>
@@ -249,8 +249,8 @@ function MultiplyCalc({ price }: { price: number }) {
 					['Just holding', price > 0 ? signed(hold) : '—'],
 				]} />
 				<div className={s.ctaRow}>
-					<Link href="/multiply" className={s.btn} onClick={() => captureEvent('product_cta_clicked', { product: 'multiply', source: 'landing_calc_multiply', destination: '/multiply' })}>
-						Multiply to {mult.toFixed(1)}x →
+					<Link href="/leverage" className={s.btn} onClick={() => captureEvent('product_cta_clicked', { product: 'multiply', source: 'landing_calc_multiply', destination: '/leverage' })}>
+						Leverage to {mult.toFixed(1)}x →
 					</Link>
 				</div>
 				<p className={s.fine}>
