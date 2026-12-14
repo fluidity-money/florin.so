@@ -65,6 +65,7 @@ import { USDG_ZAPPER, usdgZapperAbi, readUsdgOpeningState, quoteUsdgOpening, par
 
 import { robinhoodPublicClient as publicClient } from '../lib/robinhood-client';
 import { useBranchState } from '../lib/use-branch-state';
+import { RateValue, RATE_SLIDER_STEP, clampRate } from './rate-value';
 
 type TxStage = 'idle' | 'switching' | 'preparing' | 'signing-permit' | 'opening' | 'confirming';
 
@@ -734,9 +735,9 @@ export function OpenPositionForm({ initialMarkets, showNotes = true, collapsible
 					</span>
 				</div>
 				<div className="swap__row swap__row--opening-rate">
-					<span className="swap__amount swap__amount--rate">{pct(rate * 100, 2)}</span>
+					<RateValue rate={rate} disabled={pending} onChange={(next) => { markFormStarted('interest_rate'); setRate(next); }} />
 					<div className="swap__rate-control">
-						<input ref={interestRateInput} disabled={pending} className="slider swap__slider" type="range" enterKeyHint="done" min={MIN_RATE} max={MAX_RATE} step={0.0025}
+						<input ref={interestRateInput} disabled={pending} className="slider swap__slider" type="range" enterKeyHint="done" min={MIN_RATE} max={MAX_RATE} step={RATE_SLIDER_STEP}
 							onKeyDown={(event) => {
 								if (event.key !== 'Enter' || event.nativeEvent.isComposing) return;
 								event.preventDefault();
@@ -744,7 +745,7 @@ export function OpenPositionForm({ initialMarkets, showNotes = true, collapsible
 							}}
 							value={rate} onChange={(event) => {
 								markFormStarted('interest_rate');
-								setRate(Math.max(MIN_RATE, parseFloat(event.target.value)));
+								setRate(clampRate(parseFloat(event.target.value)));
 							}} aria-label="Interest rate" />
 					</div>
 				</div>

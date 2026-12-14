@@ -556,7 +556,8 @@ a {
   text-transform: uppercase;
   letter-spacing: 0.06em;
   font-size: 10px;
-  color: var(--gray-2);
+  color: var(--form-text);
+  font-weight: 500;
   border-bottom: 1px solid var(--line);
   padding: 6px 10px;
 }
@@ -1826,7 +1827,8 @@ a.site-footer__version:hover {
 
 .market__sub {
   margin: 8px 0 18px;
-  color: var(--gray-2);
+  color: var(--form-text);
+  font-weight: 500;
   font-size: 14px;
   line-height: 1.45;
 }
@@ -2678,6 +2680,65 @@ input:focus-visible {
 	align-items: flex-start;
 }
 
+/* The rate number is an input: it reads as text until hovered or focused.
+   The pill wraps the number and the %, so the focus ring goes round both. */
+.rate-value {
+	cursor: text;
+}
+
+.rate-value__pill {
+	display: inline-flex;
+	align-items: baseline;
+	margin-left: -6px;
+	padding: 0 6px;
+	border-radius: 8px;
+	transition: background-color 0.15s, box-shadow 0.15s;
+}
+
+.rate-value:hover .rate-value__pill,
+.rate-value:focus-within .rate-value__pill {
+	background: color-mix(in srgb, var(--sp-biscay) 8%, transparent);
+}
+
+.rate-value:focus-within .rate-value__pill {
+	box-shadow: 0 0 0 1.5px var(--sp-biscay);
+}
+
+/* The pill shows focus; the input's own ring would cut through the %. */
+.rate-value__in:focus,
+.rate-value__in:focus-visible {
+	outline: none;
+}
+
+/* The hidden copy of the text sets the width; the input sits on top of it. */
+.rate-value__box {
+	position: relative;
+	display: inline-block;
+}
+
+.rate-value__sizer {
+	visibility: hidden;
+	white-space: pre;
+}
+
+.rate-value__in {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	font: inherit;
+	letter-spacing: inherit;
+	font-variant-numeric: inherit;
+	padding: 0;
+	border: 0;
+	outline: none;
+	background: transparent;
+	color: inherit;
+}
+
+.rate-value__in:disabled {
+	cursor: default;
+}
+
 .swap__rate-control {
 	flex: 1;
 	min-width: 0;
@@ -3164,9 +3225,9 @@ input:focus-visible {
 	overflow-wrap: anywhere;
 }
 
-.swap--borrow .swap__market-average {
-	display: block;
-	line-height: 1.5;
+.swap__market-average {
+	margin-left: 0.3em;
+	white-space: nowrap;
 }
 
 @media (max-width: 540px) {
@@ -4664,4 +4725,42 @@ input:focus-visible {
 .lp__add:disabled {
   opacity: 0.45;
   cursor: not-allowed;
+}
+
+/* The small grey text on the forms (labels, meta rows, hints, the figures
+   under each amount) was too faint at 12-13px. Darker and medium weight, like
+   the secondary text on other trading forms, in both themes. */
+:root {
+	--form-text: rgba(30, 30, 30, 0.8);
+	--form-text-soft: rgba(30, 30, 30, 0.68);
+}
+
+:root[data-theme="dark"] {
+	--form-text: rgba(238, 238, 238, 0.84);
+	--form-text-soft: rgba(238, 238, 238, 0.72);
+}
+
+:is(.swap__label, .swap__meta) {
+	color: var(--form-text);
+	font-weight: 500;
+}
+
+/* Only the neutral tag; low, medium and high keep their own colour. */
+.risk-tag:not(.risk-tag--low, .risk-tag--medium, .risk-tag--high) {
+	color: var(--form-text);
+}
+
+:is(.swap__label em, .swap__meta em, .swap__usd) {
+	color: var(--form-text-soft);
+	font-weight: 500;
+}
+
+.swap__amount::placeholder {
+	color: var(--form-text-soft);
+	opacity: 0.75;
+}
+
+/* MAX before a wallet is connected: still clearly a button, not a smudge. */
+.swap__max:disabled {
+	opacity: 0.6;
 }

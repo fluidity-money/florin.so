@@ -62,6 +62,7 @@ import { useFlorinMarkets } from '../lib/use-florin-markets';
 import { graphSpyDisplayPrice } from '../lib/spy-display-price';
 
 import { robinhoodPublicClient as publicClient } from '../lib/robinhood-client';
+import { RateValue, RATE_SLIDER_STEP, clampRate } from './rate-value';
 const RISK_LABEL: Record<RiskLevel, string> = { low: 'Low', medium: 'Medium', high: 'High' };
 
 type Stage = 'idle' | 'switching' | 'preparing' | 'approving' | 'opening' | 'confirming';
@@ -448,13 +449,13 @@ export function MultiplyForm({ initialMarkets }: { initialMarkets: FlorinMarkets
 				<div className="swap__row">
 					<span className="swap__label">
 						Set interest rate
-						{marketAverageRate !== null && <em> (avg. {pct(marketAverageRate * 100, 2)})</em>}
+						{marketAverageRate !== null && <em className="swap__market-average"> (avg. {pct(marketAverageRate * 100, 2)})</em>}
 					</span>
 				</div>
 				<div className="swap__row">
-					<span className="swap__amount swap__amount--rate">{pct(rate * 100, 2)}</span>
-					<input disabled={pending} className="slider swap__slider" type="range" min={MIN_RATE} max={MAX_RATE} step={0.0025}
-						value={rate} onChange={(event) => setRate(Number(event.target.value))} aria-label="Interest rate" />
+					<RateValue rate={rate} disabled={pending} onChange={setRate} />
+					<input disabled={pending} className="slider swap__slider" type="range" min={MIN_RATE} max={MAX_RATE} step={RATE_SLIDER_STEP}
+						value={rate} onChange={(event) => setRate(clampRate(Number(event.target.value)))} aria-label="Interest rate" />
 				</div>
 				<span className="swap__usd">${money(totalDebt * rate)} FUSD / year</span>
 			</div>
