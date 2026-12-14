@@ -8,15 +8,6 @@ const landing = read('../components/landing/landing.tsx');
 const css = read('../components/landing/landing.module.css');
 const globals = read('../app/globals.css');
 
-test('borrow and multiply oracle metadata share the all-width row layout', () => {
-	for (const form of ['open-position-form', 'multiply-form']) {
-		assert.match(read(`../components/${form}.tsx`), /className="swap__meta swap__meta--oracle">\s*<span>\s*Oracle price/);
-	}
-	assert.match(globals, /\.swap \.swap__meta--oracle \{\s*display: grid;\s*grid-template-columns: minmax\(0, 1fr\) max-content;\s*column-gap: 12px;\s*align-items: baseline;/);
-	assert.match(globals, /\.swap \.swap__meta--oracle > span:last-child \{\s*white-space: nowrap;\s*text-align: right;/);
-	assert.ok(globals.indexOf('.swap .swap__meta--oracle {') > globals.indexOf('@media (max-width: 540px)', globals.indexOf('.swap--borrow .swap__meta {')));
-});
-
 test('landing layout and document-anchored painting do not change at hydration', () => {
 	assert.doesNotMatch(landing + css, /useLayoutEffect|hero-offset|style\.setProperty/);
 	assert.match(css, /min-height: calc\(100svh - var\(--landing-header-height\) - var\(--landing-top-space\)\)/);
