@@ -98,11 +98,17 @@ test('interest selection starts at the protocol minimum without a zero-rate prev
 	assert.match(form, /min=\{MIN_RATE\} max=\{MAX_RATE\}/);
 	assert.doesNotMatch(form, /enable-0-percent-caret|swap__zero-rate|zero-interest-rate-note|0% interest rate positions/);
 	assert.doesNotMatch(css, /swap__zero-rate/);
-	const selection = new Function('event', 'MIN_RATE', `return ${form.match(/setRate\((Math.max[^;]+)\);/)[1]}`);
-	for (const value of ['0', '0.0025', '0.005']) {
-		assert.equal(selection({ target: { value } }, 0.005), 0.005);
-	}
-	assert.equal(selection({ target: { value: '0.0075' } }, 0.005), 0.0075);
+	// The slider (0.1% steps) and the typed rate (0.01%) both go through clampRate: 0.5% to 25%.
+	assert.match(form, /setRate\(clampRate\(parseFloat\(event\.target\.value\)\)\)/);
+	assert.match(form, /step=\{RATE_SLIDER_STEP\}/);
+	const rateSource = read('../components/rate-value.tsx');
+	assert.match(rateSource, /export const RATE_STEP = 0\.0001;/);
+	assert.match(rateSource, /export const RATE_SLIDER_STEP = 0\.001;/);
+	const clampRate = new Function('MIN_RATE', 'MAX_RATE', `return function ${rateSource.match(/function clampRate(\([\s\S]*?\n\})/)[1].replace(/: number/g, '')}`)(0.005, 0.25);
+	for (const value of [0, 0.0025, 0.005]) assert.equal(clampRate(value), 0.005);
+	assert.equal(clampRate(0.0075), 0.0075);
+	assert.equal(clampRate(0.06374), 0.0637);
+	assert.equal(clampRate(0.4), 0.25);
 	// Retain the defensive guard even though the slider no longer allows zero.
 	const guard = form.match(/async function openTrove\(\) \{([\s\S]*?)if \(!wallet.connected/)[1];
 	await new Function('rate', `return (async () => { ${guard} throw new Error('guard bypassed'); })()`)(0);

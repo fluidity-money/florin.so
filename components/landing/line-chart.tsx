@@ -130,14 +130,14 @@ export function LineChart({
 				{ticks.map((t) => (
 					<g key={t}>
 						<line x1={pad.left} x2={width - pad.right} y1={py(t)} y2={py(t)} stroke="var(--line-soft)" strokeWidth={1} />
-						<text x={pad.left - 8} y={py(t) + 4} fontSize={11} textAnchor="end" fill="var(--gray-2)">{formatY(t)}</text>
+						<text x={pad.left - 8} y={py(t) + 4} fontSize={11} fontWeight={500} textAnchor="end" fill="var(--form-text-soft)">{formatY(t)}</text>
 					</g>
 				))}
 				{lo < 0 && hi > 0 && (
 					<line x1={pad.left} x2={width - pad.right} y1={py(0)} y2={py(0)} stroke="var(--gray-2)" strokeWidth={1} />
 				)}
 				{xTicks.map((x, i) => (
-					<text key={i} x={px(x)} y={height - 6} fontSize={11} fill="var(--gray-2)" textAnchor={i === 0 ? 'start' : i === 2 ? 'end' : 'middle'}>
+					<text key={i} x={px(x)} y={height - 6} fontSize={11} fontWeight={500} fill="var(--form-text-soft)" textAnchor={i === 0 ? 'start' : i === 2 ? 'end' : 'middle'}>
 						{formatX(x)}
 					</text>
 				))}

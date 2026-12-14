@@ -96,6 +96,7 @@
 	align-items: center;
 	gap: 6px;
 	color: var(--gray-1);
+	font-weight: 500;
 	font-size: 13px;
 	text-decoration: none;
 	white-space: nowrap;
@@ -126,6 +127,7 @@
 
 .heroLinks a {
 	color: var(--gray-1);
+	font-weight: 500;
 	text-underline-offset: 3px;
 }
 
@@ -228,7 +230,8 @@
 
 .statLabel {
 	font-size: 14px;
-	color: var(--gray-2);
+	color: var(--form-text);
+	font-weight: 500;
 }
 
 .statValue {
@@ -311,11 +314,13 @@
 .fieldLabel {
 	font-size: 14px;
 	color: var(--gray-1);
+	font-weight: 500;
 }
 
 .fieldHint {
 	font-size: 13px;
-	color: var(--gray-2);
+	color: var(--form-text-soft);
+	font-weight: 500;
 	font-variant-numeric: tabular-nums;
 }
 
@@ -346,7 +351,8 @@
 
 .unit {
 	font-size: 16px;
-	color: var(--gray-2);
+	color: var(--form-text-soft);
+	font-weight: 500;
 }
 
 .range {
@@ -385,6 +391,7 @@
 	gap: 10px;
 	font-size: 14px;
 	color: var(--gray-1);
+	font-weight: 500;
 	cursor: pointer;
 }
 
@@ -403,6 +410,7 @@
 .headlineLabel {
 	font-size: 14px;
 	color: var(--gray-1);
+	font-weight: 500;
 }
 
 .headlineValue {
@@ -416,6 +424,7 @@
 .headlineNote {
 	font-size: 14px;
 	color: var(--gray-1);
+	font-weight: 500;
 }
 
 .rows {
@@ -436,7 +445,8 @@
 
 .rows dt {
 	font-size: 12px;
-	color: var(--gray-2);
+	color: var(--form-text);
+	font-weight: 500;
 }
 
 .rows dd {
@@ -492,7 +502,8 @@
 	margin: 0;
 	font-size: 12px;
 	line-height: 1.5;
-	color: var(--gray-2);
+	color: var(--form-text-soft);
+	font-weight: 500;
 }
 
 /* Chart */
@@ -528,6 +539,7 @@
 	gap: 6px 16px;
 	font-size: 12px;
 	color: var(--gray-1);
+	font-weight: 500;
 }
 
 .legend span {
@@ -573,7 +585,8 @@
 
 .stepNum {
 	font-size: 13px;
-	color: var(--gray-2);
+	color: var(--form-text);
+	font-weight: 500;
 	font-variant-numeric: tabular-nums;
 }
 

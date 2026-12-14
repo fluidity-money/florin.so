@@ -59,6 +59,7 @@ import { LeverageField, MAX_LTV } from './leverage-field';
 import { liquidationRisk, type RiskLevel } from '../lib/protocol-math';
 import { robinhoodPublicClient } from '../lib/robinhood-client';
 import { captureEvent } from '../lib/analytics';
+import { RateValue, RATE_SLIDER_STEP, clampRate } from './rate-value';
 import {
   describeTransactionError,
   type TransactionErrorDescription,
@@ -1635,18 +1636,25 @@ function PositionRateForm({ model }: { model: PositionEditorModel }) {
 					</div>
 					<div className="swap__field swap__field--rate">
 						<div className="swap__row">
-							<span className="swap__amount swap__amount--rate">{pct(rate * 100, 2)}</span>
+							<RateValue
+								rate={rate}
+								disabled={batched || pendingTx}
+								onChange={(next) => {
+									setRateEdited(true);
+									setRate(next);
+								}}
+							/>
 							<input
 								className="slider swap__slider"
 								type="range"
 								min={MIN_RATE}
 								max={MAX_RATE}
-								step={0.0025}
+								step={RATE_SLIDER_STEP}
 								value={rate}
 								disabled={batched || pendingTx}
 								onChange={(e) => {
 									setRateEdited(true);
-									setRate(parseFloat(e.target.value));
+									setRate(clampRate(parseFloat(e.target.value)));
 								}}
 								aria-label="Interest rate"
 							/>
