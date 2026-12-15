@@ -5,7 +5,7 @@ import { fetchFlorinMarkets } from '../lib/florin-graph';
 import { graphSpyDisplayPrice } from '../lib/spy-display-price';
 
 export const metadata: Metadata = {
-	title: 'Borrow without selling a share -- Florin',
+	title: 'Borrow without selling a share | Florin',
 };
 
 export default async function HomePage() {
