@@ -18,12 +18,13 @@ SHARED_FILES = {'.env.example', 'Makefile', 'Dockerfile', 'docker.sh',
 	'.github/workflows/deploy-vercel.yml'}
 SHARED_CI = {
 	'.github/scripts/release_changes.py',
+	'.github/scripts/test_release_changes.py',
 	'.github/workflows/release-changes.yml',
 }
 
 
 def classify(paths):
-	changed = dict.fromkeys(('go', 'web', 'docs'), False)
+	changed = dict.fromkeys(('go', 'web', 'docs', 'blog'), False)
 	for path in paths:
 		if path in SHARED_CI:
 			return dict.fromkeys(changed, True)
@@ -32,6 +33,12 @@ def classify(paths):
 			'.github/scripts/test_deploy_docs.py',
 		):
 			changed['docs'] = True
+			continue
+		if path.startswith('blog/') or path in (
+			'.github/workflows/deploy-blog.yml', '.github/scripts/deploy_blog.py',
+			'.github/scripts/test_deploy_blog.py',
+		):
+			changed['blog'] = True
 			continue
 		for scope, patterns in SCOPE_PATTERNS.items():
 			if path in SHARED_FILES or any(fnmatchcase(path, p) for p in patterns):
@@ -47,7 +54,7 @@ def release_changes():
 	)
 	if base.returncode:
 		print('No preceding reachable release: checking all scopes.')
-		return dict.fromkeys(('go', 'web', 'docs'), True)
+		return dict.fromkeys(('go', 'web', 'docs', 'blog'), True)
 	print(f'Comparing {base.stdout.strip()} with HEAD')
 	paths = subprocess.check_output([
 		'git', 'diff', '--name-only', '--no-renames', '-z', base.stdout.strip(), 'HEAD',

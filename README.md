@@ -14,6 +14,8 @@ Want to get in touch with the team? Visit
 
 	make
 
+### Docs storage settings
+
 | GitHub setting | Kind | Purpose |
 |---|---|---|
 | BUNNY_STORAGE_HOST | Secret | Bunny regional storage hostname |

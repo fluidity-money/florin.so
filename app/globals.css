@@ -2543,8 +2543,8 @@ input:focus-visible {
 }
 
 /* Collapsible borrow form (landing page): the two inputs show first and the
-   risk and rate rows grow in underneath once either is touched. The negative
-   margin cancels the .swap gap while the panel is shut. */
+   risk and rate rows grow in underneath once either is touched. Keep extra
+   breathing room above the connect button while the panel is shut. */
 .swap__inputs {
   display: contents;
 }
@@ -2552,7 +2552,7 @@ input:focus-visible {
 .swap__more {
   display: grid;
   grid-template-rows: 0fr;
-  margin-top: -8px;
+  margin-top: 8px;
   transition: grid-template-rows 0.3s ease, margin-top 0.3s ease;
 }
 
