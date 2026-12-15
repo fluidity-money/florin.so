@@ -1,5 +1,5 @@
-Learn how to borrow and earn in DeFi
-=====================================
+Learn how to earn in DeFi
+=========================
 
 .. toctree::
    :hidden:
