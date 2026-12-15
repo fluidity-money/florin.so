@@ -669,17 +669,15 @@
 }
 
 /* Docs and X: quiet tinted tiles with a brand-coloured icon and title. */
+/* Six columns: three cards on the first row, the call and the faucet half and half below. */
 .connect {
 	display: grid;
-	grid-template-columns: repeat(3, minmax(0, 1fr));
+	grid-template-columns: repeat(6, minmax(0, 1fr));
 	gap: 16px;
 }
 
-.connectFaucet {
-	grid-column: 1 / -1;
-}
-
 .connectCard {
+	grid-column: span 2;
 	display: flex;
 	flex-direction: column;
 	align-items: flex-start;
@@ -690,6 +688,10 @@
 	color: var(--sp-biscay);
 	text-decoration: none;
 	transition: background 0.15s ease;
+}
+
+.connectHalf {
+	grid-column: span 3;
 }
 
 .connectCard:hover {
@@ -730,6 +732,18 @@
 
 	.steps {
 		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.connect {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+	.connectCard {
+		grid-column: auto;
+	}
+
+	.connectFaucet {
+		grid-column: 1 / -1;
 	}
 }
 
