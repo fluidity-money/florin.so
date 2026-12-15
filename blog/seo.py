@@ -64,7 +64,7 @@ def render_images(app, posts):
 		page = browser.new_page(viewport={'width': 1200, 'height': 630}, device_scale_factor=1, color_scheme='light')
 		for post in posts:
 			cover = app.builder.templates.render('cover.html', {'post': post})
-			html = '<html><head><meta charset="utf-8"><link rel="stylesheet" href="' + (out / '_static/journal.css').as_uri() + '"><style>body{margin:0}.cover{width:1200px;height:630px;aspect-ratio:auto;border-radius:0;padding:60px}.cover-title{font-size:70px;font-weight:700}.cover-top{font-size:24px}.cover-top>span:first-child{font-size:32px}.cover-bottom{font-size:20px}.cover-brand .brand-mark{width:30px;height:36px}</style></head><body>' + cover + '</body></html>'
+			html = '<html><head><meta charset="utf-8"><link rel="stylesheet" href="' + (out / '_static/journal.css').as_uri() + '"><style>body{margin:0}.cover{width:1200px;height:630px;aspect-ratio:auto;border-radius:0;padding:60px}.cover-title{font-size:70px;font-weight:700}.cover-top{font-size:24px}.cover-top>span:first-child{font-size:32px}.cover-brand .brand-mark{width:30px;height:36px}</style></head><body>' + cover + '</body></html>'
 			file = Path(temporary) / 'cover.html'
 			file.write_text(html)
 			page.goto(file.as_uri())
@@ -77,7 +77,7 @@ def finish(app, exception):
 	if exception is not None or app.builder.format != 'html':
 		return
 	posts = app.config.html_context['posts']
-	generic = {'slug': 'index', 'title': 'Learn how DeFi works, and how to use it.', 'category': 'Florin Field Guide', 'cover': 'borrow', 'cover_seed': 0, 'cover_topics': ['Ideas and practical guides for decentralized finance']}
+	generic = {'slug': 'index', 'title': 'Learn how DeFi works, and how to use it.', 'category': 'Florin Field Guide', 'cover': 'borrow', 'cover_seed': 0}
 	render_images(app, [*posts, generic])
 	pages = ['index', *[post['slug'] for post in posts], *[f'tags/{slug}' for slug in app.config.html_context['tags'] if any(slug in post['tags'] for post in posts)]]
 	base = app.config.html_baseurl
