@@ -29,7 +29,7 @@ posts = [
 		'description': 'Your assets can stay invested. Your risk does not stand still. A plain-language look at collateral, borrowing, and the space between them.',
 		'category': 'Borrowing',
 		'tags': ['defi', 'borrowing', 'collateral', 'risk'],
-		'reading_time': '4 min read',
+		'reading_time': '5 min read',
 	},
 	{
 		'slug': 'articles/where-defi-yield-comes-from',
@@ -37,7 +37,7 @@ posts = [
 		'description': 'Behind every yield is someone paying for something. Follow the money before you follow the percentage.',
 		'category': 'DeFi essentials',
 		'tags': ['defi', 'yield', 'risk'],
-		'reading_time': '4 min read',
+		'reading_time': '5 min read',
 	},
 ]
 tags = {
