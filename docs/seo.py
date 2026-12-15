@@ -1,5 +1,6 @@
 """Per-page SEO titles and automatically generated crawler discovery files."""
 
+from html import escape
 from pathlib import Path
 from urllib.parse import urljoin
 from xml.etree import ElementTree
@@ -40,6 +41,19 @@ def build_sitemap(app, exception):
 			location = ElementTree.SubElement(entry, f'{{{namespace}}}loc')
 			location.text = urljoin(base, app.builder.get_target_uri(docname))
 	output = Path(app.outdir)
+	# Preserve old published URLs without using them in navigation or the sitemap.
+	if app.builder.name == 'dirhtml':
+		for name in sorted(app.env.found_docs | {'search', 'genindex'}):
+			if name == 'index':
+				continue
+			target = escape(urljoin(base, app.builder.get_target_uri(name)), quote=True)
+			(output / (name + '.html')).write_text(
+				'<!doctype html><html lang="en"><head><meta charset="utf-8">'
+				'<meta http-equiv="refresh" content="0;url=' + target + '">'
+				'<link rel="canonical" href="' + target + '"><title>Page moved</title>'
+				'</head><body><a href="' + target + '">Continue to page</a></body></html>',
+				encoding='utf-8',
+			)
 	ElementTree.ElementTree(root).write(output / 'sitemap.xml', encoding='utf-8', xml_declaration=True)
 	(output / 'robots.txt').write_text(
 		f'User-agent: *\nAllow: /\n\nSitemap: {base}sitemap.xml\n', encoding='utf-8'

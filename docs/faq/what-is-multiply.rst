@@ -6,6 +6,6 @@ What is Leverage?
 
 .. raw:: html
 
-	<meta http-equiv="refresh" content="0; url=what-is-leverage.html">
+	<meta http-equiv="refresh" content="0; url=../what-is-leverage/">
 
 Multiply is now called Leverage. Read :doc:`what-is-leverage`.

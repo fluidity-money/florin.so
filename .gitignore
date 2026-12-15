@@ -16,4 +16,4 @@ pkg/
 /graphql
 /ingestor
 florin-interest
-
+.github/scripts/__pycache__
