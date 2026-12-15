@@ -39,12 +39,12 @@ def page_metadata(app, pagename, templatename, context, doctree):
 	canonical = base + ('' if pagename == 'index' else app.builder.get_target_uri(pagename))
 	context['active_tags'] = active_tags(app)
 	context['canonical_url'] = canonical
-	context['page_description'] = (post or context.get('tag', {})).get('description', 'Ideas and practical guides for a clearer view of decentralized finance. From Florin.')
+	context['page_description'] = (post or context.get('tag', {})).get('description', 'Learn how DeFi works, and how to use it. Ideas, perspectives, and practical guides from the Florin team.')
 	context['social_image'] = base + '_static/social/' + (Path(post['slug']).name if post else 'index') + '.png'
 	schema = {
 		'@context': 'https://schema.org',
 		'@type': 'BlogPosting' if post else 'CollectionPage',
-		'headline': post['title'] if post else context.get('title', 'Florin Blog'),
+		'headline': post['title'] if post else context.get('title', 'Florin Field Guide'),
 		'url': canonical,
 		'description': context['page_description'],
 		'image': context['social_image'],
@@ -77,7 +77,7 @@ def finish(app, exception):
 	if exception is not None or app.builder.format != 'html':
 		return
 	posts = app.config.html_context['posts']
-	generic = {'slug': 'index', 'title': 'Learn how to earn in Defi with Florin.', 'category': 'Florin Blog', 'cover': 'borrow', 'cover_seed': 0, 'cover_topics': ['Ideas and practical guides for decentralized finance']}
+	generic = {'slug': 'index', 'title': 'Learn how DeFi works, and how to use it.', 'category': 'Florin Field Guide', 'cover': 'borrow', 'cover_seed': 0, 'cover_topics': ['Ideas and practical guides for decentralized finance']}
 	render_images(app, [*posts, generic])
 	pages = ['index', *[post['slug'] for post in posts], *[f'tags/{slug}' for slug in app.config.html_context['tags'] if any(slug in post['tags'] for post in posts)]]
 	base = app.config.html_baseurl
