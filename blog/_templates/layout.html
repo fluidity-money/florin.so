@@ -29,9 +29,11 @@
 	<link rel="stylesheet" href="{{ pathto('_static/journal.css', 1) }}">
 </head>
 <body>
+	{# Link the blog home as its folder, so /index.html never shows up as a second address for /. #}
+	{% set home = pathto('index')|replace('index.html', '') or './' %}
 	<a class="skip-link" href="#main">Skip to content</a>
 	<header class="sticky-header"><nav class="site-header shell" aria-label="Main">
-		<span class="brand"><span class="brand-mark" aria-hidden="true"></span>Florin</span>
+		<a class="brand" href="{{ home }}" aria-label="Florin Field Guide home"><span class="brand-mark" aria-hidden="true"></span>Florin</a>
 		<a class="button" href="https://florin.so/open">Open app <span aria-hidden="true">↗</span></a>
 	</nav></header>
 	<main id="main" class="shell">
@@ -40,7 +42,7 @@
 			{% if tag is not defined %}<p class="eyebrow">Florin Field Guide</p>{% endif %}
 			<h1 id="blog-heading">{{ tag.title if tag is defined else "Learn how DeFi works, and how to use it." }}</h1>
 			<p>{{ tag.description if tag is defined else "Ideas, perspectives, and practical guides from the Florin team." }}</p>
-			{% if tag is defined %}<nav class="tag-list" aria-label="Browse topics">{% if tag is defined %}<a href="{{ pathto('index') }}">All stories</a>{% endif %}{% for slug, topic in active_tags.items() %}<a href="{{ pathto('tags/' ~ slug) }}"{% if pagename == 'tags/' ~ slug %} aria-current="page"{% endif %}>{{ topic.title }}</a>{% endfor %}</nav>{% endif %}
+			{% if tag is defined %}<nav class="tag-list" aria-label="Browse topics">{% if tag is defined %}<a href="{{ home }}">All stories</a>{% endif %}{% for slug, topic in active_tags.items() %}<a href="{{ pathto('tags/' ~ slug) }}"{% if pagename == 'tags/' ~ slug %} aria-current="page"{% endif %}>{{ topic.title }}</a>{% endfor %}</nav>{% endif %}
 		</section>
 		<section class="stories" aria-labelledby="stories-heading">
 			<div class="section-label"><h2 id="stories-heading">Latest stories</h2></div>
@@ -62,7 +64,7 @@
 	{% elif current %}
 		<article class="article">
 			<header class="article-header">
-				<a class="back-link" href="{{ pathto('index') }}">← All stories</a>
+				<a class="back-link" href="{{ home }}">← All stories</a>
 				{% set post = current %}{% set hero = true %}{% include 'cover.html' %}
 				{% include 'tags.html' %}
 				<p class="dek">{{ current.description }}</p>
@@ -81,7 +83,7 @@
 	{% endif %}
 	</main>
 	<footer class="site-footer shell">
-		<span class="brand"><span class="brand-mark" aria-hidden="true"></span>Florin</span>
+		<a class="brand" href="{{ home }}" aria-label="Florin Field Guide home"><span class="brand-mark" aria-hidden="true"></span>Florin</a>
 		<a href="https://florin.so/open">Open app <span aria-hidden="true">↗</span></a>
 	</footer>
 </body>
