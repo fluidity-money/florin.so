@@ -1,33 +1,49 @@
-/* An editorial reading theme inspired by Envisioning Information.
- * Color identifies function, not decoration: blue links, sage notes,
- * ochre cautions, and rust errors. Labels carry the same meaning in text.
- * System serif fonts keep the book independent of the application brand. */
+/* Share the blog's typography and palette while preserving the docs layout.
+ * Cautions and errors retain distinct semantic colors. */
+@font-face {
+	font-family: 'PP Neue Montreal';
+	src: url('fonts/ppneuemontreal-book.woff2') format('woff2');
+	font-weight: 400;
+	font-display: swap;
+}
+@font-face {
+	font-family: 'PP Neue Montreal';
+	src: url('fonts/ppneuemontreal-medium.woff2') format('woff2');
+	font-weight: 500;
+	font-display: swap;
+}
+@font-face {
+	font-family: 'PP Neue Montreal';
+	src: url('fonts/ppneuemontreal-bold.woff2') format('woff2');
+	font-weight: 600 700;
+	font-display: swap;
+}
 :root {
 	color-scheme: light;
-	--paper: #fffff8;
-	--ink: #292923;
-	--muted: #65655b;
-	--rule: #d8d8cb;
-	--link: #355d73;
-	--note: #4d6751;
+	--paper: #eeeeee;
+	--ink: #1e1e1e;
+	--muted: #606460;
+	--rule: rgba(30, 30, 30, .16);
+	--link: #0f3d2e;
+	--note: #0f3d2e;
 	--caution: #806026;
 	--error: #994b3d;
-	--wash: #f3f2e9;
-	--serif: 'Palatino Linotype', 'Book Antiqua', Palatino, 'Iowan Old Style', Georgia, serif;
+	--wash: #dcebe2;
+	--sans: 'PP Neue Montreal', Arial, sans-serif;
 	--mono: 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
 }
 @media (prefers-color-scheme: dark) {
 	:root {
 		color-scheme: dark;
-		--paper: #242520;
-		--ink: #e4e3d7;
-		--muted: #b3b3a6;
-		--rule: #4f5146;
-		--link: #a1bdcd;
-		--note: #adc3a7;
+		--paper: #181e1b;
+		--ink: #eeeeee;
+		--muted: #adb9b1;
+		--rule: rgba(238, 238, 238, .18);
+		--link: #aed5bd;
+		--note: #aed5bd;
 		--caution: #d4bb86;
 		--error: #dfa69a;
-		--wash: #303129;
+		--wash: #243a2e;
 	}
 }
 /* Mermaid embeds ID-scoped SVG colors; override only connectors in dark
@@ -68,9 +84,10 @@ body {
 	padding: 0;
 	background: var(--paper);
 	color: var(--ink);
-	font-family: var(--serif);
+	font-family: var(--sans);
 	font-size: 19px;
 	line-height: 1.6;
+	-webkit-font-smoothing: antialiased;
 }
 div.document {
 	width: auto;
@@ -156,18 +173,19 @@ div.body {
 div.body h1, div.body h2, div.body h3, div.body h4,
 div.body h5, div.body h6, div.sphinxsidebar h1,
 div.sphinxsidebar h3, div.sphinxsidebar h4, p.caption {
-	font-family: var(--serif);
-	font-weight: normal;
+	font-family: var(--sans);
+	font-weight: 500;
 	color: var(--ink);
 }
 div.body h1 {
 	margin: 0 0 1.2em;
 	font-size: clamp(34px, 4vw, 44px);
 	line-height: 1.15;
-	letter-spacing: -0.025em;
+	letter-spacing: -0.04em;
+	font-weight: 700;
 }
 div.body h2 { margin: 1.8em 0 0.6em; font-size: 28px; }
-div.body h3 { margin: 1.5em 0 0.5em; font-size: 23px; font-style: italic; }
+div.body h3 { margin: 1.5em 0 0.5em; font-size: 23px; }
 div.body p, div.body li { line-height: 1.6; }
 div.body p { margin: 0 0 1.1em; }
 div.body ul.simple, div.body ol.simple { margin-bottom: 50px; }
@@ -230,7 +248,7 @@ div.sphinxsidebar {
 	max-height: calc(100vh - 96px);
 	overflow-y: auto;
 	background: var(--paper);
-	font-family: var(--serif);
+	font-family: var(--sans);
 	font-size: 15px;
 	line-height: 1.5;
 }
@@ -271,7 +289,7 @@ input[type='text'], input[type='search'], div.sphinxsidebar input {
 	border: 1px solid var(--rule);
 	background: var(--paper);
 	color: var(--ink);
-	font-family: var(--serif);
+	font-family: var(--sans);
 }
 input[type='submit'], button, div.sphinxsidebar input[type='submit'] {
 	padding: 7px 10px;
@@ -307,7 +325,7 @@ div.admonition, div.topic, div.sidebar {
 	box-shadow: none;
 	font-size: 0.9em;
 }
-div.admonition p.admonition-title { color: var(--note); font-family: var(--serif); font-weight: bold; }
+div.admonition p.admonition-title { color: var(--note); font-family: var(--sans); font-weight: bold; }
 div:is(.warning, .caution, .attention) { border-left-color: var(--caution); }
 div:is(.warning, .caution, .attention) p.admonition-title { color: var(--caution); }
 div:is(.danger, .error) { border-left-color: var(--error); }
@@ -423,16 +441,13 @@ a.docs-card:focus-visible {
 	line-height: 1;
 }
 .docs-card__icon--florin {
-	background: #25834b;
+	background: var(--link);
 	mask: url('images/florin.svg') center / contain no-repeat;
 }
 .docs-card__icon--code { font-family: var(--mono); font-size: 23px; white-space: nowrap; }
 .docs-card__title { font-size: 20px; line-height: 1.3; }
 .docs-card__title > span { color: var(--muted); white-space: nowrap; }
 .docs-card__description { color: var(--muted); font-size: 16px; line-height: 1.5; }
-@media (prefers-color-scheme: dark) {
-	.docs-card__icon--florin { background: #71cf91; }
-}
 
 .partner-grid { margin-top: 24px; }
 a.partner-card, a.partner-card:visited {
