@@ -152,7 +152,7 @@ h1, h2, h3, p { margin: 0; }
 	letter-spacing: -.025em;
 	text-wrap: balance;
 }
-.product-cta:hover { text-decoration: none; }
+.product-cta:hover, a.brand:hover { text-decoration: none; }
 .product-cta .button { border-radius: 999px; }
 .product-cta:hover .button, .product-cta:focus-visible .button { background: var(--ink); }
 .related { border-top: 1px solid var(--line); padding-top: 28px; max-width: 680px; margin: 60px auto 0; }
