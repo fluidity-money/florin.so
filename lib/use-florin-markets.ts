@@ -8,7 +8,7 @@ import { hasMarketData, isFlorinMarkets, type FlorinMarkets } from './florin-mar
 import { applyMarketReceipt, reconcileMarkets, withMarketCheckpoint, type MarketSnapshot, type MarketDelta, type MarketReceipt } from './market-adjustments';
 
 const STORAGE_KEY = 'florin-markets-v1';
-const QUERY_KEY = ['florin-markets'] as const;
+export const QUERY_KEY = ['florin-markets'] as const;
 
 async function fetchMarkets(): Promise<MarketSnapshot> {
   const response = await fetchMarketResponse({

@@ -1,4 +1,5 @@
 import 'server-only';
+import { cache } from 'react';
 import { withMarketCheckpoint } from './market-adjustments';
 
 import { isFlorinMarkets, type FlorinMarkets } from './florin-markets';
@@ -39,11 +40,13 @@ async function queryFlorinMarkets(options: FlorinFetchOptions): Promise<FlorinMa
 
 // Initial HTML uses Next's shared server data cache. A stale value can be served
 // while the browser independently asks Florin GraphQL for the latest value.
-export async function fetchFlorinMarkets(): Promise<FlorinMarkets> {
+// Layout and page share one snapshot per server render. Bound the cold-cache
+// read so an unavailable graph cannot prevent the HTML shell from rendering.
+export const fetchFlorinMarkets = cache(async (): Promise<FlorinMarkets> => {
   try {
-    return await queryFlorinMarkets({ next: { revalidate: 60 } });
+    return await queryFlorinMarkets({ next: { revalidate: 60 }, signal: AbortSignal.timeout(5_000) });
   } catch (error) {
     console.error('Unable to load cached Florin market data:', error);
     return { borrowDetails: [], earnRewards: [] };
   }
-}
+});
