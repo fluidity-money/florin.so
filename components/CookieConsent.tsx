@@ -55,8 +55,8 @@ export function CookieConsent() {
     >
       <div className="cookie-consent__content">
         <p className="cookie-consent__copy">
-          We use analytics cookies to understand how Florin is used. We only
-          collect this data to discover and fix errors.{' '}
+          We use analytics cookies to understand how Florin is used. We
+          collect this data to discover usability improvements and fix errors.{' '}
           <a href="/privacy.pdf">Read our privacy policy.</a>
         </p>
         <div className="cookie-consent__actions">
