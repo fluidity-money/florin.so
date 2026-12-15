@@ -9,6 +9,8 @@ on:
         value: ${{ jobs.changes.outputs.web }}
       docs:
         value: ${{ jobs.changes.outputs.docs }}
+      blog:
+        value: ${{ jobs.changes.outputs.blog }}
 
 permissions:
   contents: read
@@ -20,6 +22,7 @@ jobs:
       go: ${{ steps.detect.outputs.go }}
       web: ${{ steps.detect.outputs.web }}
       docs: ${{ steps.detect.outputs.docs }}
+      blog: ${{ steps.detect.outputs.blog }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -35,6 +38,8 @@ jobs:
             echo "::error::Release tag commit $GITHUB_SHA is not reachable from ${DEFAULT_BRANCH}; refusing to release."
             exit 1
           fi
+      - name: Test release change detection
+        run: python3 -m unittest discover -s .github/scripts -p 'test_release_changes.py'
       - name: Compare with preceding release
         id: detect
         run: python3 .github/scripts/release_changes.py

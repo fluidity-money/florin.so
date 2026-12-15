@@ -14,8 +14,12 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  changes:
+    uses: ./.github/workflows/release-changes.yml
+
   deploy:
-    if: github.event.deleted == false
+    needs: changes
+    if: github.event.deleted == false && needs.changes.outputs.blog == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
