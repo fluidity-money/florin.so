@@ -1,45 +1,55 @@
 Where does DeFi yield actually come from?
 =================================================
 
-Two DeFi products can show the same yield and carry very different risks. One collects interest from borrowers. Another earns trading fees. A third pays you in a token that is falling faster than it arrives.
+Say you have $10,000 and two places to put it.
 
-So before comparing numbers, ask who is paying, and what they are paying for.
+The first is a trading pool. We will call it Meadow. It advertises 18% a year.
+
+The second is a stability pool, the kind Florin has. It advertises 6% a year.
+
+18% looks like the obvious choice. But the number alone tells you very little. What matters is who is paying you, and why. In DeFi, the money usually comes from one of four places.
 
 Interest: someone wants to borrow
 -----------------------------------------
 
-In a lending market, borrowers pay to use capital that lenders supply. The rate rises and falls with demand, and the protocol usually keeps a cut.
+You lend your money to people who want to borrow it. They pay interest, and you receive it.
 
-A high rate can mean strong demand. It can also mean liquidity is scarce. Money that is lent out is not sitting in the pool, so if most of it is borrowed, you may have to wait to withdraw.
+The catch is getting your money back. If most of it is lent out at the moment you want to withdraw, you have to wait until borrowers repay.
 
 Fees: someone wants to trade
 ------------------------------------
 
-Liquidity providers deposit pairs of assets so traders can swap between them, and they earn a share of the fees. More volume means more fees, but fees are only half the result.
+You put two tokens into a pool, for example ETH and a dollar stablecoin. Traders use the pool to swap one for the other, and pay a small fee each time. You get a share of those fees.
 
-As prices move, the pool rebalances. You end up holding more of whatever fell and less of whatever rose, so the position can trail simply holding both assets, even after fees. With concentrated liquidity, a position that drifts out of its price range stops earning until you move it, and moving it costs transactions.
+The catch is that the pool keeps rebalancing as prices move. You end up holding more of whichever token went down. You can earn fees and still end up with less than if you had just held the two tokens.
 
 Incentives: someone wants you to stay
 ---------------------------------------------
 
-Protocols often pay reward tokens to attract deposits. That money comes from the protocol's budget, not from borrowers or traders.
+A protocol pays you in its own token to get you to deposit. Nobody earned this money. It is a marketing cost.
 
-Say a pool called Meadow shows 18% a year. 5% comes from trading fees and 13% from a reward token. When the campaign ends, the pool pays 5%. If the reward token halves in price before then, the 13% was really 6.5%. The 5% is the part the pool earns on its own.
+This is where most of Meadow's 18% comes from. Only 5% is trading fees. The other 13% is reward tokens.
 
-Liquidations: someone's loan fell below its limit
+The catch is that rewards end. When they do, Meadow pays 5%. And if the reward token halves in price before then, that 13% was really worth 6.5%.
+
+Liquidations: someone's loan went bad
 -------------------------------------------------
 
-Lending protocols need someone to absorb loans whose collateral is no longer enough. In some designs, that is a stability pool. Depositors put stablecoins in the pool. When a loan is liquidated, those stablecoins cancel its debt, and depositors receive its collateral, which is worth more than the debt it covered. Some pools also receive a share of the interest borrowers pay.
+When people borrow against an asset, that asset has to stay worth more than the loan. If its price falls too far, the loan is closed. This is called a liquidation, and someone has to pay off the loan when it happens.
 
-Say Carol has $10,000 in a pool of $1,000,000, a 1% share. A loan with $50,000 of debt and $53,000 of collateral is liquidated. The pool cancels the debt, so Carol's deposit falls by $500, and she receives $530 of collateral. That is a $30 gain.
+On Florin, that is the Stability Pool. You deposit FUSD, Florin's dollar stablecoin. When a loan is liquidated, the pool's FUSD pays off the debt, and depositors get the borrower's SPY instead. The SPY is worth a bit more than the debt, so depositors come out ahead.
 
-It arrives when markets are falling, and it arrives in the collateral rather than in dollars. If that collateral drops another 5% before she sells, her $530 becomes about $504, and most of the gain is gone. Returns like this come in bursts, so last month's yield says little about next month's. When you compare pools, check how much of the return comes from interest and how much from liquidations.
+Say Carol has $10,000 of FUSD in a pool of $1,000,000, so she owns 1% of it. A loan with $50,000 of debt and $53,000 of SPY gets liquidated. Carol's FUSD goes down by $500, and she receives $530 of SPY. She made $30.
+
+The pool also receives part of the interest that borrowers pay. That interest is where the 6% comes from. Liquidation gains come on top.
+
+The catch is timing. Liquidations happen when SPY is falling. If SPY drops another 5% before Carol sells, her $530 is worth about $504, and most of her gain is gone.
 
 .. include:: /_includes/earn-cta.rst
 
-What the number leaves out
+So, Meadow or the stability pool?
 -------------------------------------
 
-An annual figure often stretches a few weeks of activity across a full year. It also leaves out the risks that matter most. Smart contract bugs, oracle failures, depegs and liquidity crunches can cost more than any yield pays. A vault built on top of a lending market adds automation, and another layer of contracts that can fail.
+Meadow's 18% is mostly rewards, and drops to 5% when they end. The stability pool's 6% is paid by borrowers, so it lasts as long as people borrow. It can still go up or down, but nobody is paying it out of a marketing budget.
 
-Before you deposit, find out who is paying you, in which token, and what could stop you from withdrawing.
+Any of these can also lose money if the code has a bug. Before you deposit anywhere, ask three questions. Who is paying me? In which token? And what could stop me from getting my money out?
