@@ -16,7 +16,6 @@ def article_cover(document):
 		'title': next(document.findall(nodes.title)).astext(),
 		'cover': 'borrow' if borrowing > yielding else 'yield',
 		'cover_seed': digest[0] % 24,
-		'cover_topics': [title.astext() for title in document.findall(nodes.title)][1:4],
 	}
 
 

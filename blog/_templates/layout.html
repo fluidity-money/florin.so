@@ -31,7 +31,7 @@
 <body>
 	<a class="skip-link" href="#main">Skip to content</a>
 	<header class="sticky-header"><nav class="site-header shell" aria-label="Main">
-		<a class="brand" href="https://florin.so" aria-label="Florin home"><span class="brand-mark" aria-hidden="true"></span>Florin</a>
+		<span class="brand"><span class="brand-mark" aria-hidden="true"></span>Florin</span>
 		<a class="button" href="https://florin.so/open">Open app <span aria-hidden="true">↗</span></a>
 	</nav></header>
 	<main id="main" class="shell">
@@ -81,8 +81,8 @@
 	{% endif %}
 	</main>
 	<footer class="site-footer shell">
-		<div><a class="brand" href="https://florin.so"><span class="brand-mark" aria-hidden="true"></span>Florin</a><p>Borrow without selling a share.</p></div>
-		<a href="{{ '#main' if pagename == 'index' else pathto('index') }}">{{ 'Back to top ↑' if pagename == 'index' else 'Back to blog ↑' }}</a>
+		<span class="brand"><span class="brand-mark" aria-hidden="true"></span>Florin</span>
+		<a href="https://florin.so/open">Open app <span aria-hidden="true">↗</span></a>
 	</footer>
 </body>
 </html>
