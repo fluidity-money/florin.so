@@ -214,6 +214,20 @@ export function Landing({ markets, initialSpyPrice }: { markets: FlorinMarkets; 
 					</a>
 					<a
 						className={s.connectCard}
+						href="https://blog.florin.so"
+						target="_blank"
+						rel="noopener noreferrer"
+						onClick={() => captureEvent('blog_link_clicked', { source: 'landing_connect' })}
+					>
+						<svg className={s.connectIcon} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+							<path d="M4 4.5h12.5V20H6a2 2 0 0 1-2-2z" />
+							<path d="M16.5 9H20v9a2 2 0 0 1-2 2h-1.5M7.5 8.5h5.5M7.5 12h5.5M7.5 15.5h3.5" />
+						</svg>
+						<span className={s.connectTitle}>Blog</span>
+						<span className={s.connectBody}>Learn how DeFi works in the Florin Field Guide.</span>
+					</a>
+					<a
+						className={`${s.connectCard} ${s.connectHalf}`}
 						href="https://calendly.com/florin-bd/15min"
 						target="_blank"
 						rel="noopener noreferrer"
@@ -227,7 +241,7 @@ export function Landing({ markets, initialSpyPrice }: { markets: FlorinMarkets; 
 						<span className={s.connectBody}>Book a 15-minute call with the Florin team.</span>
 					</a>
 					<a
-						className={`${s.connectCard} ${s.connectFaucet}`}
+						className={`${s.connectCard} ${s.connectHalf} ${s.connectFaucet}`}
 						href={FAUCET}
 						target="_blank"
 						rel="noopener noreferrer"
