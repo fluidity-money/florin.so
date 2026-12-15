@@ -1,6 +1,7 @@
 name: Deploy Sphinx docs to Bunny
 
 on:
+  workflow_dispatch:
   push:
     tags:
       - 'release-*'
@@ -19,7 +20,8 @@ jobs:
 
   deploy:
     needs: changes
-    if: needs.changes.outputs.docs == 'true'
+    # Manual runs redeploy even when the release diff contains no site changes.
+    if: github.event_name == 'workflow_dispatch' || (needs.changes.outputs.docs == 'true')
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:

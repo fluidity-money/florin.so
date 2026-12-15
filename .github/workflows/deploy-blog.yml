@@ -1,6 +1,7 @@
 name: Deploy blog to Bunny
 
 on:
+  workflow_dispatch:
   push:
     tags:
       - 'release-*'
@@ -19,7 +20,8 @@ jobs:
 
   deploy:
     needs: changes
-    if: github.event.deleted == false && needs.changes.outputs.blog == 'true'
+    # Manual runs redeploy even when the release diff contains no site changes.
+    if: github.event_name == 'workflow_dispatch' || (github.event.deleted == false && needs.changes.outputs.blog == 'true')
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
