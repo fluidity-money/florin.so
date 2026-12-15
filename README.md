@@ -14,6 +14,15 @@ Want to get in touch with the team? Visit
 
 	make
 
+| GitHub setting | Kind | Purpose |
+|---|---|---|
+| BUNNY_STORAGE_HOST | Secret | Bunny regional storage hostname |
+| BUNNY_STORAGE_ZONE | Variable | Dedicated docs storage-zone name |
+| BUNNY_STORAGE_PATH | Variable | Optional upload prefix; empty uploads at the root |
+| BUNNY_STORAGE_ACCESS_KEY | Secret | Storage-zone password |
+| BUNNY_DOCS_PULL_ZONE_ID | Variable | Numeric docs pull-zone ID serving that storage zone |
+| BUNNY_API_KEY | Secret | Account API key for zone verification and cache purge; not the storage password |
+
 ## Environment variables
 
 ### Backend
