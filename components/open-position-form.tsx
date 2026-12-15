@@ -1,16 +1,14 @@
 'use client';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
-	createWalletClient,
-	custom,
 	formatUnits,
 	parseUnits,
 	zeroAddress,
 	type Address,
 	type Hash,
 } from 'viem';
-import { robinhoodTestnet } from '@reown/appkit/networks';
+import { robinhoodTestnet } from 'viem/chains';
 import { Button } from './ui';
 import { BORROW_PREFILL_EVENT, type BorrowPrefill } from './landing/scroll';
 import { Token, TokenIcon } from './token-icon';
@@ -37,7 +35,6 @@ import { useWallet } from './wallet/wallet';
 import { MarketClosedNotice } from './market-closed-notice';
 import { useMarketClosed } from '../lib/use-market-hours';
 import Link from 'next/link';
-import { getFormOpeningHints } from '../lib/form-opening-hints';
 import { pendingPositions, positionsFromReceipt } from '../lib/pending-positions';
 import { managePositionHref } from '../lib/position-navigation';
 import type { FlorinPosition } from '../lib/florin-positions';
@@ -61,7 +58,7 @@ import {
 } from '../lib/borrow-contract';
 
 import { OPENING_MAX_AGE_MS, readOpeningState, quoteOpeningFromState, quoteOpening, requireOpeningQuote, reviewOpeningRefresh, validateOpeningAmount, formatOpeningMax } from '../lib/opening-capacity';
-import { USDG_ZAPPER, usdgZapperAbi, readUsdgOpeningState, quoteUsdgOpening, parseUsdgAmount, usdgPrincipal, validateUsdgSwap, type BorrowState } from '../lib/usdg-borrow';
+import { USDG_ZAPPER, readUsdgOpeningState, quoteUsdgOpening, parseUsdgAmount, usdgPrincipal, validateUsdgSwap, type BorrowState } from '../lib/usdg-borrow';
 
 import { robinhoodPublicClient as publicClient } from '../lib/robinhood-client';
 import { useBranchState } from '../lib/use-branch-state';
@@ -233,7 +230,7 @@ export function OpenPositionForm({ initialMarkets, showNotes = true, collapsible
 		});
 	}
 
-	const collateralWei = useMemo(() => parseToken(spyStr), [spyStr]);
+	const collateralWei = parseToken(spyStr);
 
 	const rateWei = usdgSelected ? parseUnits(rate.toFixed(4), 18) : BigInt(Math.round(rate * 1e18));
 
@@ -415,6 +412,7 @@ export function OpenPositionForm({ initialMarkets, showNotes = true, collapsible
 		}
 		try {
 			setStage('switching');
+			const { getFormOpeningHints } = await import('../lib/form-opening-hints');
 			await requireAuthorizedAccount(provider, owner);
 			await ensureRobinhoodTestnet(provider);
 			await requireAuthorizedAccount(provider, owner);
@@ -503,16 +501,19 @@ export function OpenPositionForm({ initialMarkets, showNotes = true, collapsible
 			await openDirectPosition();
 
 			async function openDirectPosition() {
+				// bca: suppress(cognitive) -- Keep authorization, permit and submission sequencing together; USDG code loads only on its own path.
 				if (directState === null) throw new Error('Direct wallet state was not loaded.');
 				if (directState < LIQUIDATOR_COMPENSATION_WETH) {
 					throw new Error(`Not enough funds. You need ${formatUnits(LIQUIDATOR_COMPENSATION_WETH, 18)} ETH plus network fees to fund the liquidator compensation.`);
 				}
+				const { createWalletClient, custom } = await import('viem');
 				const walletClient = createWalletClient({
 					account: owner,
 					chain: robinhoodTestnet,
 					transport: custom(provider),
 				});
 
+				const usdgZapperAbi = usdgSelected ? (await import('../lib/usdg-opening')).usdgZapperAbi : [];
 				setStage('preparing');
 
 				const { upperHint, lowerHint } = await getFormOpeningHints(publicClient, rateWei, troveCount);
@@ -808,7 +809,8 @@ export function OpenPositionForm({ initialMarkets, showNotes = true, collapsible
 			{marketClosed && <MarketClosedNotice paused="Opening positions is" />}
 			<Button
 				variant="primary"
-				disabled={rate === 0 || (wallet.connected && (marketClosed || !active || Boolean(protocolError) || unsafe || insufficientSpy || pending || !chainReady || !feeReady || chainState.isError || openingQuote.isError))}
+				data-connect-wallet={!wallet.connected || undefined}
+				disabled={wallet.connecting || rate === 0 || (wallet.connected && (marketClosed || !active || Boolean(protocolError) || unsafe || insufficientSpy || pending || !chainReady || !feeReady || chainState.isError || openingQuote.isError))}
 				onClick={() => {
 					void openTrove();
 				}}

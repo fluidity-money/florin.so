@@ -28,7 +28,7 @@ export const isolated = {
 		roots: ['lib/borrow-contract.ts'],
 	},
 	'lib/usdg-borrow.test.cjs': {
-		hash: '63823b0aac54fdf00e349f1a57356c59b1ba087415b66f7528bdfc0dcec2ada3',
+		hash: '3aa90eb0e5d525e41e9c14d0226bbe0998fc3d1efc34d7740e6373a0b4ec1518',
 		roots: ['lib/usdg-borrow.ts', 'lib/borrow-contract.ts'],
 	},
 };

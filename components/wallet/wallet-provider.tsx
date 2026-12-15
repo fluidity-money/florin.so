@@ -1,153 +1,179 @@
 'use client';
-import { useEffect, useMemo, useState } from 'react';
-import type { ReactNode } from 'react';
-import {
-  AppKitProvider,
-  useAppKitAccount,
-  useAppKit,
-  useAppKitProvider,
-  useAppKitTheme,
-  useDisconnect,
-} from '@reown/appkit/react';
-import { WagmiAdapter } from '@reown/appkit-adapter-wagmi';
-import { robinhoodTestnet } from '@reown/appkit/networks';
+import { Component, useCallback, useEffect, useRef, useState } from 'react';
+import type { ComponentType, ReactNode } from 'react';
 import type { EIP1193Provider } from 'viem';
-import { Wallet, WalletContext } from './wallet';
-import { useThemeMode } from '../../lib/theme-mode';
+import { NULL_WALLET, WalletContext } from './wallet';
+import type { Wallet } from './wallet';
+import type { WalletBackendProps } from './wallet-backend';
 import { setSnitchWallet } from '../../lib/snitch';
 
 const PROJECT_ID = (process.env.NEXT_PUBLIC_REOWN_PROJECT_ID ?? '').trim();
-const HAS_REOWN =
-  PROJECT_ID.length > 0 &&
-  PROJECT_ID !== 'YOUR_REOWN_PROJECT_ID' &&
-  PROJECT_ID !== 'REPLACE_ME' &&
-  PROJECT_ID !== 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx';
-
-function shortAddr(address: string): string {
-  return address.length > 12 ? `${address.slice(0, 6)}…${address.slice(-4)}` : address;
-}
+const HAS_REOWN = PROJECT_ID.length > 0 && ![
+  'YOUR_REOWN_PROJECT_ID', 'REPLACE_ME', 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx',
+].includes(PROJECT_ID);
 
 type InjectedWindow = Window & { ethereum?: EIP1193Provider };
 
-// A real injected-wallet fallback keeps local builds functional without a
-// WalletConnect project id. It deliberately never invents a connected account.
+// Keep local builds functional without a project id; never invent an account.
 function InjectedWalletProvider({ children }: { children: ReactNode }) {
   const [address, setAddress] = useState<string | null>(null);
   const [provider, setProvider] = useState<EIP1193Provider | null>(null);
-
   useEffect(() => {
     const injected = (window as InjectedWindow).ethereum ?? null;
     setProvider(injected);
     if (!injected) return;
-
+    let active = true;
     const setFirstAccount = (accounts: unknown) => {
-      const first = Array.isArray(accounts) && typeof accounts[0] === 'string' ? accounts[0] : null;
-      setAddress(first);
+      if (active) setAddress(Array.isArray(accounts) && typeof accounts[0] === 'string' ? accounts[0] : null);
     };
-
-    void injected.request({ method: 'eth_accounts' }).then(setFirstAccount).catch(() => setAddress(null));
+    void injected.request({ method: 'eth_accounts' }).then(setFirstAccount).catch(() => setFirstAccount([]));
     injected.on?.('accountsChanged', setFirstAccount);
-    return () => injected.removeListener?.('accountsChanged', setFirstAccount);
+    return () => {
+      active = false;
+      injected.removeListener?.('accountsChanged', setFirstAccount);
+    };
   }, []);
-
   const wallet: Wallet = {
     connected: address !== null,
     address,
-    short: address ? shortAddr(address) : null,
+    short: address ? `${address.slice(0, 6)}…${address.slice(-4)}` : null,
     kind: provider ? 'injected' : 'none',
     mock: false,
     provider,
     async connect() {
-      if (!provider) {
-        throw new Error('No browser wallet found. Install an injected wallet or configure Reown.');
-      }
+      if (!provider) throw new Error('No browser wallet found. Install an injected wallet or configure Reown.');
       const accounts = await provider.request({ method: 'eth_requestAccounts' });
-      const first = Array.isArray(accounts) && typeof accounts[0] === 'string' ? accounts[0] : null;
-      setAddress(first);
+      setAddress(Array.isArray(accounts) && typeof accounts[0] === 'string' ? accounts[0] : null);
     },
     async disconnect() {
       try {
-        await provider?.request({
-          method: 'wallet_revokePermissions',
-          params: [{ eth_accounts: {} }],
-        });
+        await provider?.request({ method: 'wallet_revokePermissions', params: [{ eth_accounts: {} }] });
       } catch {
-        // Not every injected provider implements EIP-2255. Local state still
-        // disconnects this session, while supported wallets revoke permission.
+        // EIP-2255 is optional; still disconnect local state for this session.
       }
       setAddress(null);
     },
   };
-
-	useEffect(() => {
-		setSnitchWallet(wallet.connected ? wallet.address : null);
-	}, [wallet.connected, wallet.address]);
-
+  useEffect(() => { setSnitchWallet(address); }, [address]);
   return <WalletContext.Provider value={wallet}>{children}</WalletContext.Provider>;
 }
 
-function RealWalletBridge({ children }: { children: ReactNode }) {
-  // The wallet modal follows the site theme, including a manual switch.
-  const { setThemeMode } = useAppKitTheme();
-  const themeMode = useThemeMode();
+// SDK failures must not unmount the application (including unsaved form edits).
+class BackendBoundary extends Component<{
+  children: ReactNode;
+  onError(error: Error): void;
+}, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() { return { failed: true }; }
+  componentDidCatch(error: Error) { this.props.onError(error); }
+  render() { return this.state.failed ? null : this.props.children; }
+}
+
+function LazyWalletProvider({ children }: { children: ReactNode }) {
+  const [wallet, setWallet] = useState<Wallet>(NULL_WALLET);
+  const [Backend, setBackend] = useState<ComponentType<WalletBackendProps> | null>(null);
+  const [connecting, setConnecting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [attempt, setAttempt] = useState(0);
+  const current = useRef<Wallet | null>(null);
+  const pending = useRef<{
+    promise: Promise<Wallet>;
+    resolve(wallet: Wallet): void;
+    reject(error: Error): void;
+  } | null>(null);
+  const connection = useRef<Promise<void> | null>(null);
+  const mounted = useRef(true);
+
+  const publish = useCallback((value: Wallet) => {
+    if (!mounted.current) return;
+    current.current = value;
+    setWallet(value);
+    pending.current?.resolve(value);
+    pending.current = null;
+  }, []);
+  const failed = useCallback((reason: Error) => {
+    current.current = null;
+    pending.current?.reject(reason);
+    pending.current = null;
+    if (mounted.current) {
+      setBackend(null);
+      setWallet(NULL_WALLET);
+      setError('Wallet unavailable. Please try again.');
+    }
+  }, []);
+  const initialize = useCallback((): Promise<Wallet> => {
+    if (current.current) return Promise.resolve(current.current);
+    if (pending.current) return pending.current.promise;
+    let resolve!: (wallet: Wallet) => void;
+    let reject!: (error: Error) => void;
+    const promise = new Promise<Wallet>((ok, no) => { resolve = ok; reject = no; });
+    pending.current = { promise, resolve, reject };
+    // A task boundary lets the connection feedback paint before SDK evaluation.
+    void new Promise<void>(done => setTimeout(done, 0))
+      .then(() => import('./wallet-backend'))
+      .then(module => {
+        if (!mounted.current) return;
+        setAttempt(value => value + 1);
+        setBackend(() => module.default);
+      }).catch(failed);
+    return promise;
+  }, [failed]);
+  const preload = useCallback(() => { void initialize().catch(() => {}); }, [initialize]);
+  const connect = useCallback(() => {
+    if (connection.current) return connection.current;
+    setConnecting(true);
+    setError(null);
+    const request = initialize().then(ready => ready.connect()).catch(reason => {
+      if (mounted.current) setError('Wallet unavailable. Please try again.');
+      throw reason;
+    }).finally(() => {
+      connection.current = null;
+      if (mounted.current) setConnecting(false);
+    });
+    connection.current = request;
+    return request;
+  }, [initialize]);
+
   useEffect(() => {
-    setThemeMode(themeMode);
-  }, [themeMode, setThemeMode]);
-  const account = useAppKitAccount();
-  const { open } = useAppKit();
-  const { disconnect } = useDisconnect();
-  const { walletProvider } = useAppKitProvider<EIP1193Provider>('eip155');
-  const wallet: Wallet = {
-    connected: account.isConnected,
-    address: account.address ?? null,
-    short: account.address ? shortAddr(account.address) : null,
-    kind: 'reown',
-    mock: false,
-    provider: walletProvider ?? null,
-    connect: () => void open({ view: 'Connect' }),
-		disconnect: () => disconnect(),
-  };
-	useEffect(() => {
-		setSnitchWallet(wallet.connected ? wallet.address : null);
-	}, [wallet.connected, wallet.address]);
-
-  return <WalletContext.Provider value={wallet}>{children}</WalletContext.Provider>;
-}
-
-function RealWalletProvider({ children }: { children: ReactNode }) {
-  const adapter = useMemo(
-    () => new WagmiAdapter({ projectId: PROJECT_ID, networks: [robinhoodTestnet] }),
-    [],
-  );
+    mounted.current = true;
+    // Give initial controls a head start, then restore existing wallet sessions
+    // without requiring a click. Never open a modal as part of idle preload.
+    let idle: number | undefined;
+    const timer = window.setTimeout(() => {
+      if ('requestIdleCallback' in window) idle = window.requestIdleCallback(preload, { timeout: 4000 });
+      else preload();
+    }, 1500);
+    const intent = (event: Event) => {
+      if (event.target instanceof Element && event.target.closest('[data-connect-wallet]')) preload();
+    };
+    document.addEventListener('pointerover', intent, { passive: true });
+    document.addEventListener('focusin', intent);
+    return () => {
+      mounted.current = false;
+      window.clearTimeout(timer);
+      if (idle !== undefined) window.cancelIdleCallback(idle);
+      document.removeEventListener('pointerover', intent);
+      document.removeEventListener('focusin', intent);
+      pending.current?.reject(new Error('Wallet provider unmounted'));
+      pending.current = null;
+    };
+  }, [preload]);
+  useEffect(() => { setSnitchWallet(wallet.connected ? wallet.address : null); }, [wallet.connected, wallet.address]);
 
   return (
-    <AppKitProvider
-      projectId={PROJECT_ID}
-      adapters={[adapter]}
-      networks={[robinhoodTestnet]}
-      defaultNetwork={robinhoodTestnet}
-      // Reown refuses to close its own "Switch Network" sheet: the close button
-      // on that view calls ModalController.shake() instead of closing. With
-      // this false, a wallet that silently reconnects on the wrong chain, or a
-      // network id restored from a previous session, traps a reader in that
-      // sheet before they have asked to connect anything. Allowing the
-      // unsupported chain keeps the site browsable; the header pill already
-      // turns red and opens the network sheet on click, which is the prompt a
-      // reader can actually dismiss.
-      allowUnsupportedChain
-      metadata={{
-        name: 'Florin',
-        description: 'Mint FUSD by borrowing against SPY',
-        url: process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000',
-        icons: [],
-      }}
-    >
-      <RealWalletBridge>{children}</RealWalletBridge>
-    </AppKitProvider>
+    <WalletContext.Provider value={{ ...wallet, kind: 'reown', connecting, preload, connect }}>
+      {children}
+      {connecting && <div role="status" aria-live="polite" style={{ position: 'fixed', bottom: 20, right: 20, zIndex: 1000, padding: '12px 16px', background: 'var(--surface, #fff)', color: 'var(--text, #111)', border: '1px solid currentColor', borderRadius: 8 }}>Opening wallet…</div>}
+      {error && <div role="alert">{error}</div>}
+      <BackendBoundary key={attempt} onError={failed}>
+        {Backend && <Backend projectId={PROJECT_ID} publish={publish} />}
+      </BackendBoundary>
+    </WalletContext.Provider>
   );
 }
 
 export function WalletProvider({ children }: { children: ReactNode }) {
-  if (HAS_REOWN) return <RealWalletProvider>{children}</RealWalletProvider>;
-  return <InjectedWalletProvider>{children}</InjectedWalletProvider>;
+  return HAS_REOWN
+    ? <LazyWalletProvider>{children}</LazyWalletProvider>
+    : <InjectedWalletProvider>{children}</InjectedWalletProvider>;
 }

@@ -170,7 +170,17 @@ test('failed wallet identification retries and cannot clear a newer identity req
 
 test('both wallet providers synchronize connected account and disconnect state', () => {
 	const source = readFileSync(new URL('../components/wallet/wallet-provider.tsx', import.meta.url), 'utf8');
-	assert.equal(source.match(/setSnitchWallet\(wallet.connected \? wallet.address : null\)/g)?.length, 2);
+	const injected = source.slice(source.indexOf('function InjectedWalletProvider'), source.indexOf('class BackendBoundary'));
+	const lazy = source.slice(source.indexOf('function LazyWalletProvider'));
+	assert.match(injected, /connected: address !== null/);
+	assert.match(injected, /useEffect\(\(\) => \{ setSnitchWallet\(address\); \}, \[address\]\)/);
+	assert.match(injected, /setAddress\(null\)/);
+	assert.match(lazy, /useEffect\(\(\) => \{ setSnitchWallet\(wallet.connected \? wallet.address : null\); \}, \[wallet.connected, wallet.address\]\)/);
+	assert.match(lazy, /setWallet\(value\)/);
+	const backend = readFileSync(new URL('../components/wallet/wallet-backend.tsx', import.meta.url), 'utf8');
+	assert.match(backend, /connected: account.isConnected/);
+	assert.match(backend, /const address = account.address \?\? null/);
+	assert.match(backend, /\[account.address, account.isConnected,/);
 });
 
 test('blocked storage works in memory and failed identification is retried on the next event', async () => {
