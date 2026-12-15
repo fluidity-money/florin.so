@@ -1,0 +1,76 @@
+"""Check a built blog: uv run --with-requirements blog/requirements.txt python blog/check_site.py."""
+import json
+from pathlib import Path
+import shutil
+from urllib.parse import unquote, urlsplit
+from xml.etree import ElementTree
+
+from playwright.sync_api import sync_playwright
+
+ROOT = Path(__file__).parent / '_build/html'
+
+
+def check_links(page, path):
+	for link in page.locator('a[href], link[href], img[src]').evaluate_all('(nodes) => nodes.map(n => n.getAttribute("href") || n.getAttribute("src"))'):
+		url = urlsplit(link)
+		if url.scheme or url.netloc or not url.path:
+			continue
+		assert (path.parent / unquote(url.path)).exists(), (path, link)
+
+
+def check_metadata(page, path):
+	assert page.locator('h1:visible').count() == 1, path
+	canonical = page.locator('link[rel=canonical]').get_attribute('href')
+	assert canonical.startswith('https://'), path
+	assert page.locator('meta[property="og:url"]').get_attribute('content') == canonical
+	data = json.loads(page.locator('script[type="application/ld+json"]').text_content())
+	assert data['url'] == canonical
+	image = page.locator('meta[property="og:image"]').get_attribute('content')
+	assert (ROOT / '_static/social' / image.rsplit('/', 1)[1]).exists(), image
+	if path == ROOT / 'index.html':
+		assert page.locator('.tag-list, a[href*="tags/"]').count() == 0
+	if path.parent.name == 'articles':
+		assert page.locator('.article-header .cover h1').count() == 1
+		assert data['@type'] == 'BlogPosting'
+		assert page.locator('.article-header .tag-list a').count() > 0
+
+
+def check_layout(page, path, width, mode):
+	page.set_viewport_size({'width': width, 'height': 850})
+	page.emulate_media(color_scheme=mode)
+	page.goto(path.resolve().as_uri())
+	page.evaluate('document.fonts.ready')
+	assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), (path, width, mode)
+	page.evaluate('scrollTo(0, 600)')
+	assert page.locator('.sticky-header').bounding_box()['y'] == 0
+	page.evaluate('scrollTo(0, 0)')
+	cover = page.locator('.cover').first
+	assert cover.evaluate('(el) => el.scrollHeight <= el.clientHeight'), (path, width, mode, 'cover overflow')
+
+
+def main():
+	paths = [ROOT / 'index.html', *sorted((ROOT / 'articles').glob('*.html')), *sorted((ROOT / 'tags').glob('*.html'))]
+	assert len(paths) >= 3
+	with sync_playwright() as playwright:
+		browser = playwright.chromium.launch(executable_path=shutil.which('chromium'), args=['--no-sandbox', '--allow-file-access-from-files'])
+		page = browser.new_page()
+		for path in paths:
+			page.goto(path.resolve().as_uri())
+			check_metadata(page, path)
+			check_links(page, path)
+			for width in (320, 390, 768, 1440):
+				for mode in ('light', 'dark'):
+					check_layout(page, path, width, mode)
+		page.set_viewport_size({'width': 1440, 'height': 1100})
+		page.goto((ROOT / 'articles/borrowing-without-selling.html').resolve().as_uri())
+		page.screenshot(path='/tmp/florin-blog-header.png')
+		for image in (ROOT / '_static/social').glob('*.png'):
+			page.goto(image.resolve().as_uri())
+			assert page.locator('img').evaluate('(img) => img.naturalWidth === 1200 && img.naturalHeight === 630')
+		browser.close()
+	assert len(ElementTree.parse(ROOT / 'sitemap.xml').getroot()) == len(paths)
+	print('PASS: all pages, local links, metadata, share image dimensions, sitemap, sticky header, and mobile/desktop light/dark layouts')
+
+
+if __name__ == '__main__':
+	main()

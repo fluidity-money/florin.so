@@ -1,0 +1,93 @@
+"""Tag archives, canonical metadata, sitemap and raster social covers."""
+import json
+from pathlib import Path
+import re
+import shutil
+from tempfile import TemporaryDirectory
+from urllib.parse import urlparse
+from xml.sax.saxutils import escape
+
+from playwright.sync_api import sync_playwright
+
+
+def tag_pages(app):
+	posts = app.config.html_context['posts']
+	for slug, tag in app.config.html_context['tags'].items():
+		if not re.fullmatch(r'[a-z0-9]+(?:-[a-z0-9]+)*', slug):
+			raise ValueError(f'Invalid tag slug: {slug}')
+		tag_posts = [post for post in posts if slug in post['tags']]
+		if tag_posts:
+			yield f'tags/{slug}', {'title': tag['title'], 'tag': tag, 'tag_posts': tag_posts}, 'layout.html'
+
+
+def active_tags(app):
+	posts = app.config.html_context['posts']
+	tags = app.config.html_context['tags']
+	for post in posts:
+		unknown = set(post['tags']) - tags.keys()
+		if unknown:
+			raise ValueError(f'Unknown tags: {unknown}')
+	return {slug: tag for slug, tag in tags.items() if any(slug in post['tags'] for post in posts)}
+
+
+def page_metadata(app, pagename, templatename, context, doctree):
+	base = app.config.html_baseurl
+	if urlparse(base).scheme != 'https' or not urlparse(base).netloc:
+		raise ValueError('BLOG_BASE_URL must be an absolute HTTPS URL')
+	posts = app.config.html_context['posts']
+	post = next((post for post in posts if post['slug'] == pagename), None)
+	canonical = base + ('' if pagename == 'index' else app.builder.get_target_uri(pagename))
+	context['active_tags'] = active_tags(app)
+	context['canonical_url'] = canonical
+	context['page_description'] = (post or context.get('tag', {})).get('description', 'Ideas and practical guides for a clearer view of decentralized finance. From Florin.')
+	context['social_image'] = base + '_static/social/' + (Path(post['slug']).name if post else 'index') + '.png'
+	schema = {
+		'@context': 'https://schema.org',
+		'@type': 'BlogPosting' if post else 'CollectionPage',
+		'headline': post['title'] if post else context.get('title', 'Florin Blog'),
+		'url': canonical,
+		'description': context['page_description'],
+		'image': context['social_image'],
+		'publisher': {'@type': 'Organization', 'name': 'Florin', 'url': 'https://florin.so'},
+	}
+	if post:
+		schema.update(author={'@type': 'Organization', 'name': 'Florin', 'url': 'https://florin.so'}, mainEntityOfPage=canonical, keywords=[app.config.html_context['tags'][tag]['title'] for tag in post['tags']])
+	context['structured_data'] = json.dumps(schema).replace('<', r'\u003c')
+
+
+def render_images(app, posts):
+	out = Path(app.outdir)
+	destination = out / '_static/social'
+	destination.mkdir(parents=True, exist_ok=True)
+	with sync_playwright() as playwright, TemporaryDirectory(dir=out) as temporary:
+		browser = playwright.chromium.launch(executable_path=shutil.which('chromium'), args=['--no-sandbox', '--allow-file-access-from-files'])
+		page = browser.new_page(viewport={'width': 1200, 'height': 630}, device_scale_factor=1, color_scheme='light')
+		for post in posts:
+			cover = app.builder.templates.render('cover.html', {'post': post})
+			html = '<html><head><meta charset="utf-8"><link rel="stylesheet" href="' + (out / '_static/journal.css').as_uri() + '"><style>body{margin:0}.cover{width:1200px;height:630px;aspect-ratio:auto;border-radius:0;padding:60px}.cover-title{font-size:70px;font-weight:700}.cover-top{font-size:24px}.cover-top>span:first-child{font-size:32px}.cover-bottom{font-size:20px}.cover-brand .brand-mark{width:30px;height:36px}</style></head><body>' + cover + '</body></html>'
+			file = Path(temporary) / 'cover.html'
+			file.write_text(html)
+			page.goto(file.as_uri())
+			page.evaluate('document.fonts.ready')
+			page.locator('.cover').screenshot(path=str(destination / (Path(post['slug']).name + '.png')))
+		browser.close()
+
+
+def finish(app, exception):
+	if exception is not None or app.builder.format != 'html':
+		return
+	posts = app.config.html_context['posts']
+	generic = {'slug': 'index', 'title': 'A clearer view of DeFi.', 'category': 'Florin Blog', 'cover': 'borrow', 'cover_seed': 0, 'cover_topics': ['Ideas and practical guides for decentralized finance']}
+	render_images(app, [*posts, generic])
+	pages = ['index', *[post['slug'] for post in posts], *[f'tags/{slug}' for slug in app.config.html_context['tags'] if any(slug in post['tags'] for post in posts)]]
+	base = app.config.html_baseurl
+	urls = [base + ('' if name == 'index' else app.builder.get_target_uri(name)) for name in pages]
+	Path(app.outdir, 'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + ''.join('<url><loc>' + escape(url) + '</loc></url>' for url in urls) + '</urlset>')
+	Path(app.outdir, 'robots.txt').write_text('User-agent: *\nAllow: /\nSitemap: ' + base + 'sitemap.xml\n')
+
+
+def setup(app):
+	app.connect('html-collect-pages', tag_pages)
+	app.connect('html-page-context', page_metadata)
+	app.connect('build-finished', finish)
+	return {'version': '1.0', 'parallel_read_safe': True}

@@ -1,0 +1,1 @@
+<nav class="tag-list" aria-label="Article topics">{% for slug in post.tags %}<a href="{{ pathto('tags/' ~ slug) }}">{{ tags[slug].title }}</a>{% endfor %}</nav>
