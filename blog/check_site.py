@@ -49,7 +49,7 @@ def check_layout(page, path, width, mode):
 		assert cta.count() == 1
 	for callout in cta.all():
 		assert callout.evaluate('(el) => el.tagName === "A"')
-		assert callout.get_attribute('href') == 'https://florin.so/open'
+		assert callout.get_attribute('href') in ('https://florin.so/open', 'https://florin.so/stability')
 		assert callout.locator('a, button').count() == 0
 		assert callout.bounding_box()['height'] >= 44
 		assert callout.evaluate('(el) => el.scrollWidth <= el.clientWidth')

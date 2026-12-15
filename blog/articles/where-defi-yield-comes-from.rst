@@ -32,6 +32,17 @@ Imagine a pool called Meadow. Its advertised return combines trading fees with a
 
 Separating fees from incentives makes the offer easier to understand. It also helps answer whether the activity could support itself without a promotional budget.
 
+Liquidations: someone's loan fell below its limit
+-------------------------------------------------
+
+Lending protocols need someone to absorb loans whose collateral is no longer enough. In some designs, that is a stability pool. Depositors put stablecoins in the pool. When a loan is liquidated, those stablecoins cancel its debt, and depositors receive its collateral, which is usually worth more than the debt it covered. Some pools also receive a share of the interest borrowers pay.
+
+That makes this yield different from the others. It arrives in bursts when markets fall, rather than steadily. It is paid in the collateral asset, often just after that asset has dropped in price. And your stablecoin balance shrinks each time it is used to cover debt, so the return depends on what the collateral you receive is worth and what you do with it.
+
+It is worth knowing how much of a stability pool's return comes from interest and how much from liquidations, and how quickly you could sell the collateral you receive.
+
+.. include:: /_includes/earn-cta.rst
+
 Read the percentage carefully
 -------------------------------------
 
