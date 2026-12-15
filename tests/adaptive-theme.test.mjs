@@ -47,7 +47,10 @@ test('theme is resolved before first paint from the device setting only', () => 
 test('footer switch changes the theme for this visit only and the wallet modal follows it', () => {
   const mode = read('lib/theme-mode.ts');
   const footer = read('components/Footer.tsx');
-  const wallet = read('components/wallet/wallet-provider.tsx');
+  const facade = read('components/wallet/wallet-provider.tsx');
+  const wallet = read('components/wallet/wallet-backend.tsx');
+  assert.match(facade, /import\('\.\/wallet-backend'\)/);
+  assert.match(wallet, /<WalletBridge publish=\{publish\}/);
   assert.match(mode, /document\.documentElement\.dataset\.theme = mode/);
   assert.doesNotMatch(mode, /localStorage/);
   assert.match(mode, /removeEventListener\(THEME_EVENT, onChange\)/);

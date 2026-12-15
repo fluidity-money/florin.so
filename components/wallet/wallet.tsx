@@ -11,6 +11,14 @@ export interface Wallet {
   kind: WalletKind;
   mock: boolean;
   provider: EIP1193Provider | null;
+  /** True while loading the SDK or opening the connection prompt. */
+  connecting?: boolean;
+  /** Optional so existing wallet consumers and test doubles remain compatible. */
+  preload?(): void;
+  chainId?: number | string;
+  chainName?: string;
+  onExpectedChain?: boolean;
+  openAccount?(): void | Promise<void>;
   connect(): void | Promise<void>;
   disconnect(): void | Promise<void>;
 }

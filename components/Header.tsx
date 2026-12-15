@@ -3,8 +3,6 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useHydrated } from '../lib/use-hydrated';
 import { useId, useState } from 'react';
-import { useAppKit, useAppKitNetworkCore } from '@reown/appkit/react';
-import { robinhoodTestnet } from '@reown/appkit/networks';
 import { useWallet } from './wallet/wallet';
 import { Button } from './ui';
 import { captureEvent } from '../lib/analytics';
@@ -26,16 +24,13 @@ const NAV = [
 // only moment the network is worth a reader's attention. Clicking opens the
 // account sheet, including network selection and disconnect.
 //
-// Only mounted when the real (Reown) provider is active, so the AppKit hooks
-// are safe to call.
+// SDK details stay behind the lazy wallet backend.
 function ReownAccountControl({ short }: { short: string }) {
-  const { open } = useAppKit();
-  const { caipNetwork } = useAppKitNetworkCore();
-
-  const net = caipNetwork?.name ?? null;
+  const wallet = useWallet();
+  const net = wallet.chainName ?? null;
   // No network yet reads as wrong rather than right: better to prompt than to
   // imply a connection that is not there.
-  const onExpected = caipNetwork?.id === robinhoodTestnet.id;
+  const onExpected = wallet.onExpectedChain;
 
   return (
     <button
@@ -44,7 +39,7 @@ function ReownAccountControl({ short }: { short: string }) {
       title={net ? `Connected to ${net}` : 'No network selected'}
       onClick={() => {
 				captureEvent('wallet_account_opened', { current_chain: net ?? 'none' });
-				void open({ view: 'Account' });
+				void wallet.openAccount?.();
       }}
     >
       <span className="account-pill__dot" aria-hidden="true" />
@@ -120,8 +115,8 @@ export function Header() {
 					) : (
 						<>
 							{walletError && <span role="alert">Wallet unavailable</span>}
-							<Button data-connect-wallet={true} variant="primary" onClick={() => void toggleWallet()}>
-								Connect wallet
+							<Button data-connect-wallet={true} variant="primary" disabled={w.connecting} onClick={() => void toggleWallet()}>
+								{w.connecting ? 'Opening wallet…' : 'Connect wallet'}
 							</Button>
 						</>
 					)}

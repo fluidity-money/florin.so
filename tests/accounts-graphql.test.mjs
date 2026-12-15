@@ -4,6 +4,7 @@ import test from 'node:test';
 
 const graph = await readFile(new URL('../lib/account-graph.ts', import.meta.url), 'utf8');
 const hook = await readFile(new URL('../hooks/useAccount.ts', import.meta.url), 'utf8');
+const actions = await readFile(new URL('../lib/account-actions.ts', import.meta.url), 'utf8');
 const openPosition = await readFile(new URL('../components/open-position-form.tsx', import.meta.url), 'utf8');
 const env = await readFile(new URL('../.env.example', import.meta.url), 'utf8');
 
@@ -15,11 +16,12 @@ test('account metadata uses Accounts while Florin position creation uses Florin 
 });
 
 test('useAccount signs the account payload and exposes the complete account-position mutation', () => {
-  assert.match(hook, /New Superposition account:/);
-  assert.match(hook, /parseSignature\(signature\)/);
-  assert.match(hook, /createAccountFlorinOpenPosition,/);
+  assert.match(actions, /New Superposition account:/);
+  assert.match(actions, /parseSignature\(signature\)/);
+  assert.match(hook, /return actions.createAccountFlorinOpenPosition\(wallet.address, signMessage, input\)/);
+  assert.match(hook, /import\('\.\.\/lib\/account-actions'\)/);
   assert.match(hook, /checkAndSetSecret/);
-  assert.match(hook, /dryrun,/);
+  assert.match(actions, /dryrun,/);
 });
 
 test('opening a position uses the account mutation only behind enable-accounts', () => {
