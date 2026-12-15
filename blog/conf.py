@@ -26,18 +26,18 @@ posts = [
 	{
 		'slug': 'articles/borrowing-without-selling',
 		'title': 'Borrowing without selling: a guide to collateral in DeFi',
-		'description': 'Your assets can stay invested. Your risk does not stand still. A plain-language look at collateral, borrowing, and the space between them.',
+		'description': 'How borrowing against an asset works, how far prices can fall before you are liquidated, and why your interest rate matters.',
 		'category': 'Borrowing',
 		'tags': ['defi', 'borrowing', 'collateral', 'risk'],
-		'reading_time': '5 min read',
+		'reading_time': '3 min read',
 	},
 	{
 		'slug': 'articles/where-defi-yield-comes-from',
 		'title': 'Where does DeFi yield actually come from?',
-		'description': 'Behind every yield is someone paying for something. Follow the money before you follow the percentage.',
+		'description': 'Interest, trading fees, rewards and liquidations each pay you for something different. Here is who pays, and what can go wrong.',
 		'category': 'DeFi essentials',
 		'tags': ['defi', 'yield', 'risk'],
-		'reading_time': '5 min read',
+		'reading_time': '3 min read',
 	},
 ]
 tags = {
