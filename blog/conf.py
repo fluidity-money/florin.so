@@ -6,7 +6,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 
-project = 'Florin Blog'
+project = 'Florin Field Guide'
 copyright = '2026, Florin'
 author = 'Florin'
 extensions = ['covers', 'seo']
@@ -15,7 +15,7 @@ templates_path = ['_templates']
 exclude_patterns = ['_build', '_includes', 'README.rst', 'Thumbs.db', '.DS_Store']
 html_theme = 'basic'
 html_static_path = ['_static']
-html_title = 'Florin Blog'
+html_title = 'Florin Field Guide'
 html_use_index = False
 html_copy_source = False
 html_show_sourcelink = False

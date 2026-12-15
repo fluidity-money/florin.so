@@ -1,5 +1,5 @@
-Learn how to earn in DeFi
-=========================
+Learn how DeFi works, and how to use it.
+========================================
 
 .. toctree::
    :hidden:
