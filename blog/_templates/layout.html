@@ -17,7 +17,7 @@
 	<meta property="og:image:type" content="image/png">
 	<meta property="og:image:width" content="1200">
 	<meta property="og:image:height" content="630">
-	<meta property="og:image:alt" content="{{ current.title|e if current else 'Florin Blog: A clearer view of DeFi.' }}">
+	<meta property="og:image:alt" content="{{ current.title|e if current else 'Florin Blog: Learn how to borrow and earn in Defi with Florin.' }}">
 	<meta name="twitter:card" content="summary_large_image">
 	<meta name="twitter:title" content="{{ title|striptags|e }}">
 	<meta name="twitter:description" content="{{ page_description|e }}">
@@ -36,7 +36,7 @@
 	<main id="main" class="shell">
 	{% if pagename == 'index' or tag is defined %}
 		<section class="intro" aria-labelledby="blog-heading">
-			<h1 id="blog-heading">{{ tag.title if tag is defined else "A clearer view of DeFi." }}</h1>
+			<h1 id="blog-heading">{{ tag.title if tag is defined else "Learn how to borrow and earn in Defi with Florin." }}</h1>
 			<p>{{ tag.description if tag is defined else "Ideas, perspectives, and practical guides from the defi team." }}</p>
 			{% if tag is defined %}<nav class="tag-list" aria-label="Browse topics">{% if tag is defined %}<a href="{{ pathto('index') }}">All stories</a>{% endif %}{% for slug, topic in active_tags.items() %}<a href="{{ pathto('tags/' ~ slug) }}"{% if pagename == 'tags/' ~ slug %} aria-current="page"{% endif %}>{{ topic.title }}</a>{% endfor %}</nav>{% endif %}
 		</section>
