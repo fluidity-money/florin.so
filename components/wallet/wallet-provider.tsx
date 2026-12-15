@@ -136,24 +136,11 @@ function LazyWalletProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     mounted.current = true;
-    // Give initial controls a head start, then restore existing wallet sessions
-    // without requiring a click. Never open a modal as part of idle preload.
-    let idle: number | undefined;
-    const timer = window.setTimeout(() => {
-      if ('requestIdleCallback' in window) idle = window.requestIdleCallback(preload, { timeout: 4000 });
-      else preload();
-    }, 1500);
-    const intent = (event: Event) => {
-      if (event.target instanceof Element && event.target.closest('[data-connect-wallet]')) preload();
-    };
-    document.addEventListener('pointerover', intent, { passive: true });
-    document.addEventListener('focusin', intent);
+    // Load with the page and restore existing sessions immediately on hydration.
+    // Initialization alone never opens the connection modal.
+    preload();
     return () => {
       mounted.current = false;
-      window.clearTimeout(timer);
-      if (idle !== undefined) window.cancelIdleCallback(idle);
-      document.removeEventListener('pointerover', intent);
-      document.removeEventListener('focusin', intent);
       pending.current?.reject(new Error('Wallet provider unmounted'));
       pending.current = null;
     };
