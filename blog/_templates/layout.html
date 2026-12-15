@@ -39,7 +39,6 @@
 	<main id="main" class="shell">
 	{% if pagename == 'index' or tag is defined %}
 		<section class="intro" aria-labelledby="blog-heading">
-			{% if tag is not defined %}<p class="eyebrow">Florin Field Guide</p>{% endif %}
 			<h1 id="blog-heading">{{ tag.title if tag is defined else "Learn how DeFi works, and how to use it." }}</h1>
 			<p>{{ tag.description if tag is defined else "Ideas, perspectives, and practical guides from the Florin team." }}</p>
 			{% if tag is defined %}<nav class="tag-list" aria-label="Browse topics">{% if tag is defined %}<a href="{{ home }}">All stories</a>{% endif %}{% for slug, topic in active_tags.items() %}<a href="{{ pathto('tags/' ~ slug) }}"{% if pagename == 'tags/' ~ slug %} aria-current="page"{% endif %}>{{ topic.title }}</a>{% endfor %}</nav>{% endif %}
