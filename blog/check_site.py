@@ -44,6 +44,15 @@ def check_layout(page, path, width, mode):
 	page.evaluate('scrollTo(0, 600)')
 	assert page.locator('.sticky-header').bounding_box()['y'] == 0
 	page.evaluate('scrollTo(0, 0)')
+	cta = page.locator('.product-cta')
+	if path.name == 'borrowing-without-selling.html':
+		assert cta.count() == 1
+	for callout in cta.all():
+		assert callout.evaluate('(el) => el.tagName === "A"')
+		assert callout.get_attribute('href') == 'https://florin.so/open'
+		assert callout.locator('a, button').count() == 0
+		assert callout.bounding_box()['height'] >= 44
+		assert callout.evaluate('(el) => el.scrollWidth <= el.clientWidth')
 	cover = page.locator('.cover').first
 	assert cover.evaluate('(el) => el.scrollHeight <= el.clientHeight'), (path, width, mode, 'cover overflow')
 

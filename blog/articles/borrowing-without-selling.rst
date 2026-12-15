@@ -14,6 +14,8 @@ The collateral is not simply sitting in your wallet anymore. It is subject to th
 
 Keeping exposure also means keeping the downside. If your collateral loses value, the amount you owe does not automatically fall with it.
 
+.. include:: /_includes/borrow-cta.rst
+
 A borrowing limit is not a target
 -----------------------------------------
 
