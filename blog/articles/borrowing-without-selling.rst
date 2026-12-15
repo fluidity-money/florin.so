@@ -1,53 +1,54 @@
 Borrowing without selling: a guide to collateral in DeFi
 ================================================================
 
-You can get cash out of an asset without selling it. In DeFi, some protocols let you deposit an asset as collateral and borrow a stablecoin against it. You keep the exposure, and you take on a debt you will eventually repay.
+Alice owns 10 SPY tokens, worth $7,000. She needs $3,000 for a car.
 
-Borrowing lets you choose when to sell. You still pay for what you spend, through interest and through risk.
+She could sell some of her SPY. But then she owns less of it, misses out if the price goes up, and may owe tax on the gain.
 
-Two sides of the same position
+Or she could borrow $3,000 and keep all of her SPY. Here is how that works, and what can go wrong.
+
+How it works
 --------------------------------------
 
-A collateralized position has two balances. On one side is your collateral, held by a smart contract. On the other is your debt, which grows with interest. Depending on the protocol, the borrowed tokens come from lenders or are minted against your collateral.
+Alice deposits her 10 SPY into a lending protocol like Florin. This is called her collateral. It stays locked while her loan is open.
 
-While the loan is open, the contract holds your collateral. You can withdraw only the part it does not need to back your debt.
+Against it, she borrows $3,000 of FUSD. FUSD is a stablecoin, a token meant to always be worth $1, so she can use it like dollars.
 
-Keeping the exposure means keeping the downside. If your collateral falls in value, your debt stays the same.
+Later, she pays back the FUSD plus interest, and gets her SPY back.
+
+In the meantime, her SPY still goes up and down with the market. That is the point of not selling. It also means the risk is still hers.
 
 .. include:: /_includes/borrow-cta.rst
 
-Borrow well below the limit
+The one number to watch
 -----------------------------------------
 
-Imagine Alice deposits 10 SPY tokens while SPY trades at $700, so her collateral is worth $7,000. The protocol requires collateral worth at least 110% of the debt, so she could borrow up to about $6,360. She borrows $3,000 instead.
+The protocol needs Alice's SPY to be worth more than her loan. Say it must be worth at least 110% of what she owes. For a $3,000 loan, that is $3,300.
 
-Alice can be liquidated if her collateral falls below $3,300, which means SPY at $330. That is a 53% drop from where she started.
+Her 10 SPY are worth $3,300 when SPY is at $330. So $330 is her liquidation price. If SPY falls below it, her loan gets closed.
 
-Bob makes the same deposit and borrows $5,000. His threshold is $5,500 of collateral, or SPY at $550. A 21% fall is enough.
+Today SPY is at $700. It would have to fall by more than half before Alice is in trouble.
 
-Interest moves the threshold too. At 7% a year, Alice owes about $3,210 after twelve months, and her liquidation price has crept up to about $353 without her doing anything.
+Now take Bob. He deposits the same 10 SPY but borrows $5,000. His liquidation price is $550, only 21% below today.
 
-The gap between the loan and the limit is the buffer. A sharp drop can use it up in hours, and the protocol's price feed can lag or differ from what an exchange shows. The number to watch is your liquidation price, and how far the market is from it.
+Interest also moves the number up over time. At 7% a year, Alice owes about $3,210 after one year, and her liquidation price is now about $353.
 
-What liquidation means
+The protocol would let Alice borrow up to about $6,360. But at that amount, her liquidation price would sit right next to today's price. We would rather borrow less than half the maximum and not have to check the price every morning.
+
+What liquidation costs you
 ---------------------------------------
 
-If your collateral falls below the required ratio, the protocol closes your position. You keep what you borrowed, but you lose collateral worth more than the debt.
+If SPY falls below Alice's liquidation price, her loan is closed automatically. She keeps the $3,000 she borrowed, but she loses her SPY, which is worth more than that.
 
-It happens automatically, as soon as the condition is met. A top-up sent a few minutes late, or stuck behind network congestion, arrives too late. Before you borrow, find out which price feed values your collateral and how often it updates.
+There is no warning period. To stay safe, add more SPY or pay back some FUSD while the price is still far from your liquidation price.
 
-Your interest rate can matter more than its cost
+Why your interest rate matters
 ------------------------------------------------
 
-Florin and other protocols based on Liquity's design let you choose your own interest rate. They keep the stablecoin near $1 through redemptions. When it trades below a dollar, anyone can hand in stablecoins and receive a dollar's worth of collateral for each one.
+On Florin, you choose your own interest rate. A lower rate is cheaper, but it comes with a risk called redemption.
 
-That collateral comes from borrowers, starting with the lowest interest rates. If your position is redeemed, your debt and your collateral fall by the same dollar value. You lose no money, but you lose some of the exposure you borrowed to keep. For someone who borrowed to avoid selling, that is a partial sale they did not choose.
+FUSD is meant to be worth $1. If it ever trades below that, say at $0.99, people can buy it cheaply and swap it with Florin for exactly $1 of SPY. That pulls the price back up to $1.
 
-A low rate is cheaper while nothing happens. A rate near or above the average puts you further back in line. Check where yours sits before you open, and again later, because the average moves.
+The SPY for those swaps comes from borrowers, starting with whoever chose the lowest rate. If that is Alice, Florin uses some of her SPY to pay off some of her loan. She does not lose money, because her debt goes down by the same amount. But she borrowed so she could keep her SPY, and now some of it is gone.
 
-Plan how you will repay
-----------------------------------------
-
-To close, you need the token you owe. If you spent it, you will have to buy it back, possibly when it trades slightly above $1 or when fees are high. Know where you would get it before you need it.
-
-On Florin, the borrow screen shows your liquidation price and where your rate sits against other borrowers before you open a position.
+We would pick a rate at or a little above the average. Florin shows the average next to the rate, along with your liquidation price, before you open a loan.
