@@ -40,6 +40,22 @@ test('home and stability pages use the existing event-backed market query', () =
   assert.match(stability, /rewards\?\.coverage/);
 });
 
+test('collateral balance loads before form engagement whenever a wallet is available', () => {
+  const source = read('components/open-position-form.tsx');
+  const query = source.match(/const chainState = useQuery\(\{([\s\S]*?)\n\t\}\);/)?.[1];
+  assert.ok(query);
+  assert.match(query, /queryKey: \['open-trove-state', account\]/);
+  const enabled = query.match(/enabled: (.*),/)?.[1];
+  assert.ok(enabled);
+  const isEnabled = new Function('account', 'engaged', `return ${enabled};`);
+  assert.equal(isEnabled('0x123', false), true);
+  assert.equal(isEnabled(null, false), false);
+  assert.equal(isEnabled(null, true), false);
+  assert.match(query, /refetchInterval: 15_000/);
+  assert.match(query, /functionName: 'balanceOf'/);
+  assert.doesNotMatch(query, /setSpyStr/);
+});
+
 test('collateral Max uses the exact wallet balance and guards unavailable balances', () => {
   const source = read('components/open-position-form.tsx');
   const button = source.match(/<button\s+type="button"\s+className="swap__max"\s+aria-label="Use maximum SPY collateral"[\s\S]*?<\/button>/)?.[0];

@@ -250,10 +250,11 @@ export function OpenPositionForm({ initialMarkets, showNotes = true, collapsible
 	const { branchState, openingStateKey, openingState, openingQuote, stateReady, quoteReady, swap, outputWei, borrowedWei, amountError, swapError } = useOpeningPreview({ engaged, loanToken, debtStr, collateralWei, rateWei });
 	const quote = openingQuote.data;
 
-	// Balance and allowance are the parts that genuinely need an address.
+	// Load wallet funds as soon as an address is available so Max is ready
+	// before the user interacts with the form.
 	const chainState = useQuery({
 		queryKey: ['open-trove-state', account],
-		enabled: engaged && Boolean(account),
+		enabled: Boolean(account),
 		refetchInterval: 15_000,
 		queryFn: async () => {
 			const [balance, allowance] = await Promise.all([
