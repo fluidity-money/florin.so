@@ -57,7 +57,7 @@ export function CookieConsent() {
         <p className="cookie-consent__copy">
           We use analytics cookies to understand how Florin is used. We only
           collect this data to discover and fix errors.{' '}
-          <a href="https://florin.so/privacy.pdf">Read our privacy policy.</a>
+          <a href="/privacy.pdf">Read our privacy policy.</a>
         </p>
         <div className="cookie-consent__actions">
           <button className="btn btn--ghost" type="button" onClick={declineAnalytics}>

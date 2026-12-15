@@ -16,6 +16,7 @@
     "@reown/appkit": "1.8.23",
     "@reown/appkit-adapter-wagmi": "1.8.23",
     "@tanstack/react-query": "^5.62.0",
+    "@vercel/speed-insights": "^2.1.1",
     "@wagmi/connectors": "8.2.4",
     "@wagmi/core": "3.6.9",
     "@walletconnect/ethereum-provider": "^2.21.1",
