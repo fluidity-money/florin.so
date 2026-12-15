@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	{% if pagename == "search" %}<meta name="robots" content="noindex, follow">{% endif %}
+	<title>{{ title|striptags|e }} · Florin Blog</title>
+	{% set current = posts|selectattr('slug', 'equalto', pagename)|first %}
+	<meta name="description" content="{{ page_description|e }}">
+	<link rel="canonical" href="{{ canonical_url|e }}">
+	<meta property="og:site_name" content="Florin Blog">
+	<meta property="og:type" content="{{ 'article' if current else 'website' }}">
+	<meta property="og:title" content="{{ title|striptags|e }}">
+	<meta property="og:description" content="{{ page_description|e }}">
+	<meta property="og:url" content="{{ canonical_url|e }}">
+	<meta property="og:image" content="{{ social_image|e }}">
+	<meta property="og:image:type" content="image/png">
+	<meta property="og:image:width" content="1200">
+	<meta property="og:image:height" content="630">
+	<meta property="og:image:alt" content="{{ current.title|e if current else 'Florin Blog: A clearer view of DeFi.' }}">
+	<meta name="twitter:card" content="summary_large_image">
+	<meta name="twitter:title" content="{{ title|striptags|e }}">
+	<meta name="twitter:description" content="{{ page_description|e }}">
+	<meta name="twitter:image" content="{{ social_image|e }}">
+	{% if current %}{% for slug in current.tags %}<meta property="article:tag" content="{{ tags[slug].title|e }}">{% endfor %}{% endif %}
+	<script type="application/ld+json">{{ structured_data|safe }}</script>
+	<link rel="icon" href="{{ pathto('_static/florin.svg', 1) }}" type="image/svg+xml">
+	<link rel="stylesheet" href="{{ pathto('_static/journal.css', 1) }}">
+</head>
+<body>
+	<a class="skip-link" href="#main">Skip to content</a>
+	<header class="sticky-header"><nav class="site-header shell" aria-label="Main">
+		<a class="brand" href="https://florin.so" aria-label="Florin home"><span class="brand-mark" aria-hidden="true"></span>Florin</a>
+		<a class="button" href="https://florin.so/open">Open app <span aria-hidden="true">↗</span></a>
+	</nav></header>
+	<main id="main" class="shell">
+	{% if pagename == 'index' or tag is defined %}
+		<section class="intro" aria-labelledby="blog-heading">
+			<h1 id="blog-heading">{{ tag.title if tag is defined else "A clearer view of DeFi." }}</h1>
+			<p>{{ tag.description if tag is defined else "Ideas, perspectives, and practical guides from the defi team." }}</p>
+			{% if tag is defined %}<nav class="tag-list" aria-label="Browse topics">{% if tag is defined %}<a href="{{ pathto('index') }}">All stories</a>{% endif %}{% for slug, topic in active_tags.items() %}<a href="{{ pathto('tags/' ~ slug) }}"{% if pagename == 'tags/' ~ slug %} aria-current="page"{% endif %}>{{ topic.title }}</a>{% endfor %}</nav>{% endif %}
+		</section>
+		<section class="stories" aria-labelledby="stories-heading">
+			<div class="section-label"><h2 id="stories-heading">Latest stories</h2></div>
+			<div class="post-grid">
+			{% for post in (tag_posts if tag is defined else posts) %}
+				<article class="post-card">
+					<a class="card-link" href="{{ pathto(post.slug) }}">
+						{% include 'cover.html' %}
+						<div class="post-meta"><span class="author-mark" aria-hidden="true"><span class="brand-mark"></span></span><span>Florin</span><span class="meta-dot" aria-hidden="true">·</span><span>{{ post.reading_time }}</span></div>
+						<h3>{{ post.title }}</h3>
+						<p class="excerpt">{{ post.description }}</p>
+						<span class="read-story">Read article <span aria-hidden="true">↗</span></span>
+					</a>
+					{% if tag is defined %}{% include "tags.html" %}{% endif %}
+				</article>
+			{% endfor %}
+			</div>
+		</section>
+	{% elif current %}
+		<article class="article">
+			<header class="article-header">
+				<a class="back-link" href="{{ pathto('index') }}">← All stories</a>
+				{% set post = current %}{% set hero = true %}{% include 'cover.html' %}
+				{% include 'tags.html' %}
+				<p class="dek">{{ current.description }}</p>
+				<div class="post-meta"><span class="author-mark" aria-hidden="true"><span class="brand-mark"></span></span><span>Florin</span><span aria-hidden="true">·</span><span>{{ current.reading_time }}</span></div>
+			</header>
+			<div class="article-body">{{ body }}</div>
+			<aside class="related" aria-label="Read next">
+				<p class="eyebrow">Keep exploring</p>
+				{% for post in posts if post.slug != pagename %}
+				<a href="{{ pathto(post.slug) }}">{{ post.title }} <span aria-hidden="true">↗</span></a>
+				{% endfor %}
+			</aside>
+		</article>
+	{% else %}
+		<div class="article-body">{{ body }}</div>
+	{% endif %}
+	</main>
+	<footer class="site-footer shell">
+		<div><a class="brand" href="https://florin.so"><span class="brand-mark" aria-hidden="true"></span>Florin</a><p>Borrow without selling a share.</p></div>
+		<a href="{{ '#main' if pagename == 'index' else pathto('index') }}">{{ 'Back to top ↑' if pagename == 'index' else 'Back to blog ↑' }}</a>
+	</footer>
+</body>
+</html>

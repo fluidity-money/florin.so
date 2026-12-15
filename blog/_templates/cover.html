@@ -1,0 +1,23 @@
+<div class="cover cover--{{ post.cover }}" {% if not hero %}aria-hidden="true"{% endif %}>
+	<svg aria-hidden="true" class="cover-art" viewBox="0 0 500 320" fill="none" xmlns="http://www.w3.org/2000/svg">
+		<g stroke="currentColor" transform="translate({{ post.cover_seed }}, 0)">
+		{% if post.cover == 'borrow' %}
+			{# Nested reserves and a smaller debt block: collateral backs borrowing. #}
+			{% for step in range(5) %}
+			<rect x="{{ 270 + step * 12 }}" y="{{ 50 + step * 22 }}" width="145" height="100" rx="8" stroke-width="2" />
+			{% endfor %}
+			<path d="M340 240V278H450" stroke-width="2" stroke-dasharray="5 5" />
+			<circle cx="450" cy="278" r="18" fill="currentColor" fill-opacity=".2" stroke-width="2" />
+		{% else %}
+			{# Separate income streams converge, rather than a promised growth chart. #}
+			{% for step in range(6) %}
+			<path d="M{{ 260 + step * 36 }} 0 C{{ 200 + step * 36 }} 130, 430 140, 400 320" stroke-width="{{ 1 + step % 2 }}" />
+			<circle cx="{{ 260 + step * 30 }}" cy="{{ 55 + step * 28 }}" r="9" fill="currentColor" fill-opacity=".25" />
+			{% endfor %}
+		{% endif %}
+		</g>
+	</svg>
+	<div class="cover-top"><span class="cover-brand"><span class="brand-mark"></span>Florin</span><span>{{ post.category }}</span></div>
+	{% if hero %}<h1 class="cover-title">{{ post.title }}</h1>{% else %}<p class="cover-title">{{ post.title }}</p>{% endif %}
+	<div class="cover-bottom"><span>{{ post.cover_topics|first }}</span>{% if not hero %}<span>↗</span>{% endif %}</div>
+</div>
