@@ -27,7 +27,10 @@ def classify(paths):
 	for path in paths:
 		if path in SHARED_CI:
 			return dict.fromkeys(changed, True)
-		if path.startswith('docs/') or path == '.github/workflows/deploy-docs.yml':
+		if path.startswith('docs/') or path in (
+			'.github/workflows/deploy-docs.yml', '.github/scripts/deploy_docs.py',
+			'.github/scripts/test_deploy_docs.py',
+		):
 			changed['docs'] = True
 			continue
 		for scope, patterns in SCOPE_PATTERNS.items():
