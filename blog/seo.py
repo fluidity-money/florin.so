@@ -77,7 +77,7 @@ def finish(app, exception):
 	if exception is not None or app.builder.format != 'html':
 		return
 	posts = app.config.html_context['posts']
-	generic = {'slug': 'index', 'title': 'Learn how to borrow and earn in Defi with Florin.', 'category': 'Florin Blog', 'cover': 'borrow', 'cover_seed': 0, 'cover_topics': ['Ideas and practical guides for decentralized finance']}
+	generic = {'slug': 'index', 'title': 'Learn how to earn in Defi with Florin.', 'category': 'Florin Blog', 'cover': 'borrow', 'cover_seed': 0, 'cover_topics': ['Ideas and practical guides for decentralized finance']}
 	render_images(app, [*posts, generic])
 	pages = ['index', *[post['slug'] for post in posts], *[f'tags/{slug}' for slug in app.config.html_context['tags'] if any(slug in post['tags'] for post in posts)]]
 	base = app.config.html_baseurl
