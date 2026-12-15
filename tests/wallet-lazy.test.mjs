@@ -137,15 +137,14 @@ test('connect reports immediate progress, coalesces clicks, and retains children
   assert.equal(loaded.props.children[3].props.children.props.children, undefined);
 });
 
-test('idle initialization restores sessions without opening a connect modal', async () => {
+test('initial hydration loads the wallet without idle or intent and restores sessions without opening a modal', async () => {
   const app = setup();
   app.render(); app.effects();
   assert.equal(app.loads, 0);
-  assert.ok(app.listeners.has('pointerover'));
-  app.timers.shift()(); // defer until after the initial interaction window
-  assert.equal(app.loads, 0);
-  app.timers.shift()(); // idle callback
+  assert.equal(app.timers.length, 0, 'must not wait for an idle callback or delay');
+  assert.equal(app.listeners.size, 0, 'must not wait for pointer or keyboard intent');
   await tick();
+  assert.equal(app.loads, 1, 'hydration itself starts loading the backend');
   let opens = 0;
   app.ready(app.render(), { ...app.empty, connected: true, address: '0x123', provider: {}, connect() { opens++; } });
   const tree = app.render();
