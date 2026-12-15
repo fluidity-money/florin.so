@@ -1,4 +1,5 @@
 """Tag archives, canonical metadata, sitemap and raster social covers."""
+from html import escape as html_escape
 import json
 from pathlib import Path
 import re
@@ -82,6 +83,18 @@ def finish(app, exception):
 	pages = ['index', *[post['slug'] for post in posts], *[f'tags/{slug}' for slug in app.config.html_context['tags'] if any(slug in post['tags'] for post in posts)]]
 	base = app.config.html_baseurl
 	urls = [base + ('' if name == 'index' else app.builder.get_target_uri(name)) for name in pages]
+	# Keep previously published .html URLs working after switching to dirhtml.
+	if app.builder.name == 'dirhtml':
+		for name, url in zip(pages, urls):
+			if name == 'index':
+				continue
+			target = html_escape(url, quote=True)
+			Path(app.outdir, name + '.html').write_text(
+				'<!doctype html><html lang="en"><head><meta charset="utf-8">'
+				'<meta http-equiv="refresh" content="0;url=' + target + '">'
+				'<link rel="canonical" href="' + target + '"><title>Page moved</title>'
+				'</head><body><a href="' + target + '">Continue to page</a></body></html>'
+			)
 	Path(app.outdir, 'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + ''.join('<url><loc>' + escape(url) + '</loc></url>' for url in urls) + '</urlset>')
 	Path(app.outdir, 'robots.txt').write_text('User-agent: *\nAllow: /\nSitemap: ' + base + 'sitemap.xml\n')
 

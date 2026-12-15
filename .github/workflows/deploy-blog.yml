@@ -38,7 +38,7 @@ jobs:
       - name: Build blog
         env:
           BLOG_BASE_URL: ${{ vars.BLOG_BASE_URL || 'https://blog.florin.so/' }}
-        run: python -m sphinx -W --keep-going -b html blog blog/_build/html
+        run: python -m sphinx -W --keep-going -b dirhtml blog blog/_build/html
       - name: Check blog pages and social images
         run: python blog/check_site.py
       - name: Clear storage, upload blog, and purge CDN

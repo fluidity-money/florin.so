@@ -15,13 +15,16 @@ def check_links(page, path):
 		url = urlsplit(link)
 		if url.scheme or url.netloc or not url.path:
 			continue
-		assert (path.parent / unquote(url.path)).exists(), (path, link)
+		assert not url.path.endswith('.html'), (path, link)
+		target = path.parent / unquote(url.path)
+		assert (target / 'index.html').is_file() if target.is_dir() else target.is_file(), (path, link)
 
 
 def check_metadata(page, path):
 	assert page.locator('h1:visible').count() == 1, path
 	canonical = page.locator('link[rel=canonical]').get_attribute('href')
 	assert canonical.startswith('https://'), path
+	assert canonical.endswith('/') and '.html' not in canonical, canonical
 	assert page.locator('meta[property="og:url"]').get_attribute('content') == canonical
 	data = json.loads(page.locator('script[type="application/ld+json"]').text_content())
 	assert data['url'] == canonical
@@ -29,7 +32,7 @@ def check_metadata(page, path):
 	assert (ROOT / '_static/social' / image.rsplit('/', 1)[1]).exists(), image
 	if path == ROOT / 'index.html':
 		assert page.locator('.tag-list, a[href*="tags/"]').count() == 0
-	if path.parent.name == 'articles':
+	if path.parent.parent.name == 'articles':
 		assert page.locator('.article-header .cover h1').count() == 1
 		assert data['@type'] == 'BlogPosting'
 		assert page.locator('.article-header .tag-list a').count() > 0
@@ -45,7 +48,7 @@ def check_layout(page, path, width, mode):
 	assert page.locator('.sticky-header').bounding_box()['y'] == 0
 	page.evaluate('scrollTo(0, 0)')
 	cta = page.locator('.product-cta')
-	if path.name == 'borrowing-without-selling.html':
+	if path.parent.name == 'borrowing-without-selling':
 		assert cta.count() == 1
 	for callout in cta.all():
 		assert callout.evaluate('(el) => el.tagName === "A"')
@@ -58,7 +61,7 @@ def check_layout(page, path, width, mode):
 
 
 def main():
-	paths = [ROOT / 'index.html', *sorted((ROOT / 'articles').glob('*.html')), *sorted((ROOT / 'tags').glob('*.html'))]
+	paths = [ROOT / 'index.html', *sorted((ROOT / 'articles').glob('*/index.html')), *sorted((ROOT / 'tags').glob('*/index.html'))]
 	assert len(paths) >= 3
 	with sync_playwright() as playwright:
 		browser = playwright.chromium.launch(executable_path=shutil.which('chromium'), args=['--no-sandbox', '--allow-file-access-from-files'])
@@ -71,7 +74,7 @@ def main():
 				for mode in ('light', 'dark'):
 					check_layout(page, path, width, mode)
 		page.set_viewport_size({'width': 1440, 'height': 1100})
-		page.goto((ROOT / 'articles/borrowing-without-selling.html').resolve().as_uri())
+		page.goto((ROOT / 'articles/borrowing-without-selling/index.html').resolve().as_uri())
 		page.screenshot(path='/tmp/florin-blog-header.png')
 		for image in (ROOT / '_static/social').glob('*.png'):
 			page.goto(image.resolve().as_uri())
