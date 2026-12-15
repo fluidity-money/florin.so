@@ -10,7 +10,7 @@ const globals = read('../app/globals.css');
 
 test('landing layout and document-anchored painting do not change at hydration', () => {
 	assert.doesNotMatch(landing + css, /useLayoutEffect|hero-offset|style\.setProperty/);
-	assert.match(css, /min-height: min\(900px, calc\(100svh - var\(--landing-header-height\) - var\(--landing-top-space\)\)\)/);
+	assert.match(css, /min-height: min\(700px, calc\(100svh - var\(--landing-header-height\) - var\(--landing-top-space\)\)\)/);
 	assert.match(css, /\.heroBg \{[^}]*position: absolute;[^}]*top: 0;[^}]*left: 0;[^}]*height: 100svh;/);
 	assert.ok(landing.indexOf('className={s.heroBg}') < landing.indexOf('<section className={s.hero}'));
 	assert.match(globals, /body:has\(\[data-landing-hero\]\) \{\s*position: relative;\s*isolation: isolate;/);
