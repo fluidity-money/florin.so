@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import './globals.css';
 import { Providers } from '../components/Providers';
+import { fetchFlorinMarkets } from '../lib/florin-graph';
 import { Header } from '../components/Header';
 import { SafetyModeBanner } from '../components/safety-mode-banner';
 import { Footer } from '../components/Footer';
@@ -44,11 +45,12 @@ export const metadata: Metadata = {
 // Light defaults and fonts on <html>; CSS owns the adaptive semantic tokens.
 const style = themeVars() as React.CSSProperties;
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: {
   children: ReactNode;
 }) {
+	const initialMarkets = await fetchFlorinMarkets();
   return (
     <html lang="en" style={style} suppressHydrationWarning>
       <head>
@@ -56,7 +58,7 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
       <body>
-        <Providers>
+        <Providers initialMarkets={initialMarkets}>
           <Header />
 			<SafetyModeBanner />
           <main className="main">{children}</main>

@@ -24,6 +24,7 @@
 	<meta name="twitter:image" content="{{ social_image|e }}">
 	{% if current %}{% for slug in current.tags %}<meta property="article:tag" content="{{ tags[slug].title|e }}">{% endfor %}{% endif %}
 	<script type="application/ld+json">{{ structured_data|safe }}</script>
+	<script src="https://analytics.ahrefs.com/analytics.js" data-key="0y9PAdk7S+IAS/e+c9ymcg" async></script>
 	<link rel="icon" href="{{ pathto('_static/florin.svg', 1) }}" type="image/svg+xml">
 	<link rel="stylesheet" href="{{ pathto('_static/journal.css', 1) }}">
 </head>

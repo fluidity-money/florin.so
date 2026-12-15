@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useRef, useState, type MouseEvent } from 'react';
+import { useRef, type MouseEvent } from 'react';
 import { OpenPositionForm } from '../open-position-form';
 import { MarketsClient } from '../markets-client';
 import { parseDisplayNumber, spyMarket, type FlorinMarkets } from '../../lib/florin-markets';
@@ -245,46 +245,15 @@ export function Landing({ markets, initialSpyPrice }: { markets: FlorinMarkets; 
 	);
 }
 
-// Numbers count up once, the first time the row scrolls into view.
+// Render the actual graph totals in HTML; visibility never depends on JS or scroll.
 function Stats({ items }: { items: { label: string; value: number | null; format: (n: number) => string }[] }) {
-	const ref = useRef<HTMLDivElement>(null);
-	const [progress, setProgress] = useState(0);
-
-	useEffect(() => {
-		const el = ref.current;
-		if (!el) return;
-		if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-			setProgress(1);
-			return;
-		}
-		let frame = 0;
-		const observer = new IntersectionObserver(([entry]) => {
-			if (!entry.isIntersecting) return;
-			observer.disconnect();
-			const start = performance.now();
-			const tick = (now: number) => {
-				const t = Math.min(1, (now - start) / 1400);
-				setProgress(1 - (1 - t) ** 3);
-				if (t < 1) frame = requestAnimationFrame(tick);
-			};
-			frame = requestAnimationFrame(tick);
-		}, { threshold: 0.4 });
-		observer.observe(el);
-		return () => {
-			observer.disconnect();
-			cancelAnimationFrame(frame);
-		};
-	}, []);
-
 	return (
-		<div className={s.stats} ref={ref}>
+		<div className={s.stats}>
 			{items.map(({ label, value, format }) => (
 				<div className={s.stat} key={label}>
 					<div className={s.statLabel}>{label}</div>
 					<div className={s.statValue}>
-						{/* Screen readers get the final figure, not the animation. */}
-						<span aria-hidden="true">{value === null ? '—' : format(value * progress)}</span>
-						<span className={s.srOnly}>{value === null ? 'Not available' : format(value)}</span>
+						{value === null ? '—' : format(value)}
 					</div>
 				</div>
 			))}
