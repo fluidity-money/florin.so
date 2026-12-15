@@ -13,5 +13,5 @@ Yes. Florin is live on Robinhood Chain testnet, where tokens have no value.
 .. raw:: html
 
 	<figure class="faq-anim">
-		<img src="../_static/images/faq/faucet.webp" width="700" height="279" alt="Pasting a wallet address into the Florin faucet" loading="lazy">
+		<img src="../../_static/images/faq/faucet.webp" width="700" height="279" alt="Pasting a wallet address into the Florin faucet" loading="lazy">
 	</figure>

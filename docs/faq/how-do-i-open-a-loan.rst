@@ -14,6 +14,6 @@ Go to **Borrow** on `florin.so <https://florin.so>`_.
 .. raw:: html
 
 	<figure class="faq-anim">
-		<img class="faq-anim-light" src="../_static/images/faq/borrow-light.webp" width="492" height="681" alt="Entering 10 SPY, borrowing 3,000 FUSD and raising the interest rate on the Borrow page" loading="lazy">
-		<img class="faq-anim-dark" src="../_static/images/faq/borrow-dark.webp" width="492" height="681" alt="Entering 10 SPY, borrowing 3,000 FUSD and raising the interest rate on the Borrow page" loading="lazy">
+		<img class="faq-anim-light" src="../../_static/images/faq/borrow-light.webp" width="492" height="681" alt="Entering 10 SPY, borrowing 3,000 FUSD and raising the interest rate on the Borrow page" loading="lazy">
+		<img class="faq-anim-dark" src="../../_static/images/faq/borrow-dark.webp" width="492" height="681" alt="Entering 10 SPY, borrowing 3,000 FUSD and raising the interest rate on the Borrow page" loading="lazy">
 	</figure>

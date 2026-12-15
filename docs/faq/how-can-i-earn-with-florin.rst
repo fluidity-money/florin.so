@@ -12,6 +12,6 @@ You can withdraw, claim or compound your rewards at any time.
 .. raw:: html
 
 	<figure class="faq-anim">
-		<img class="faq-anim-light" src="../_static/images/faq/earn-light.webp" width="550" height="606" alt="Entering 1,000 FUSD to deposit on the Earn page" loading="lazy">
-		<img class="faq-anim-dark" src="../_static/images/faq/earn-dark.webp" width="550" height="606" alt="Entering 1,000 FUSD to deposit on the Earn page" loading="lazy">
+		<img class="faq-anim-light" src="../../_static/images/faq/earn-light.webp" width="550" height="606" alt="Entering 1,000 FUSD to deposit on the Earn page" loading="lazy">
+		<img class="faq-anim-dark" src="../../_static/images/faq/earn-dark.webp" width="550" height="606" alt="Entering 1,000 FUSD to deposit on the Earn page" loading="lazy">
 	</figure>

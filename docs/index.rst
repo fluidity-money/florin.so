@@ -22,12 +22,12 @@ Getting started
 .. raw:: html
 
 	<div class="docs-card-grid">
-		<a class="docs-card" href="florin-101.html">
+		<a class="docs-card" href="florin-101/">
 			<span class="docs-card__icon docs-card__icon--florin" aria-hidden="true"></span>
 			<span class="docs-card__title">Florin 101 <span aria-hidden="true">↗</span></span>
 			<span class="docs-card__description">Learn how to borrow FUSD against your Stock Tokens without selling.</span>
 		</a>
-		<a class="docs-card" href="usecases.html">
+		<a class="docs-card" href="usecases/">
 			<span class="docs-card__icon" aria-hidden="true">🔥</span>
 			<span class="docs-card__title">Florin use cases <span aria-hidden="true">↗</span></span>
 			<span class="docs-card__description">Read example use cases and user stories.</span>
@@ -40,32 +40,32 @@ Digging deeper
 .. raw:: html
 
 	<div class="docs-card-grid">
-		<a class="docs-card" href="how-does-florin-differ-from-liquity.html">
+		<a class="docs-card" href="how-does-florin-differ-from-liquity/">
 			<span class="docs-card__icon" aria-hidden="true">⇄</span>
 			<span class="docs-card__title">How does Florin differ from Liquity? <span aria-hidden="true">↗</span></span>
 			<span class="docs-card__description">Explore the changes for Stock Tokens, market pauses, and governance.</span>
 		</a>
-		<a class="docs-card" href="developers.html">
+		<a class="docs-card" href="developers/">
 			<span class="docs-card__icon docs-card__icon--code" aria-hidden="true">&lt;/&gt;</span>
 			<span class="docs-card__title">Developers <span aria-hidden="true">↗</span></span>
 			<span class="docs-card__description">Query Florin’s GraphQL API with runnable examples for borrowing and rewards.</span>
 		</a>
-		<a class="docs-card" href="risk-disclosure.html">
+		<a class="docs-card" href="risk-disclosure/">
 			<span class="docs-card__icon" aria-hidden="true">🤝</span>
 			<span class="docs-card__title">Risk disclosure</span>
 			<span class="docs-card__description">Learn about platform risks.</span>
 		</a>
-		<a class="docs-card" href="smart-contract-architecture.html">
+		<a class="docs-card" href="smart-contract-architecture/">
 			<span class="docs-card__icon" aria-hidden="true">▦</span>
 			<span class="docs-card__title">Smart contract architecture <span aria-hidden="true">↗</span></span>
 			<span class="docs-card__description">Understand the smart contract architecture.</span>
 		</a>
-		<a class="docs-card" href="deployment-addresses.html">
+		<a class="docs-card" href="deployment-addresses/">
 			<span class="docs-card__icon" aria-hidden="true">#</span>
 			<span class="docs-card__title">Deployment addresses <span aria-hidden="true">↗</span></span>
 			<span class="docs-card__description">Find Florin's contract addresses for each network.</span>
 		</a>
-		<a class="docs-card" href="faq.html">
+		<a class="docs-card" href="faq/">
 			<span class="docs-card__icon" aria-hidden="true">📝</span>
 			<span class="docs-card__title">FAQ</span>
 			<span class="docs-card__description">Get answers to most Florin questions.</span>
