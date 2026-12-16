@@ -16,6 +16,14 @@ test('landing layout and document-anchored painting do not change at hydration',
 	assert.match(globals, /body:has\(\[data-landing-hero\]\) \{\s*position: relative;\s*isolation: isolate;/);
 });
 
+test('landing painting fits the document without scrollbar-width horizontal overflow', () => {
+	const background = css.match(/\.heroBg \{([^}]+)\}/)?.[1];
+	assert.ok(background);
+	assert.match(background, /left: 0;/);
+	assert.match(background, /right: 0;/);
+	assert.doesNotMatch(background, /\bwidth\s*:/);
+});
+
 test('SSR CSS hides only the small-screen landing header connect CTA without reflow', () => {
 	const rule = globals.match(/@media \(max-width: 760px\) \{\s*body:has\(\[data-landing-hero\]\)[\s\S]*?pointer-events: none;\s*\}\s*\}/)?.[0];
 	assert.ok(rule);
