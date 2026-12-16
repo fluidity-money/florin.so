@@ -84,6 +84,8 @@ def sitemap_entry(name, url, posts):
 	"""Use editorial dates, never build times, for article freshness."""
 	post = next((post for post in posts if post['slug'] == name), None)
 	metadata = ''
+	if name == 'index' or name.startswith('tags/'):
+		metadata = '<changefreq>weekly</changefreq>'
 	if post:
 		modified = post.get('updated', post['published'])
 		if modified < post['published']:
