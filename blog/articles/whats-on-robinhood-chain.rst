@@ -30,21 +30,21 @@ September was the busiest month by far, with $54 billion traded, much of it in n
 The projects people are using
 ---------------------------------------------
 
-`**Morpho** <https://morpho.org/>`_ is the largest app on the chain by a wide margin. It is a lending market. People deposit stablecoins to earn interest, and borrowers lock up collateral to borrow them. It holds about $632 million, roughly two thirds of everything on the chain, and lending on Robinhood Chain runs through it.
+|Morpho|_ is the largest app on the chain by a wide margin. It is a lending market. People deposit stablecoins to earn interest, and borrowers lock up collateral to borrow them. It holds about $632 million, roughly two thirds of everything on the chain, and lending on Robinhood Chain runs through it.
 
-`**Steakhouse Financial** <https://www.steakhouse.financial/>`_ manages lending vaults on Morpho. It decides which loans a vault makes, so depositors do not have to. Most of its $576 million is deposited in Morpho, so it overlaps with Morpho's number rather than adding to it.
+|Steakhouse Financial|_ manages lending vaults on Morpho. It decides which loans a vault makes, so depositors do not have to. Most of its $576 million is deposited in Morpho, so it overlaps with Morpho's number rather than adding to it.
 
-`**Uniswap** <https://uniswap.org/>`_ is the main exchange. It deployed on the chain on launch day, and its two versions handle about 70% of all trading. It also earns more fees than any other app here.
+|Uniswap|_ is the main exchange. It deployed on the chain on launch day, and its two versions handle about 70% of all trading. It also earns more fees than any other app here.
 
-`**Lighter** <https://lighter.xyz/>`_ runs leveraged trading that you can use from inside the Robinhood Wallet, in some regions. It holds about $85 million.
+|Lighter|_ runs leveraged trading that you can use from inside the Robinhood Wallet, in some regions. It holds about $85 million.
 
-`**Arcus** <https://arcus.xyz/>`_ is an exchange built by dYdX Labs with Robinhood. It offers Stock Tokens and leveraged trading, and holds about $49 million.
+|Arcus|_ is an exchange built by dYdX Labs with Robinhood. It offers Stock Tokens and leveraged trading, and holds about $49 million.
 
-`**Aero** <https://aero.xyz/>`_ and `Metric <https://www.metric.xyz/>`_ are the next largest exchanges after Uniswap, with about $1.9 billion and $0.9 billion traded in the last 30 days.
+|Aero|_ and `Metric <https://www.metric.xyz/>`_ are the next largest exchanges after Uniswap, with about $1.9 billion and $0.9 billion traded in the last 30 days.
 
-`**Pons** <https://www.ponsfamily.com/>`_ and `**NOXA** <https://fun.noxa.eth.limo/>`_ are launchpads, where anyone can create a new token in a few clicks. Most new tokens on the chain start on one of them. Most of these tokens are meme tokens, and many end up worth nothing.
+|Pons|_ and |NOXA|_ are launchpads, where anyone can create a new token in a few clicks. Most new tokens on the chain start on one of them. Most of these tokens are meme tokens, and many end up worth nothing.
 
-Underneath all of this, `**Chainlink** <https://chain.link/>`_ provides prices, and `Paxos <https://www.paxos.com/>`_ issues USDG, the chain's main dollar stablecoin.
+Underneath all of this, |Chainlink|_ provides prices, and `Paxos <https://www.paxos.com/>`_ issues USDG, the chain's main dollar stablecoin.
 
 What is still missing
 -------------------------------------------------
@@ -54,6 +54,33 @@ Robinhood Chain was built for stocks. But so far, most of the money on it is sta
 Using stocks as collateral is still a small part of the picture. That is the gap Florin is built for. On Florin, you can borrow FUSD against SPY without selling it, lever up your SPY position, or earn by depositing FUSD in the Stability Pool. It is live on the Robinhood Chain testnet today.
 
 .. include:: /_includes/borrow-cta.rst
+
+.. |Morpho| replace:: **Morpho**
+.. _Morpho: https://morpho.org/
+
+.. |Steakhouse Financial| replace:: **Steakhouse Financial**
+.. _Steakhouse Financial: https://www.steakhouse.financial/
+
+.. |Uniswap| replace:: **Uniswap**
+.. _Uniswap: https://uniswap.org/
+
+.. |Lighter| replace:: **Lighter**
+.. _Lighter: https://lighter.xyz/
+
+.. |Arcus| replace:: **Arcus**
+.. _Arcus: https://arcus.xyz/
+
+.. |Aero| replace:: **Aero**
+.. _Aero: https://aero.xyz/
+
+.. |Pons| replace:: **Pons**
+.. _Pons: https://www.ponsfamily.com/
+
+.. |NOXA| replace:: **NOXA**
+.. _NOXA: https://fun.noxa.eth.limo/
+
+.. |Chainlink| replace:: **Chainlink**
+.. _Chainlink: https://chain.link/
 
 Sources
 -------------------------------------
