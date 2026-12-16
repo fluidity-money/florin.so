@@ -28,6 +28,7 @@ html_permalinks = False
 posts = [
 	{
 		'slug': 'articles/how-can-i-get-stock-tokens-on-robinhood-chain',
+		'visible': False,
 		'title': 'How can I get Stock Tokens on Robinhood Chain?',
 		'description': 'Learn how to get Stock Tokens on Robinhood Chain using various applications.',
 		'category': 'DeFi essentials',
@@ -37,6 +38,7 @@ posts = [
 	},
 	{
 		'slug': 'articles/whats-on-robinhood-chain',
+		'visible': True,
 		'title': 'What is being built on Robinhood Chain?',
 		'description': 'How Robinhood Chain has grown since it went live, and the lending markets, exchanges and launchpads people are using on it.',
 		'category': 'Ecosystem',
@@ -47,6 +49,7 @@ posts = [
 	},
 	{
 		'slug': 'articles/borrowing-without-selling',
+		'visible': True,
 		'title': 'Borrowing without selling: a guide to collateral in DeFi',
 		'description': 'How borrowing against an asset works, how far prices can fall before you are liquidated, and why your interest rate matters.',
 		'category': 'Borrowing',
@@ -56,6 +59,7 @@ posts = [
 	},
 	{
 		'slug': 'articles/where-defi-yield-comes-from',
+		'visible': True,
 		'title': 'Where does DeFi yield actually come from?',
 		'description': 'Interest, trading fees, rewards and liquidations each pay you for something different. Here is who pays, and what can go wrong.',
 		'category': 'DeFi essentials',
@@ -72,4 +76,5 @@ tags = {
 	'robinhood-chain': {'title': 'Robinhood Chain', 'description': 'What is happening on Robinhood Chain, and the projects being built on it.'},
 	'risk': {'title': 'Risk', 'description': 'Explore liquidation, changing rates and the risks behind DeFi strategies.'},
 }
-html_context = {'posts': posts, 'tags': tags}
+# Hidden posts stay accessible by URL but are omitted from listings and the sitemap.
+html_context = {'posts': [post for post in posts if post['visible']], 'tags': tags}
