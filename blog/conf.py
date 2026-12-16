@@ -25,6 +25,9 @@ html_show_sourcelink = False
 html_permalinks = False
 
 # Shared card and article metadata. Article bodies remain ordinary reST files.
+# Set 'updated': date(...) when an article receives a substantive update.
+# Without it, sitemap lastmod and structured dateModified use 'published'.
+# Monthly changefreq is a crawl hint, not an automatically advanced update date.
 posts = [
 	{
 		'slug': 'articles/how-can-i-get-stock-tokens-on-robinhood-chain',

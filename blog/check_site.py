@@ -44,6 +44,11 @@ def check_metadata(page, path):
 		published = page.locator('.article-header time')
 		assert published.count() == 1 and published.is_visible()
 		publication_date = date.fromisoformat(published.get_attribute('datetime'))
+		post = next(post for post in posts if ROOT / post['slug'] / 'index.html' == path)
+		assert data['datePublished'] == publication_date.isoformat() == post['published'].isoformat()
+		assert data['dateModified'] == post.get('updated', post['published']).isoformat()
+		assert data['inLanguage'] == 'en'
+		assert data['articleSection'] == post['category']
 		assert published.text_content() == publication_date.strftime('Published %B %-d, %Y')
 		assert page.locator('.article-header .tag-list a').count() > 0
 
@@ -96,6 +101,14 @@ def main():
 		browser.close()
 	sitemap = ElementTree.parse(ROOT / 'sitemap.xml').getroot()
 	assert {url.find('{*}loc').text for url in sitemap} == expected_sitemap
+	for url in sitemap:
+		post = next((post for post in posts if url.find('{*}loc').text.endswith('/' + post['slug'] + '/')), None)
+		if post:
+			assert url.find('{*}changefreq').text == 'monthly'
+			assert url.find('{*}lastmod').text == post.get('updated', post['published']).isoformat()
+		else:
+			assert url.find('{*}lastmod') is None
+			assert url.find('{*}changefreq') is None
 	print('PASS: all pages, local links, metadata, share image dimensions, sitemap, sticky header, and mobile/desktop light/dark layouts')
 
 
