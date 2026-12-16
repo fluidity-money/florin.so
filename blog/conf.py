@@ -32,6 +32,7 @@ posts = [
 		'tags': ['defi', 'robinhood-chain'],
 		'reading_time': '4 min read',
 		'cover_style': 'chain',
+		'published': date(2026, 12, 16),
 	},
 	{
 		'slug': 'articles/borrowing-without-selling',
