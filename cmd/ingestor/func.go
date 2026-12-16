@@ -182,6 +182,9 @@ func IngestBlockRange(c *ethclient.Client, db *gorm.DB, from, requestedTo uint64
 	if err != nil {
 		log.Fatalf("failed to filter contract logs: %v", err)
 	}
+	if err := resolveLogTimestamps(context.Background(), c, logs); err != nil {
+		log.Fatalf("failed to resolve log timestamps: %v", err)
+	}
 	err = ingestLogs(db, logs, checkpoint, args)
 	if err != nil {
 		log.Fatalf("failed to ingest logs into db: %v", err)
