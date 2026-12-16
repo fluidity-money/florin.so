@@ -107,7 +107,13 @@ def main():
 			assert url.find('{*}changefreq').text == 'monthly'
 			assert url.find('{*}lastmod').text == post.get('updated', post['published']).isoformat()
 		else:
-			assert url.find('{*}lastmod') is None
+			path = urlsplit(url.find('{*}loc').text).path.strip('/')
+			archive_posts = [post for post in posts if post['visible'] and (not path or path.removeprefix('tags/') in post['tags'])]
+			expected_date = max((post.get('updated', post['published']) for post in archive_posts), default=None)
+			if expected_date is None:
+				assert url.find('{*}lastmod') is None
+			else:
+				assert url.find('{*}lastmod').text == expected_date.isoformat()
 			assert url.find('{*}changefreq').text == 'weekly'
 	print('PASS: all pages, local links, metadata, share image dimensions, sitemap, sticky header, and mobile/desktop light/dark layouts')
 
