@@ -108,7 +108,7 @@ def main():
 			assert url.find('{*}lastmod').text == post.get('updated', post['published']).isoformat()
 		else:
 			assert url.find('{*}lastmod') is None
-			assert url.find('{*}changefreq') is None
+			assert url.find('{*}changefreq').text == 'weekly'
 	print('PASS: all pages, local links, metadata, share image dimensions, sitemap, sticky header, and mobile/desktop light/dark layouts')
 
 
