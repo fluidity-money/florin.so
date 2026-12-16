@@ -2240,7 +2240,7 @@ function PositionDebtField({ model }: { model: PositionEditorModel }) {
 				</div>
 				{debtOver && <p className="swap__over">You can repay at most ${money(debtMax)}.</p>}
 				{debtMode === 'borrow' && borrowFee.isError && (
-					<p className="swap__over">Could not quote the onchain upfront fee. Try again before submitting.</p>
+					<p className="swap__over">Could not quote the onchain upfront fee. Refresh the page.</p>
 				)}
 			</section>
 		</>

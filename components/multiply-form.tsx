@@ -482,7 +482,7 @@ export function MultiplyForm({ initialMarkets }: { initialMarkets: FlorinMarkets
 			{oraclePrice.isError && <p className="warn">The SPY oracle is unavailable. Leverage is disabled.</p>}
 			{swapQuote.isError && <p className="warn">Could not quote the FUSD → SPY loop: {errorMessage(swapQuote.error)}</p>}
 			{chainState.isError && <p className="warn">Could not verify the Leverage deployment or wallet state.</p>}
-			{upfrontFee.isError && <p className="warn">Could not quote the upfront fee. Try again before submitting.</p>}
+			{upfrontFee.isError && <p className="warn">Could not quote the upfront fee. Refresh the page.</p>}
 			{error && <p className="warn" role="alert">{error}</p>}
 			{txHash && pending && (
 				<p className="swap__usd"><a href={`${robinhoodTestnet.blockExplorers.default.url}/tx/${txHash}`} target="_blank" rel="noreferrer">View pending transaction ↗</a></p>
