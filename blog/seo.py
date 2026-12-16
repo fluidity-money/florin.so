@@ -35,7 +35,7 @@ def page_metadata(app, pagename, templatename, context, doctree):
 	base = app.config.html_baseurl
 	if urlparse(base).scheme != 'https' or not urlparse(base).netloc:
 		raise ValueError('BLOG_BASE_URL must be an absolute HTTPS URL')
-	posts = app.config.html_context['posts']
+	posts = app.config.html_context['all_posts']
 	post = next((post for post in posts if post['slug'] == pagename), None)
 	canonical = base + ('' if pagename == 'index' else app.builder.get_target_uri(pagename))
 	context['active_tags'] = active_tags(app)
@@ -79,7 +79,7 @@ def finish(app, exception):
 		return
 	posts = app.config.html_context['posts']
 	generic = {'slug': 'index', 'title': 'Learn how DeFi works, and how to use it.', 'category': 'Florin Field Guide', 'cover': 'borrow', 'cover_seed': 0}
-	render_images(app, [*posts, generic])
+	render_images(app, [*app.config.html_context['all_posts'], generic])
 	pages = ['index', *[post['slug'] for post in posts], *[f'tags/{slug}' for slug in app.config.html_context['tags'] if any(slug in post['tags'] for post in posts)]]
 	base = app.config.html_baseurl
 	urls = [base + ('' if name == 'index' else app.builder.get_target_uri(name)) for name in pages]

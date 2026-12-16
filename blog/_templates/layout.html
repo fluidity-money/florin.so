@@ -5,7 +5,7 @@
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	{% if pagename == "search" %}<meta name="robots" content="noindex, follow">{% endif %}
 	<title>{{ title|striptags|e }} · Florin Field Guide</title>
-	{% set current = posts|selectattr('slug', 'equalto', pagename)|first %}
+	{% set current = all_posts|selectattr('slug', 'equalto', pagename)|first %}
 	<meta name="description" content="{{ page_description|e }}">
 	<link rel="canonical" href="{{ canonical_url|e }}">
 	<meta property="og:site_name" content="Florin Field Guide">
