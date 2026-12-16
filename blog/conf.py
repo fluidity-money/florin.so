@@ -27,6 +27,15 @@ html_permalinks = False
 # Shared card and article metadata. Article bodies remain ordinary reST files.
 posts = [
 	{
+		'slug': 'articles/how-can-i-get-stock-tokens-on-robinhood-chain',
+		'title': 'How can I get Stock Tokens on Robinhood Chain?',
+		'description': 'Learn how to get Stock Tokens on Robinhood Chain using various applications.',
+		'category': 'DeFi essentials',
+		'tags': ['defi'],
+		'reading_time': '3 min read',
+		'published': date(2026, 12, 16),
+	},
+	{
 		'slug': 'articles/whats-on-robinhood-chain',
 		'title': 'What is being built on Robinhood Chain?',
 		'description': 'How Robinhood Chain has grown since it went live, and the lending markets, exchanges and launchpads people are using on it.',
