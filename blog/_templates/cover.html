@@ -8,6 +8,13 @@
 			{% endfor %}
 			<path d="M340 240V278H450" stroke-width="2" stroke-dasharray="5 5" />
 			<circle cx="450" cy="278" r="18" fill="currentColor" fill-opacity=".2" stroke-width="2" />
+		{% elif post.cover == 'chain' %}
+			{# Apps linked to one shared chain: a hub with spokes and a ring of nodes. #}
+			<circle cx="350" cy="160" r="34" fill="currentColor" fill-opacity=".25" stroke-width="2" />
+			{% for x, y in [[455, 160], [424, 234], [350, 265], [276, 234], [245, 160], [276, 86], [350, 55], [424, 86]] %}
+			<path d="M350 160L{{ x }} {{ y }}" stroke-width="1" stroke-dasharray="4 5" />
+			<circle cx="{{ x }}" cy="{{ y }}" r="{{ 9 + loop.index0 % 3 * 4 }}" fill="currentColor" fill-opacity=".2" stroke-width="2" />
+			{% endfor %}
 		{% else %}
 			{# Separate income streams converge, rather than a promised growth chart. #}
 			{% for step in range(6) %}

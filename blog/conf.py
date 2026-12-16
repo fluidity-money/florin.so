@@ -24,6 +24,15 @@ html_permalinks = False
 # Shared card and article metadata. Article bodies remain ordinary reST files.
 posts = [
 	{
+		'slug': 'articles/whats-on-robinhood-chain',
+		'title': 'What is being built on Robinhood Chain?',
+		'description': 'How Robinhood Chain has grown since it went live, and the lending markets, exchanges and launchpads people are using on it.',
+		'category': 'Ecosystem',
+		'tags': ['defi', 'robinhood-chain'],
+		'reading_time': '4 min read',
+		'cover_style': 'chain',
+	},
+	{
 		'slug': 'articles/borrowing-without-selling',
 		'title': 'Borrowing without selling: a guide to collateral in DeFi',
 		'description': 'How borrowing against an asset works, how far prices can fall before you are liquidated, and why your interest rate matters.',
@@ -45,6 +54,7 @@ tags = {
 	'borrowing': {'title': 'Borrowing', 'description': 'How decentralized borrowing works, and what to consider before taking on debt.'},
 	'collateral': {'title': 'Collateral', 'description': 'Learn how collateral backs loans and why its value matters.'},
 	'yield': {'title': 'Yield', 'description': 'Follow the sources of DeFi returns, including fees, interest and token incentives.'},
+	'robinhood-chain': {'title': 'Robinhood Chain', 'description': 'What is happening on Robinhood Chain, and the projects being built on it.'},
 	'risk': {'title': 'Risk', 'description': 'Explore liquidation, changing rates and the risks behind DeFi strategies.'},
 }
 html_context = {'posts': posts, 'tags': tags}
