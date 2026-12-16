@@ -1,5 +1,5 @@
-How to get Stock Tokens on Robinhood (2026)
-===========================================
+How can I get Stock Tokens on Robinhood Chain?
+==============================================
 
 Stock Tokens are stocks that are tradeable as ERC20 tokens on Robinhood Chain. These stocks include:
 
