@@ -40,6 +40,8 @@ def build_sitemap(app, exception):
 			entry = ElementTree.SubElement(root, f'{{{namespace}}}url')
 			location = ElementTree.SubElement(entry, f'{{{namespace}}}loc')
 			location.text = urljoin(base, app.builder.get_target_uri(docname))
+			frequency = ElementTree.SubElement(entry, f'{{{namespace}}}changefreq')
+			frequency.text = 'weekly' if docname in {'index', 'faq'} or docname.startswith('faq/') else 'monthly'
 	output = Path(app.outdir)
 	# Preserve old published URLs without using them in navigation or the sitemap.
 	if app.builder.name == 'dirhtml':

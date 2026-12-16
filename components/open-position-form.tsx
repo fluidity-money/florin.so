@@ -782,7 +782,7 @@ export function OpenPositionForm({ initialMarkets, showNotes = true, collapsible
 				<p className="warn">{usdgSelected ? 'No USDG output meets the minimum FUSD debt, collateral limits and available exchange liquidity.' : 'No opening amount at cent precision meets the minimum debt and current collateral limits. Increase your collateral.'}</p>
 			)}
 			{insufficientSpy && <p className="warn">Your wallet does not have enough testnet SPY for the collateral.</p>}
-			{chainState.isError && <p className="warn">Could not read the Robinhood testnet contracts. Try again before submitting.</p>}
+			{chainState.isError && <p className="warn">Could not read the Robinhood testnet contracts. Refresh the page.</p>}
 			{error && (
 				<div className="swap__error" role="alert">
 					<p className="warn">{error.title}</p>
