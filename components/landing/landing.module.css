@@ -36,7 +36,8 @@
 	z-index: -1;
 	top: 0;
 	left: 0;
-	width: 100vw;
+	/* Follow the document width, excluding the vertical scrollbar. */
+	right: 0;
 	height: 100svh;
 	overflow: hidden;
 	pointer-events: none;
