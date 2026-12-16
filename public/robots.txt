@@ -1,2 +1,4 @@
 User-agent: *
 Allow: /
+
+Sitemap: https://florin.so/sitemap.xml

@@ -11,36 +11,10 @@ import { CookieConsent } from '../components/CookieConsent';
 import { themeVars } from '../lib/theme';
 import { THEME_INIT_SCRIPT } from '../lib/theme-init';
 
+// Canonical URLs and product copy belong to individual pages, not every route.
 export const metadata: Metadata = {
-  metadataBase: new URL('https://florin.so'),
-  title: 'Florin',
-  description: 'Borrow USD using SPY on Robinhood',
-  alternates: {
-    canonical: '/',
-  },
-  openGraph: {
-    type: 'website',
-    url: '/',
-    siteName: 'Florin',
-    title: 'Florin | Never sell a share.',
-    description: 'Deposit S&P 500 ETF (SPY) tokens on Robinhood, mint FUSD, and borrow dollars without giving up your position.',
-    images: [
-      {
-        url: '/og-image-v3.jpg',
-        width: 1200,
-        height: 630,
-        alt: 'Put your stocks to work on Florin.',
-      },
-    ],
-  },
-  twitter: {
-    card: 'summary_large_image',
-    site: '@florinprotocol',
-    creator: '@florinprotocol',
-    title: 'Florin | Never sell a share.',
-    description: 'Deposit S&P 500 ETF (SPY) tokens on Robinhood, mint FUSD, and borrow dollars without giving up your position.',
-    images: ['/og-image-v3.jpg'],
-  },
+	metadataBase: new URL('https://florin.so'),
+	title: 'Florin',
 };
 
 // Light defaults and fonts on <html>; CSS owns the adaptive semantic tokens.
