@@ -77,4 +77,4 @@ tags = {
 	'risk': {'title': 'Risk', 'description': 'Explore liquidation, changing rates and the risks behind DeFi strategies.'},
 }
 # Hidden posts stay accessible by URL but are omitted from listings and the sitemap.
-html_context = {'posts': [post for post in posts if post['visible']], 'tags': tags}
+html_context = {'all_posts': posts, 'posts': [post for post in posts if post['visible']], 'tags': tags}

@@ -20,7 +20,7 @@ def article_cover(document):
 
 
 def prepare_covers(app, env):
-	for post in app.config.html_context['posts']:
+	for post in app.config.html_context['all_posts']:
 		cover = article_cover(env.get_doctree(post['slug']))
 		# A post can pick its art instead of having it guessed from its words.
 		cover['cover'] = post.get('cover_style', cover['cover'])

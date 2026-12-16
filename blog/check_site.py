@@ -8,7 +8,10 @@ from xml.etree import ElementTree
 
 from playwright.sync_api import sync_playwright
 
+from conf import posts
+
 ROOT = Path(__file__).parent / '_build/html'
+HIDDEN_PATHS = {ROOT / post['slug'] / 'index.html' for post in posts if not post['visible']}
 
 
 def check_links(page, path):
@@ -19,6 +22,8 @@ def check_links(page, path):
 		assert not url.path.endswith('.html'), (path, link)
 		target = path.parent / unquote(url.path)
 		assert (target / 'index.html').is_file() if target.is_dir() else target.is_file(), (path, link)
+		resolved = (target / 'index.html' if target.is_dir() else target).resolve()
+		assert resolved not in HIDDEN_PATHS, (path, 'link to hidden article', link)
 
 
 def check_metadata(page, path):
@@ -68,12 +73,16 @@ def check_layout(page, path, width, mode):
 def main():
 	paths = [ROOT / 'index.html', *sorted((ROOT / 'articles').glob('*/index.html')), *sorted((ROOT / 'tags').glob('*/index.html'))]
 	assert len(paths) >= 3
+	assert HIDDEN_PATHS <= set(paths), 'Missing hidden article pages'
+	expected_sitemap = set()
 	with sync_playwright() as playwright:
 		browser = playwright.chromium.launch(executable_path=shutil.which('chromium'), args=['--no-sandbox', '--allow-file-access-from-files'])
 		page = browser.new_page()
 		for path in paths:
 			page.goto(path.resolve().as_uri())
 			check_metadata(page, path)
+			if path not in HIDDEN_PATHS:
+				expected_sitemap.add(page.locator('link[rel=canonical]').get_attribute('href'))
 			check_links(page, path)
 			for width in (320, 390, 768, 1440):
 				for mode in ('light', 'dark'):
@@ -85,7 +94,8 @@ def main():
 			page.goto(image.resolve().as_uri())
 			assert page.locator('img').evaluate('(img) => img.naturalWidth === 1200 && img.naturalHeight === 630')
 		browser.close()
-	assert len(ElementTree.parse(ROOT / 'sitemap.xml').getroot()) == len(paths)
+	sitemap = ElementTree.parse(ROOT / 'sitemap.xml').getroot()
+	assert {url.find('{*}loc').text for url in sitemap} == expected_sitemap
 	print('PASS: all pages, local links, metadata, share image dimensions, sitemap, sticky header, and mobile/desktop light/dark layouts')
 
 
