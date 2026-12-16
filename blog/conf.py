@@ -14,6 +14,8 @@ extensions = ['covers', 'seo']
 html_baseurl = os.environ.get('BLOG_BASE_URL', 'https://blog.florin.so/').rstrip('/') + '/'
 templates_path = ['_templates']
 exclude_patterns = ['_build', '_includes', 'README.rst', 'Thumbs.db', '.DS_Store']
+# Articles may exist before they are added to the published navigation.
+suppress_warnings = ['toc.not_included']
 html_theme = 'basic'
 html_static_path = ['_static']
 html_title = 'Florin Field Guide'
