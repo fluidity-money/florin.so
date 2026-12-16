@@ -52,6 +52,12 @@ def page_metadata(app, pagename, templatename, context, doctree):
 		'publisher': {'@type': 'Organization', 'name': 'Florin', 'url': 'https://florin.so'},
 	}
 	if post:
+		schema.update(
+			datePublished=post['published'].isoformat(),
+			dateModified=post.get('updated', post['published']).isoformat(),
+			inLanguage='en',
+			articleSection=post['category'],
+		)
 		schema.update(author={'@type': 'Organization', 'name': 'Florin', 'url': 'https://florin.so'}, mainEntityOfPage=canonical, keywords=[app.config.html_context['tags'][tag]['title'] for tag in post['tags']])
 	context['structured_data'] = json.dumps(schema).replace('<', r'\u003c')
 
@@ -72,6 +78,18 @@ def render_images(app, posts):
 			page.evaluate('document.fonts.ready')
 			page.locator('.cover').screenshot(path=str(destination / (Path(post['slug']).name + '.png')))
 		browser.close()
+
+
+def sitemap_entry(name, url, posts):
+	"""Use editorial dates, never build times, for article freshness."""
+	post = next((post for post in posts if post['slug'] == name), None)
+	metadata = ''
+	if post:
+		modified = post.get('updated', post['published'])
+		if modified < post['published']:
+			raise ValueError(f'Updated date precedes publication: {name}')
+		metadata = '<lastmod>' + modified.isoformat() + '</lastmod><changefreq>monthly</changefreq>'
+	return '<url><loc>' + escape(url) + '</loc>' + metadata + '</url>'
 
 
 def finish(app, exception):
@@ -95,7 +113,7 @@ def finish(app, exception):
 				'<link rel="canonical" href="' + target + '"><title>Page moved</title>'
 				'</head><body><a href="' + target + '">Continue to page</a></body></html>'
 			)
-	Path(app.outdir, 'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + ''.join('<url><loc>' + escape(url) + '</loc></url>' for url in urls) + '</urlset>')
+	Path(app.outdir, 'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + ''.join(sitemap_entry(name, url, posts) for name, url in zip(pages, urls)) + '</urlset>')
 	Path(app.outdir, 'robots.txt').write_text('User-agent: *\nAllow: /\nSitemap: ' + base + 'sitemap.xml\n')
 
 
