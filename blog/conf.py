@@ -1,5 +1,6 @@
 """Standalone editorial blog; deliberately separate from the developer docs."""
 
+from datetime import date
 import os
 import sys
 from pathlib import Path
@@ -39,6 +40,7 @@ posts = [
 		'category': 'Borrowing',
 		'tags': ['defi', 'borrowing', 'collateral', 'risk'],
 		'reading_time': '3 min read',
+		'published': date(2026, 12, 15),
 	},
 	{
 		'slug': 'articles/where-defi-yield-comes-from',
@@ -47,6 +49,7 @@ posts = [
 		'category': 'DeFi essentials',
 		'tags': ['defi', 'yield', 'risk'],
 		'reading_time': '3 min read',
+		'published': date(2026, 12, 15),
 	},
 ]
 tags = {

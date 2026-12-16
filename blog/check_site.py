@@ -1,4 +1,5 @@
 """Check a built blog: uv run --with-requirements blog/requirements.txt python blog/check_site.py."""
+from datetime import date
 import json
 from pathlib import Path
 import shutil
@@ -35,6 +36,10 @@ def check_metadata(page, path):
 	if path.parent.parent.name == 'articles':
 		assert page.locator('.article-header .cover h1').count() == 1
 		assert data['@type'] == 'BlogPosting'
+		published = page.locator('.article-header time')
+		assert published.count() == 1 and published.is_visible()
+		publication_date = date.fromisoformat(published.get_attribute('datetime'))
+		assert published.text_content() == publication_date.strftime('Published %B %-d, %Y')
 		assert page.locator('.article-header .tag-list a').count() > 0
 
 

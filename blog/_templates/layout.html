@@ -67,7 +67,7 @@
 				{% set post = current %}{% set hero = true %}{% include 'cover.html' %}
 				{% include 'tags.html' %}
 				<p class="dek">{{ current.description }}</p>
-				<div class="post-meta"><span class="author-mark" aria-hidden="true"><span class="brand-mark"></span></span><span>Florin</span><span aria-hidden="true">·</span><span>{{ current.reading_time }}</span></div>
+				<div class="post-meta"><span class="author-mark" aria-hidden="true"><span class="brand-mark"></span></span><span>Florin</span><span aria-hidden="true">·</span><span>{{ current.reading_time }}</span><span aria-hidden="true">·</span><time datetime="{{ current.published.isoformat() }}">Published {{ current.published.strftime("%B %-d, %Y") }}</time></div>
 			</header>
 			<div class="article-body">{{ body }}</div>
 			<aside class="related" aria-label="Read next">
