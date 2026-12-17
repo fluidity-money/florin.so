@@ -1,14 +1,14 @@
 [Unit]
-Description=Florin Graph
-Requires=florin-graph.socket
-After=network-online.target florin-graph.socket
+Description=Florin Graph for %i
+Requires=florin-graph@%i.socket
+After=network-online.target florin-graph@%i.socket
 Wants=network-online.target
 
 [Service]
 Type=simple
 User=florin
 Group=fluidity_apps
-EnvironmentFile=/etc/fluidity-apps/robinhood-testnet.conf
+EnvironmentFile=/etc/fluidity-apps/%i.conf
 ExecStart=/usr/local/bin/florin-graph
 Restart=on-failure
 RestartSec=3s

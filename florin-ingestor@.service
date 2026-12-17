@@ -1,11 +1,11 @@
 [Unit]
-Description=Florin Ingestor
+Description=Florin Ingestor for %i
 
 [Service]
 Type=simple
 User=florin
 Group=fluidity_apps
-EnvironmentFile=/etc/fluidity-apps/robinhood-testnet.conf
+EnvironmentFile=/etc/fluidity-apps/%i.conf
 ExecStart=/usr/local/bin/florin-ingestor
 Restart=on-failure
 RestartSec=3s

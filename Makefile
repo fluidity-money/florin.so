@@ -13,9 +13,9 @@ build: cli
 CLIS := florin-ingestor florin-graph florin-interest
 
 UNITS := \
-	florin-graph.service \
-	florin-graph.socket \
-	florin-ingestor.service \
+	florin-graph@.service \
+	florin-graph@.socket \
+	florin-ingestor@.service \
 	florin-interest@.service \
 	florin-interest@.timer
 
@@ -31,9 +31,8 @@ florin-graph: ${FILES_GO}
 	@go build -o florin-graph ./cmd/graphql
 
 install: cli
-	@mkdir -p ${DESTDIR}${PREFIX}/bin
+	@mkdir -p ${DESTDIR}${PREFIX}/bin ${DESTDIR}${SYSTEMD_DIR}
 	@install -m755 ${CLIS} ${DESTDIR}${PREFIX}/bin/
-	@chmod +x ${DESTDIR}${PREFIX}/bin/${CLIS}
 	@install -m644 ${UNITS} ${DESTDIR}${SYSTEMD_DIR}/
 
 clean:
