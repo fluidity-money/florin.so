@@ -57,7 +57,7 @@ import {
 	MIN_DEBT,
 } from '../lib/borrow-contract';
 
-import { OPENING_MAX_AGE_MS, readOpeningState, quoteOpeningFromState, quoteOpening, requireOpeningQuote, reviewOpeningRefresh, validateOpeningAmount, formatOpeningMax } from '../lib/opening-capacity';
+import { OPENING_MAX_AGE_MS, readOpeningState, quoteOpeningFromState, quoteOpening, requireOpeningQuote, reviewOpeningRefresh, validateOpeningAmount } from '../lib/opening-capacity';
 import { USDG_ZAPPER, readUsdgOpeningState, quoteUsdgOpening, parseUsdgAmount, usdgPrincipal, validateUsdgSwap, type BorrowState } from '../lib/usdg-borrow';
 
 import { robinhoodPublicClient as publicClient } from '../lib/robinhood-client';
@@ -216,10 +216,12 @@ export function OpenPositionForm({ initialMarkets, showNotes = true, collapsible
 	const [txHash, setTxHash] = useState<Hash | null>(null);
 	const [minted, setMinted] = useState(false);
 	const [openedPosition, setOpenedPosition] = useState<FlorinPosition | null>(null);
+	const maxLoanRequest = useRef<{ account: Address | null; loanToken: LoanToken; collateralWei: bigint; rateWei: bigint } | null>(null);
 	const formStarted = useRef(false);
 	const interestRateInput = useRef<HTMLInputElement>(null);
 
 	function markFormStarted(firstField: 'collateral' | 'borrow_amount' | 'interest_rate') {
+		maxLoanRequest.current = null;
 		setEngaged(true);
 		if (formStarted.current) return;
 		formStarted.current = true;
@@ -239,6 +241,7 @@ export function OpenPositionForm({ initialMarkets, showNotes = true, collapsible
 		function prefill(event: Event) {
 			const { fusd } = (event as CustomEvent<BorrowPrefill>).detail;
 			if (stage !== 'idle') return;
+			maxLoanRequest.current = null;
 			setLoanToken('FUSD');
 			setDebtStr(fusd);
 		}
@@ -275,7 +278,23 @@ export function OpenPositionForm({ initialMarkets, showNotes = true, collapsible
 		},
 	});
 
-	const { priceReady, chainReady, feeReady, spyPrice, spy, borrow, fee, collateralUsd, collateralRatio, ltv, maxBorrowWei, formatLoanMax, minimumRatio, liquidationPrice, annualInterest, redemptionRisk, active, liquidationLevel, debtSuggestions, pending } = calculateBorrowPreview();
+	const { priceReady, chainReady, feeReady, spyPrice, spy, borrow, fee, collateralUsd, collateralRatio, ltv, maxBorrowWei, minimumRatio, liquidationPrice, annualInterest, redemptionRisk, active, liquidationLevel, debtSuggestions, pending } = calculateBorrowPreview();
+
+	// Apply once, only after the quote for the Max collateral has arrived.
+	useEffect(() => {
+		const request = maxLoanRequest.current;
+		if (!request) return;
+		if (request.account !== account || !wallet.connected || request.loanToken !== loanToken || request.collateralWei !== collateralWei || request.rateWei !== rateWei || pending) {
+			maxLoanRequest.current = null;
+			return;
+		}
+		if (!quoteReady) return;
+		maxLoanRequest.current = null;
+		const decimals = usdgSelected ? swap!.decimals : 18;
+		const amount = Math.floor(Number(formatUnits(maxBorrowWei, decimals)) * DEBT_SUGGESTIONS[1]);
+		const principal = usdgSelected ? usdgPrincipal(parseUnits(String(amount), decimals), swap!) : parseUnits(String(amount), 18);
+		if (principal >= MIN_DEBT) setDebtStr(String(amount));
+	}, [account, wallet.connected, loanToken, collateralWei, rateWei, pending, quoteReady, maxBorrowWei, usdgSelected, swap]);
 
 	function calculateBorrowPreview() {
 		const priceReady = stateReady;
@@ -290,7 +309,6 @@ export function OpenPositionForm({ initialMarkets, showNotes = true, collapsible
 		const collateralRatio = totalDebt > 0 ? collateralUsd / totalDebt : 0;
 		const ltv = collateralUsd > 0 ? totalDebt / collateralUsd : 0;
 		const maxBorrowWei = (usdgSelected ? quote?.maxUsdg : quote?.maxPrincipal) ?? 0n;
-		const formatLoanMax = (amount: bigint) => usdgSelected && swap ? formatUnits(amount, swap.decimals) : formatOpeningMax(amount);
 		const minimumRatio = quote ? Number(formatUnits(quote.mcr, 18)) : MIN_COLLATERAL_RATIO;
 		const liquidationPrice = spy > 0 && totalDebt > 0 ? minimumRatio * totalDebt / spy : 0;
 		const annualInterest = totalDebt * rate;
@@ -309,11 +327,12 @@ export function OpenPositionForm({ initialMarkets, showNotes = true, collapsible
 				.map((amount) => ({ amount, risk: liquidationRisk(amount / collateralUsd, maxLtv) }))
 			: [];
 		const pending = stage !== 'idle';
-		return { priceReady, chainReady, feeReady, spyPrice, spy, borrow, fee, totalDebt, collateralUsd, collateralRatio, ltv, maxBorrowWei, formatLoanMax, minimumRatio, liquidationPrice, annualInterest, redemptionRisk, active, liquidationLevel, debtSuggestions, pending };
+		return { priceReady, chainReady, feeReady, spyPrice, spy, borrow, fee, totalDebt, collateralUsd, collateralRatio, ltv, maxBorrowWei, minimumRatio, liquidationPrice, annualInterest, redemptionRisk, active, liquidationLevel, debtSuggestions, pending };
 	}
 
 	function selectLoanToken(symbol: LoanToken) {
 		if (pending) return;
+		maxLoanRequest.current = null;
 		setLoanTokenIntro(false);
 		if (symbol !== loanToken) captureEvent('loan_token_selected', { context: 'open_position', asset: symbol });
 		setLoanToken(symbol);
@@ -609,9 +628,9 @@ export function OpenPositionForm({ initialMarkets, showNotes = true, collapsible
 							if (pending || !wallet.connected || !chainState.data || chainState.isError || chainState.data.balance <= 0n) return;
 							markFormStarted('collateral');
 							captureEvent('max_amount_selected', { context: 'open_position', asset: 'SPY' });
-							// Collateral only. The loan stays the user's choice, typed or
-							// picked from the risk-coloured suggestions.
+							maxLoanRequest.current = { account, loanToken, collateralWei: chainState.data.balance, rateWei };
 							setSpyStr(formatUnits(chainState.data.balance, 18));
+							setDebtStr('');
 						}}
 					>
 						Max
@@ -647,22 +666,6 @@ export function OpenPositionForm({ initialMarkets, showNotes = true, collapsible
 							markFormStarted('borrow_amount');
 							setDebtStr(event.target.value.replaceAll(',', ''));
 						}} aria-label={`${loanToken} to borrow`} />
-					<button
-						type="button"
-						className="swap__max"
-						disabled={pending || !quoteReady || maxBorrowWei <= 0n}
-						onClick={() => {
-							captureEvent('max_amount_selected', { context: 'open_position', asset: loanToken });
-							try {
-								requireOpeningQuote(openingState);
-								const current = requireOpeningQuote(openingQuote);
-								if (pending || !quoteReady) return;
-								setDebtStr(formatLoanMax(usdgSelected ? current.maxUsdg : current.maxPrincipal));
-							} catch (cause) { reportError(cause, 'preparing'); }
-						}}
-					>
-						Max
-					</button>
 					<TokenSelect
 						options={LOAN_TOKENS}
 						value={loanToken}

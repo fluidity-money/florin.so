@@ -78,9 +78,9 @@ test('both controls share selection; even reselecting FUSD cancels intro without
 	for (const pending of [false, true]) {
 		for (const symbol of ['FUSD', 'USDG']) {
 			const state = { intro: true, token: 'FUSD', events: [] };
-			new Function('symbol', 'pending', 'loanToken', 'setLoanTokenIntro', 'setLoanToken', 'captureEvent', body)(
+			new Function('symbol', 'pending', 'loanToken', 'setLoanTokenIntro', 'setLoanToken', 'captureEvent', 'maxLoanRequest', body)(
 				symbol, pending, state.token, (value) => { state.intro = value; },
-				(value) => { state.token = value; }, (...args) => state.events.push(args),
+				(value) => { state.token = value; }, (...args) => state.events.push(args), { current: null },
 			);
 			assert.equal(state.intro, pending);
 			assert.equal(state.token, pending ? 'FUSD' : symbol);
