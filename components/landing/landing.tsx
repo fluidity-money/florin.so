@@ -165,7 +165,7 @@ export function Landing({ markets, initialSpyPrice }: { markets: FlorinMarkets; 
 			<section className={`${s.split} ${s.splitTop}`} aria-labelledby="landing-faq">
 				<div className={s.about}>
 					<h2 className={s.h2} id="landing-faq">FAQs.</h2>
-					<a className={s.textLink} href="https://docs.florin.so/faq.html" target="_blank" rel="noopener noreferrer" onClick={() => captureEvent('docs_link_clicked', { source: 'landing_faq' })}>
+					<a className={s.textLink} href="https://docs.florin.so/faq/" target="_blank" rel="noopener noreferrer" onClick={() => captureEvent('docs_link_clicked', { source: 'landing_faq' })}>
 						More in the docs ↗
 					</a>
 				</div>
