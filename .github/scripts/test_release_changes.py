@@ -36,6 +36,13 @@ class ClassificationTests(unittest.TestCase):
 			with self.subTest(path=path):
 				self.assertEqual(classify([path]), {**UNCHANGED, 'go': True, 'web': True})
 
+	def test_backend_instance_units_and_webhook(self):
+		for path in ['florin-graph@.service', 'florin-graph@.socket',
+			'florin-ingestor@.service', 'florin-interest@.service',
+			'florin-interest@.timer', '.github/workflows/release-webhook.yml']:
+			with self.subTest(path=path):
+				self.assertEqual(classify([path]), {**UNCHANGED, 'go': True})
+
 	def test_detector_and_its_tests_invalidate_all_scopes(self):
 		for path in ['.github/scripts/release_changes.py',
 			'.github/scripts/test_release_changes.py', '.github/workflows/release-changes.yml']:
