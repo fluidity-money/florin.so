@@ -22,28 +22,13 @@ test('mint page shows liquidation price for the proposed position', () => {
   assert.match(open, /Liquidation price/);
 });
 
-test('borrow Max uses the selected token capacity and requires fresh state and quote', () => {
+test('borrowing Loan has no Max button while collateral retains Max', () => {
 	const open = read('components/open-position-form.tsx');
-	const body = open.match(/captureEvent\('max_amount_selected', \{ context: 'open_position', asset: loanToken \}\);([\s\S]*?)\n\s*\}\}/)[1];
-	const run = new Function('usdgSelected', 'pending', 'quoteReady', 'openingState', 'openingQuote', 'requireOpeningQuote', 'formatLoanMax', 'setDebtStr', 'reportError', body);
-	for (const usdg of [false, true]) {
-		for (const scenario of ['ready', 'pending', 'unready', 'state-error', 'quote-error']) {
-			const state = { invalid: scenario === 'state-error' };
-			const quote = { invalid: scenario === 'quote-error', maxPrincipal: 123n, maxUsdg: 456n };
-			const reads = [], values = [], errors = [];
-			run(usdg, scenario === 'pending', scenario !== 'unready', state, quote, value => {
-				reads.push(value);
-				if (value.invalid) throw new Error('stale quote');
-				return value;
-			}, value => value.toString(), value => values.push(value), error => errors.push(error));
-			assert.deepEqual(values, scenario === 'ready' ? [usdg ? '456' : '123'] : []);
-			assert.deepEqual(reads, scenario === 'state-error' ? [state] : [state, quote]);
-			assert.equal(errors.length, scenario.endsWith('-error') ? 1 : 0);
-		}
-	}
-	assert.match(open, /disabled=\{pending \|\| !quoteReady \|\| maxBorrowWei <= 0n\}/);
-	assert.match(open, /usdgSelected && swap \? formatUnits\(amount, swap.decimals\) : formatOpeningMax\(amount\)/);
-	assert.match(open, />\s*Max\s*</);
+	const loan = open.slice(open.indexOf('function renderBorrowLoan()'), open.indexOf('function renderBorrowLoan()') + open.slice(open.indexOf('function renderBorrowLoan()')).indexOf('<TokenSelect'));
+	assert.match(loan, /swap__amount/);
+	assert.doesNotMatch(loan, /swap__max/);
+	assert.equal((open.match(/className="swap__max"/g) || []).length, 1);
+	assert.doesNotMatch(open, /formatLoanMax/);
 });
 
 test('mint page uses the live market average without inventing queue depth', () => {
