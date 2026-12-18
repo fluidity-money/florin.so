@@ -552,8 +552,6 @@ div.body:has(.graph-example) { max-width: none; }
 	.graph-example__console {
 		grid-column: 2;
 		grid-row: 1 / span 2;
-		position: sticky;
-		top: 24px;
 		max-height: calc(100vh - 48px);
 		overflow: auto;
 	}
