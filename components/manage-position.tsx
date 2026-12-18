@@ -1,4 +1,6 @@
 'use client';
+
+import { ErrorSupport } from './error-support';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import {
@@ -1841,6 +1843,7 @@ function PositionTransactionStatus({ model }: { model: PositionEditorModel }) {
 						<summary>Technical details</summary>
 						<code>{txError.technicalDetails}</code>
 					</details>
+					<ErrorSupport />
 				</div>
 			)}
 			{txComplete && <p className="swap__usd">Transaction confirmed. Position data is refreshing…</p>}

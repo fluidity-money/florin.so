@@ -1,4 +1,6 @@
 'use client';
+
+import { ErrorSupport } from './error-support';
 import { useEffect, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
@@ -806,12 +808,12 @@ export function OpenPositionForm({ initialMarkets, showNotes = true, collapsible
 		return (<>
 			{protocolError && active && <p className="warn">{protocolError}</p>}
 			{usdgSelected && amountError && !active && <p className="warn">{amountError}</p>}
-			{usdgSelected && (openingState.error || openingQuote.error) && <p className="warn" role="alert">{(openingState.error || openingQuote.error)?.message}</p>}
+			{usdgSelected && (openingState.error || openingQuote.error) && <p className="warn" role="alert">{(openingState.error || openingQuote.error)?.message}<ErrorSupport /></p>}
 			{quoteReady && collateralWei > 0n && maxBorrowWei === 0n && (
 				<p className="warn">{usdgSelected ? 'No USDG output meets the minimum FUSD debt, collateral limits and available exchange liquidity.' : 'No opening amount at cent precision meets the minimum debt and current collateral limits. Increase your collateral.'}</p>
 			)}
 			{insufficientSpy && <p className="warn">Your wallet does not have enough testnet SPY for the collateral.</p>}
-			{chainState.isError && <p className="warn">Could not read the Robinhood testnet contracts. Refresh the page.</p>}
+			{chainState.isError && <p className="warn">Could not read the Robinhood testnet contracts. Refresh the page.<ErrorSupport /></p>}
 			{error && (
 				<div className="swap__error" role="alert">
 					<p className="warn">{error.title}</p>
@@ -820,6 +822,7 @@ export function OpenPositionForm({ initialMarkets, showNotes = true, collapsible
 						<summary>Technical details</summary>
 						<code>{error.technicalDetails}</code>
 					</details>
+					<ErrorSupport />
 				</div>
 			)}
 			{txHash && (pending || error) && (

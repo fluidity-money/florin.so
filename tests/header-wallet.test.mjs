@@ -20,6 +20,7 @@ function setup(wallet) {
 		'../lib/use-hydrated': { useHydrated: () => true },
 		'./wallet/wallet': { useWallet: () => wallet },
 		'./ui': { Button: 'button' },
+		'./error-support': { ErrorSupport: 'error-support' },
 		'../lib/analytics': { captureEvent() {} },
 	};
 	new Function('require', 'exports', outputText)(id => mocks[id] ?? require(id), exports);

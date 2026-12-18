@@ -1,5 +1,7 @@
 'use client';
 
+import { ErrorSupport } from './error-support';
+
 import { captureEvent } from '../lib/analytics';
 
 import { useMemo, useState } from 'react';
@@ -479,11 +481,11 @@ export function MultiplyForm({ initialMarkets }: { initialMarkets: FlorinMarkets
 			{belowMinimumDebt && <p className="warn">The loop must borrow at least 1,000 FUSD.</p>}
 			{insufficientSpy && <p className="warn">Your wallet does not have enough SPY for this deposit.</p>}
 			{insufficientEth && <p className="warn">You need 0.001 ETH plus network fees for liquidator compensation.</p>}
-			{oraclePrice.isError && <p className="warn">The SPY oracle is unavailable. Leverage is disabled.</p>}
-			{swapQuote.isError && <p className="warn">Could not quote the FUSD → SPY loop: {errorMessage(swapQuote.error)}</p>}
-			{chainState.isError && <p className="warn">Could not verify the Leverage deployment or wallet state.</p>}
-			{upfrontFee.isError && <p className="warn">Could not quote the upfront fee. Refresh the page.</p>}
-			{error && <p className="warn" role="alert">{error}</p>}
+			{oraclePrice.isError && <p className="warn">The SPY oracle is unavailable. Leverage is disabled.<ErrorSupport /></p>}
+			{swapQuote.isError && <p className="warn">Could not quote the FUSD → SPY loop: {errorMessage(swapQuote.error)}<ErrorSupport /></p>}
+			{chainState.isError && <p className="warn">Could not verify the Leverage deployment or wallet state.<ErrorSupport /></p>}
+			{upfrontFee.isError && <p className="warn">Could not quote the upfront fee. Refresh the page.<ErrorSupport /></p>}
+			{error && <p className="warn" role="alert">{error}<ErrorSupport /></p>}
 			{txHash && pending && (
 				<p className="swap__usd"><a href={`${robinhoodTestnet.blockExplorers.default.url}/tx/${txHash}`} target="_blank" rel="noreferrer">View pending transaction ↗</a></p>
 			)}
