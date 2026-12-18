@@ -384,6 +384,8 @@ figcaption, div.figure p.caption { font-size: 0.85em; color: var(--muted); }
 img { max-width: 100%; height: auto; }
 hr { border: 0; border-top: 1px solid var(--rule); }
 div.footer { width: auto; max-width: 1040px; margin: 24px auto 48px; padding: 0 0 0 288px; color: var(--muted); font-size: 13px; text-align: left; }
+div.footer.footer-disclaimer { margin-bottom: 0; }
+div.footer.footer-disclaimer + div.footer { margin-top: 0; }
 @media (max-width: 940px) {
 	div.document { margin-top: 36px; padding: 0 24px; }
 	div.documentwrapper { float: none; }

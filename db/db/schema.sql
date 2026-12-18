@@ -1,4 +1,4 @@
-\restrict MjZB0bfhmwkY5KNsEliryliHS5T0gSLVpDb1JnkSKzaEitH5AydvcHWR6Leyjmf
+\restrict pQZoXZ1t5gafhiSpciYCJh8oYOyVYJQ5Iogr0BsaA31FROdNu2X34saVp5bJ3kG
 
 -- Dumped from database version 16.15 (Ubuntu 16.15-1.pgdg22.04+2)
 -- Dumped by pg_dump version 17.11 (Debian 17.11-0+deb13u1)
@@ -290,6 +290,23 @@ CREATE FUNCTION public.florin_support_transactions_details_1(p_address text, p_e
 		ON e.transaction_hash = m.transaction_hash AND e.block_hash = m.block_hash
 	GROUP BY m.transaction_hash, m.block_hash, m.block_number
 	ORDER BY m.block_number DESC, m.transaction_hash, m.block_hash;
+$$;
+
+
+--
+-- Name: liquidator_bot_liquidate_1(public.hugeint[], public.hash); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.liquidator_bot_liquidate_1(p_trove_ids public.hugeint[], p_transaction_hash public.hash) RETURNS void
+    LANGUAGE sql
+    AS $$
+	INSERT INTO liquidator_bot_liquidation_1 (
+		trove_id,
+		transaction_hash
+	)
+	SELECT trove_id, p_transaction_hash
+	FROM unnest(p_trove_ids) AS ids(trove_id)
+	ON CONFLICT (transaction_hash, trove_id) DO NOTHING;
 $$;
 
 
@@ -3621,8 +3638,9 @@ CREATE VIEW public.liquidations_current_positions_1 AS
  SELECT trove_id AS id,
     coll AS collateral,
     debt,
-    annual_interest_rate AS interest_rate
-   FROM public.florin_outstanding_positions_1;
+    annual_interest_rate AS interest_rate,
+    block_timestamp
+   FROM public.florin_outstanding_positions_2;
 
 
 --
@@ -3632,6 +3650,73 @@ CREATE VIEW public.liquidations_current_positions_1 AS
 CREATE TABLE public.liquidations_migrations (
     version character varying(255) NOT NULL
 );
+
+
+--
+-- Name: liquidator_bot_liquidation_1; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.liquidator_bot_liquidation_1 (
+    id integer NOT NULL,
+    created_by timestamp without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    trove_id public.hugeint NOT NULL,
+    transaction_hash public.hash NOT NULL
+);
+
+
+--
+-- Name: liquidator_bot_liquidation_1_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.liquidator_bot_liquidation_1_id_seq
+    AS integer
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: liquidator_bot_liquidation_1_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.liquidator_bot_liquidation_1_id_seq OWNED BY public.liquidator_bot_liquidation_1.id;
+
+
+--
+-- Name: liquidator_position_update_log_1; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.liquidator_position_update_log_1 (
+    id integer NOT NULL,
+    created_by timestamp without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    trove_id public.hugeint NOT NULL,
+    batch_id public.hugeint,
+    col double precision NOT NULL,
+    debt double precision NOT NULL,
+    interest double precision NOT NULL
+);
+
+
+--
+-- Name: liquidator_position_update_log_1_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.liquidator_position_update_log_1_id_seq
+    AS integer
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: liquidator_position_update_log_1_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.liquidator_position_update_log_1_id_seq OWNED BY public.liquidator_position_update_log_1.id;
 
 
 --
@@ -5099,6 +5184,43 @@ ALTER SEQUENCE public.liquity_events_hint_helpers_address_changed_testnet_v1_id_
 
 
 --
+-- Name: liquity_events_holiday_word_updated; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.liquity_events_holiday_word_updated (
+    id integer NOT NULL,
+    created_by timestamp without time zone DEFAULT CURRENT_TIMESTAMP,
+    block_hash public.hash NOT NULL,
+    transaction_hash public.hash NOT NULL,
+    block_number integer NOT NULL,
+    block_timestamp timestamp without time zone NOT NULL,
+    emitter_addr public.address NOT NULL,
+    key public.hugeint NOT NULL,
+    new_value public.hugeint NOT NULL
+);
+
+
+--
+-- Name: liquity_events_holiday_word_updated_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.liquity_events_holiday_word_updated_id_seq
+    AS integer
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: liquity_events_holiday_word_updated_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.liquity_events_holiday_word_updated_id_seq OWNED BY public.liquity_events_holiday_word_updated.id;
+
+
+--
 -- Name: liquity_events_interest_router_address_changed_id_seq; Type: SEQUENCE; Schema: public; Owner: -
 --
 
@@ -6275,6 +6397,42 @@ CREATE SEQUENCE public.liquity_events_stability_pool_coll_balance_updated_testn_
 --
 
 ALTER SEQUENCE public.liquity_events_stability_pool_coll_balance_updated_testn_id_seq OWNED BY public.liquity_events_stability_pool_coll_balance_updated_testnet_v1.id;
+
+
+--
+-- Name: liquity_events_stock_market_word_updated; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.liquity_events_stock_market_word_updated (
+    id integer NOT NULL,
+    created_by timestamp without time zone DEFAULT CURRENT_TIMESTAMP,
+    block_hash public.hash NOT NULL,
+    transaction_hash public.hash NOT NULL,
+    block_number integer NOT NULL,
+    block_timestamp timestamp without time zone NOT NULL,
+    emitter_addr public.address NOT NULL,
+    word public.hugeint NOT NULL
+);
+
+
+--
+-- Name: liquity_events_stock_market_word_updated_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.liquity_events_stock_market_word_updated_id_seq
+    AS integer
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: liquity_events_stock_market_word_updated_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.liquity_events_stock_market_word_updated_id_seq OWNED BY public.liquity_events_stock_market_word_updated.id;
 
 
 --
@@ -7556,6 +7714,20 @@ ALTER TABLE ONLY public.florin_questions_and_answers_question_1 ALTER COLUMN id 
 
 
 --
+-- Name: liquidator_bot_liquidation_1 id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.liquidator_bot_liquidation_1 ALTER COLUMN id SET DEFAULT nextval('public.liquidator_bot_liquidation_1_id_seq'::regclass);
+
+
+--
+-- Name: liquidator_position_update_log_1 id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.liquidator_position_update_log_1 ALTER COLUMN id SET DEFAULT nextval('public.liquidator_position_update_log_1_id_seq'::regclass);
+
+
+--
 -- Name: liquity_events_active_pool_address_added id; Type: DEFAULT; Schema: public; Owner: -
 --
 
@@ -7920,6 +8092,13 @@ ALTER TABLE ONLY public.liquity_events_hint_helpers_address_changed_testnet_v1 A
 
 
 --
+-- Name: liquity_events_holiday_word_updated id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.liquity_events_holiday_word_updated ALTER COLUMN id SET DEFAULT nextval('public.liquity_events_holiday_word_updated_id_seq'::regclass);
+
+
+--
 -- Name: liquity_events_interest_router_address_changed id; Type: DEFAULT; Schema: public; Owner: -
 --
 
@@ -8218,6 +8397,13 @@ ALTER TABLE ONLY public.liquity_events_stability_pool_coll_balance_updated ALTER
 --
 
 ALTER TABLE ONLY public.liquity_events_stability_pool_coll_balance_updated_testnet_v1 ALTER COLUMN id SET DEFAULT nextval('public.liquity_events_stability_pool_coll_balance_updated_testn_id_seq'::regclass);
+
+
+--
+-- Name: liquity_events_stock_market_word_updated id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.liquity_events_stock_market_word_updated ALTER COLUMN id SET DEFAULT nextval('public.liquity_events_stock_market_word_updated_id_seq'::regclass);
 
 
 --
@@ -8737,6 +8923,22 @@ ALTER TABLE ONLY public.liquidations_migrations
 
 
 --
+-- Name: liquidator_bot_liquidation_1 liquidator_bot_liquidation_1_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.liquidator_bot_liquidation_1
+    ADD CONSTRAINT liquidator_bot_liquidation_1_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: liquidator_position_update_log_1 liquidator_position_update_log_1_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.liquidator_position_update_log_1
+    ADD CONSTRAINT liquidator_position_update_log_1_pkey PRIMARY KEY (id);
+
+
+--
 -- Name: liquity_events_active_pool_address_added liquity_events_active_pool_address_added_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -9153,6 +9355,14 @@ ALTER TABLE ONLY public.liquity_events_hint_helpers_address_changed_testnet_v1
 
 
 --
+-- Name: liquity_events_holiday_word_updated liquity_events_holiday_word_updated_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.liquity_events_holiday_word_updated
+    ADD CONSTRAINT liquity_events_holiday_word_updated_pkey PRIMARY KEY (id);
+
+
+--
 -- Name: liquity_events_interest_router_address_changed liquity_events_interest_router_address_changed_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -9494,6 +9704,14 @@ ALTER TABLE ONLY public.liquity_events_stability_pool_coll_balance_updated
 
 ALTER TABLE ONLY public.liquity_events_stability_pool_coll_balance_updated_testnet_v1
     ADD CONSTRAINT liquity_events_stability_pool_coll_balance_updated_testnet_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: liquity_events_stock_market_word_updated liquity_events_stock_market_word_updated_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.liquity_events_stock_market_word_updated
+    ADD CONSTRAINT liquity_events_stock_market_word_updated_pkey PRIMARY KEY (id);
 
 
 --
@@ -9962,10 +10180,31 @@ CREATE UNIQUE INDEX florin_faucet_amounts_sent_1_recipient_2hour ON public.flori
 
 
 --
+-- Name: liquidator_position_update_log_1_batch_id_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX liquidator_position_update_log_1_batch_id_idx ON public.liquidator_position_update_log_1 USING btree (batch_id);
+
+
+--
+-- Name: liquidator_position_update_log_1_trove_id_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX liquidator_position_update_log_1_trove_id_idx ON public.liquidator_position_update_log_1 USING btree (trove_id);
+
+
+--
 -- Name: liquity_events_b_updated_pool_block_id_idx; Type: INDEX; Schema: public; Owner: -
 --
 
 CREATE INDEX liquity_events_b_updated_pool_block_id_idx ON public.liquity_events_b_updated USING btree (emitter_addr, block_number, id);
+
+
+--
+-- Name: liquity_events_holiday_word_u_emitter_addr_key_block_number_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX liquity_events_holiday_word_u_emitter_addr_key_block_number_idx ON public.liquity_events_holiday_word_updated USING btree (emitter_addr, key, block_number DESC, id DESC);
 
 
 --
@@ -9976,10 +10215,17 @@ CREATE INDEX liquity_events_p_updated_pool_block_id_idx ON public.liquity_events
 
 
 --
+-- Name: liquity_events_stock_market_wo_emitter_addr_block_number_id_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX liquity_events_stock_market_wo_emitter_addr_block_number_id_idx ON public.liquity_events_stock_market_word_updated USING btree (emitter_addr, block_number DESC, id DESC);
+
+
+--
 -- PostgreSQL database dump complete
 --
 
-\unrestrict MjZB0bfhmwkY5KNsEliryliHS5T0gSLVpDb1JnkSKzaEitH5AydvcHWR6Leyjmf
+\unrestrict pQZoXZ1t5gafhiSpciYCJh8oYOyVYJQ5Iogr0BsaA31FROdNu2X34saVp5bJ3kG
 
 
 --
@@ -9997,4 +10243,5 @@ INSERT INTO public.florin_migrations (version) VALUES
     ('1795005000'),
     ('1796716961'),
     ('1796722361'),
-    ('1796829142');
+    ('1796829142'),
+    ('1797609600');

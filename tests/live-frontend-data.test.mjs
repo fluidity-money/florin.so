@@ -42,7 +42,7 @@ test('home and stability pages use the existing event-backed market query', () =
 
 test('collateral balance loads before form engagement whenever a wallet is available', () => {
   const source = read('components/open-position-form.tsx');
-  const query = source.match(/const chainState = useQuery\(\{([\s\S]*?)\n\t\}\);/)?.[1];
+  const query = source.match(/const chainState = useQuery\(\{([\s\S]*?)\n[\t ]*\}\);/)?.[1];
   assert.ok(query);
   assert.match(query, /queryKey: \['open-trove-state', account\]/);
   const enabled = query.match(/enabled: (.*),/)?.[1];

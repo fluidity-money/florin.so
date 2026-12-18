@@ -56,11 +56,6 @@ Digging deeper
 			<span class="docs-card__title">Risk disclosure</span>
 			<span class="docs-card__description">Learn about platform risks.</span>
 		</a>
-		<a class="docs-card" href="smart-contract-architecture/">
-			<span class="docs-card__icon" aria-hidden="true">▦</span>
-			<span class="docs-card__title">Smart contract architecture <span aria-hidden="true">↗</span></span>
-			<span class="docs-card__description">Understand the smart contract architecture.</span>
-		</a>
 		<a class="docs-card" href="deployment-addresses/">
 			<span class="docs-card__icon" aria-hidden="true">#</span>
 			<span class="docs-card__title">Deployment addresses <span aria-hidden="true">↗</span></span>
