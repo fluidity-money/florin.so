@@ -27,6 +27,10 @@ Please don't recolour, stretch or rebuild the logo, and leave some space around 
 			<div class="media-kit__swatch" style="background:#1E1E1E"><img src="../_static/brand/florin-logo-white.svg" alt="Florin logo in white"></div>
 			<figcaption>White · <a href="../_static/brand/florin-logo-white.svg" download>SVG</a> · <a href="../_static/brand/florin-logo-white.png" download>PNG</a></figcaption>
 		</figure>
+		<figure class="media-kit__logo">
+			<div class="media-kit__swatch" style="background:#EEEEEE"><img src="../_static/brand/florin-logo-white.svg" alt="Florin logo without text in white"></div>
+			<figcaption>White · <a href="../_static/brand/florin-logo-no-text.svg" download>SVG</a> · <a href="../_static/brand/florin-logo-no-text.png" download>PNG</a></figcaption>
+		</figure>
 	</div>
 
 The PNGs are 2000 pixels wide with a transparent background.
