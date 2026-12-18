@@ -1,3 +1,4 @@
+:last-updated: 2026-12-18
 :seo-title: What is Florin? Borrow, Leverage and Earn
 :seo-description: Florin lets you borrow FUSD against SPY Stock Tokens on Robinhood Chain, leverage your SPY exposure, or earn by depositing FUSD.
 

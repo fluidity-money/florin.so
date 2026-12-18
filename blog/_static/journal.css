@@ -115,7 +115,6 @@ h1, h2, h3, p { margin: 0; }
 .read-story span { margin-left: 8px; }
 .site-footer { margin-top: 100px; padding: 32px 0 38px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; gap: 32px; }
 .site-footer > a { font-size: 14px; color: var(--muted); }
-.site-footer > .button { color: var(--paper); }
 .site-footer > a span { margin-left: 6px; }
 .article { max-width: 900px; margin: 0 auto; }
 .article-header { max-width: 900px; margin: 20px auto 28px; }

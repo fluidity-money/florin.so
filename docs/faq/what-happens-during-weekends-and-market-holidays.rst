@@ -1,3 +1,4 @@
+:last-updated: 2026-12-18
 :seo-title: Florin on weekends and market holidays
 :seo-description: Florin is open 24/5. While the market is closed you can still repay, add collateral, close loans and use Earn.
 

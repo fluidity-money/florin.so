@@ -1,3 +1,4 @@
+:last-updated: 2026-12-18
 :seo-title: What is Leverage? 1.1x to 6x SPY exposure
 :seo-description: Leverage turns your SPY into 1.1x to 6x SPY exposure in one transaction by borrowing FUSD and buying more SPY.
 

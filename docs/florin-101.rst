@@ -1,3 +1,4 @@
+:last-updated: 2026-12-18
 :seo-title: Florin 101: Stock Token borrowing and FUSD
 :seo-description: Learn how Florin uses SPY Stock Token collateral on Robinhood Chain to back FUSD loans, with an introduction to collateral ratios and liquidations.
 

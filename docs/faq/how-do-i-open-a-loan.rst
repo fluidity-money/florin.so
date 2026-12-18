@@ -1,3 +1,4 @@
+:last-updated: 2026-12-18
 :seo-title: How to open a FUSD loan on Florin
 :seo-description: Open a Florin loan in three steps: enter your SPY collateral, choose how much FUSD to borrow, and set your interest rate.
 

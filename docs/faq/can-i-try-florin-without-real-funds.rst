@@ -1,3 +1,4 @@
+:last-updated: 2026-12-18
 :seo-title: Try Florin on testnet with free tokens
 :seo-description: Get free testnet ETH and SPY from the faucets and try borrowing, Leverage and Earn on Florin without real funds.
 

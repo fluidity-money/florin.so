@@ -1,3 +1,4 @@
+:last-updated: 2026-12-18
 :seo-title: What is FUSD? Florin US Dollars explained
 :seo-description: FUSD is a dollar stablecoin borrowed against SPY Stock Tokens. Every FUSD is backed by more than $1 of SPY.
 

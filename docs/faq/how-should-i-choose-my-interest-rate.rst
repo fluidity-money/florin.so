@@ -1,3 +1,4 @@
+:last-updated: 2026-12-18
 :seo-title: Choosing your Florin interest rate
 :seo-description: Lower rates cost less but are redeemed first. Florin shows your redemption risk as you set the rate.
 

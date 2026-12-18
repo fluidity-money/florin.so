@@ -32,6 +32,13 @@
 	{% endif %}
 {% endblock %}
 
+{% block footer %}
+	<div class="footer">
+		Disclaimer: nothing on this page is financial advice and is for informational purposes only.
+	</div>
+	{{ super() }}
+{% endblock %}
+
 {% block extrahead %}
 	{{ super() }}
 	{% set social_title = title | striptags %}
