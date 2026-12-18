@@ -1,5 +1,7 @@
 'use client';
 
+import { ErrorSupport } from './error-support';
+
 import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
@@ -328,7 +330,7 @@ function PoolPosition({ connected, readFailed, deposit, fusdReward, spyReward }:
 					<span className="pool__apr-sub">SPY rewards {money(Number(formatUnits(spyReward, 18)), 6)}</span>
 				</div>
 			</div>
-			{readFailed && <p className="warn">Could not load your onchain pool position.</p>}
+			{readFailed && <p className="warn">Could not load your onchain pool position.<ErrorSupport /></p>}
 		</div>
 	);
 }
@@ -711,6 +713,7 @@ export function StabilityPool({ initialMarkets }: { initialMarkets: FlorinMarket
         <div className="swap__error" role="alert">
           <p className="warn">Transaction failed.</p>
           <p className="swap__error-explanation">{error}</p>
+				<ErrorSupport />
         </div>
       )}
       {success && <p className="swap__success" role="status">{success}</p>}

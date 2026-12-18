@@ -1026,6 +1026,21 @@ body:has([data-landing-hero]) .safety-mode-banner {
 	color: var(--ink);
 }
 
+.error-support {
+	display: block;
+	margin-top: 8px;
+	max-width: 42ch;
+	font-size: 13px;
+	line-height: 1.5;
+	font-weight: 400;
+	white-space: normal;
+}
+
+.error-support a {
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+
 .wallet-account-popup p {
 	margin: 0 0 16px;
 }

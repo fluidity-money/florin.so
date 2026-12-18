@@ -1,4 +1,6 @@
 'use client';
+
+import { ErrorSupport } from './error-support';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useHydrated } from '../lib/use-hydrated';
@@ -107,14 +109,14 @@ export function Header() {
 								</button>
 								<div id={accountPopupId} popover="auto" role="dialog" aria-label="Wallet account" className="wallet-account-popup">
 									<p>{w.short ?? 'Wallet'}</p>
-									{walletError && <p role="alert">Could not disconnect. Please try again.</p>}
+									{walletError && <p role="alert">Could not disconnect. Please try again.<ErrorSupport /></p>}
 									<Button onClick={() => void toggleWallet()}>Disconnect</Button>
 								</div>
 							</>
 						)
 					) : (
 						<>
-							{walletError && <span role="alert">Wallet unavailable</span>}
+							{walletError && <span role="alert">Wallet unavailable<ErrorSupport /></span>}
 							<Button data-connect-wallet={true} variant="primary" disabled={w.connecting} onClick={() => void toggleWallet()}>
 								{w.connecting ? 'Opening wallet…' : 'Connect wallet'}
 							</Button>

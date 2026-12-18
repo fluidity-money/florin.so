@@ -48,4 +48,5 @@ How do we actually get Apple stock tokens (for example)? There are a few ways:
 Purchasing using Robinhood Wallet
 """""""""""""""""""""""""""""""""
 
-Robinhood Stocks can be purchased using a credit or debit card with Robinhood Wallet, Robinhood's self custody app. First, we need to register:
+Robinhood Stocks can be purchased using a credit or debit card with Robinhood Wallet,
+Robinhood's self custody app. To start using the app, we need to download

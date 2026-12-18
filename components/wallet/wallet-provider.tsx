@@ -1,4 +1,6 @@
 'use client';
+
+import { ErrorSupport } from '../error-support';
 import { Component, useCallback, useEffect, useRef, useState } from 'react';
 import type { ComponentType, ReactNode } from 'react';
 import type { EIP1193Provider } from 'viem';
@@ -151,7 +153,7 @@ function LazyWalletProvider({ children }: { children: ReactNode }) {
     <WalletContext.Provider value={{ ...wallet, kind: 'reown', connecting, preload, connect }}>
       {children}
       {connecting && <div role="status" aria-live="polite" style={{ position: 'fixed', bottom: 20, right: 20, zIndex: 1000, padding: '12px 16px', background: 'var(--surface, #fff)', color: 'var(--text, #111)', border: '1px solid currentColor', borderRadius: 8 }}>Opening wallet…</div>}
-      {error && <div role="alert">{error}</div>}
+      {error && <div role="alert">{error}<ErrorSupport /></div>}
       <BackendBoundary key={attempt} onError={failed}>
         {Backend && <Backend projectId={PROJECT_ID} publish={publish} />}
       </BackendBoundary>

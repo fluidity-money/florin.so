@@ -61,6 +61,7 @@ function setup(projectId = 'test-project') {
   const Backend = () => null;
   const mocks = {
     react, './wallet': { NULL_WALLET: empty, WalletContext: context },
+		'../error-support': { ErrorSupport: 'error-support' },
     '../../lib/snitch': { setSnitchWallet() {} },
   };
   new Function('require', 'exports', 'process', 'window', 'document', output)(id => {
@@ -91,6 +92,7 @@ test('real React SSR includes disconnected application content without evaluatin
   new Function('require', 'exports', 'process', output)(id => {
     if (id === './wallet') return { NULL_WALLET: { connected: false, provider: null }, WalletContext: context };
     if (id === '../../lib/snitch') return { setSnitchWallet() {} };
+		if (id === '../error-support') return { ErrorSupport: 'error-support' };
     assert.notEqual(id, './wallet-backend', 'SSR must not evaluate the wallet SDK');
     return require(id);
   }, exports, { env: { NEXT_PUBLIC_REOWN_PROJECT_ID: 'test-project' } });
