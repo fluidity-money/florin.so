@@ -12,7 +12,8 @@ set yourself, or leverage your exposure up to 6x.
 Florin is an official Liquity Friendly Fork, built on Liquity v2 (BOLD) with changes
 made to accommodate Stock Tokens.
 
-For agents: navigate to `/agents.rst </agents.rst>`_.
+For agents: navigate to :doc:`agent-skill` to load an agent skill. To read every file in
+this documentation site at once, navigate to `/agents.rst </agents.rst>`_.
 
 Any issues? Message the team on `Telegram <https://t.me/florin_agent_bot>`_, or click the
 button button right of this page.
