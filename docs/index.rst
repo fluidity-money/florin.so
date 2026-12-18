@@ -34,6 +34,11 @@ Getting started
 			<span class="docs-card__title">Florin use cases <span aria-hidden="true">↗</span></span>
 			<span class="docs-card__description">Read example use cases and user stories.</span>
 		</a>
+		<a class="docs-card" href="market-hours-interactive-calendar/">
+			<span class="docs-card__icon" aria-hidden="true">🔥</span>
+			<span class="docs-card__title">Florin Market hours calendar <span aria-hidden="true">📅</span></span>
+			<span class="docs-card__description">Learn more about Florin's interactive market hours.</span>
+		</a>
 	</div>
 
 Digging deeper
