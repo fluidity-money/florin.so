@@ -6,13 +6,13 @@ import { fetchFlorinMarkets } from '../lib/florin-graph';
 import { graphSpyDisplayPrice } from '../lib/spy-display-price';
 
 export const metadata: Metadata = pageMetadata(
-	'Borrow against SPY Stock Tokens | Florin',
-	'Try borrowing FUSD against SPY Stock Tokens on Robinhood Chain. Choose your interest rate and explore liquidation risk before connecting a wallet.',
-	'/',
+  'Borrow against SPY Stock Tokens | Florin',
+  'Try borrowing FUSD against SPY Stock Tokens on Robinhood Chain. Choose your interest rate and explore liquidation risk before connecting a wallet.',
+  '/',
 );
 
 export default async function HomePage() {
-	const markets = await fetchFlorinMarkets();
-	const initialSpyPrice = graphSpyDisplayPrice(markets.spyPrice);
-	return <Landing markets={markets} initialSpyPrice={initialSpyPrice} />;
+  const markets = await fetchFlorinMarkets();
+  const initialSpyPrice = graphSpyDisplayPrice(markets.spyPrice);
+  return <Landing markets={markets} initialSpyPrice={initialSpyPrice} />;
 }

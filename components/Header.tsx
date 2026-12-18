@@ -40,8 +40,8 @@ function ReownAccountControl({ short }: { short: string }) {
       className={onExpected ? 'account-pill' : 'account-pill account-pill--wrong'}
       title={net ? `Connected to ${net}` : 'No network selected'}
       onClick={() => {
-				captureEvent('wallet_account_opened', { current_chain: net ?? 'none' });
-				void wallet.openAccount?.();
+        captureEvent('wallet_account_opened', { current_chain: net ?? 'none' });
+        void wallet.openAccount?.();
       }}
     >
       <span className="account-pill__dot" aria-hidden="true" />
@@ -56,7 +56,7 @@ export function Header() {
   // The active link is only marked after hydration; see useHydrated.
   const activePath = useHydrated() ? path : null;
   const [walletError, setWalletError] = useState(false);
-	const accountPopupId = useId();
+  const accountPopupId = useId();
 
   async function toggleWallet() {
     setWalletError(false);
@@ -101,27 +101,27 @@ export function Header() {
         </nav>
 
         <div className="site-header__conn">
-					{w.connected ? (
-						w.kind === 'reown' ? <ReownAccountControl short={w.short ?? 'Wallet'} /> : (
-							<>
-								<button type="button" className="account-pill" popoverTarget={accountPopupId} aria-haspopup="dialog">
-									<span className="account-pill__text">{w.short ?? 'Wallet'}</span>
-								</button>
-								<div id={accountPopupId} popover="auto" role="dialog" aria-label="Wallet account" className="wallet-account-popup">
-									<p>{w.short ?? 'Wallet'}</p>
-									{walletError && <p role="alert">Could not disconnect. Please try again.<ErrorSupport /></p>}
-									<Button onClick={() => void toggleWallet()}>Disconnect</Button>
-								</div>
-							</>
-						)
-					) : (
-						<>
-							{walletError && <span role="alert">Wallet unavailable<ErrorSupport /></span>}
-							<Button data-connect-wallet={true} variant="primary" disabled={w.connecting} onClick={() => void toggleWallet()}>
-								{w.connecting ? 'Opening wallet…' : 'Connect wallet'}
-							</Button>
-						</>
-					)}
+          {w.connected ? (
+            w.kind === 'reown' ? <ReownAccountControl short={w.short ?? 'Wallet'} /> : (
+              <>
+                <button type="button" className="account-pill" popoverTarget={accountPopupId} aria-haspopup="dialog">
+                  <span className="account-pill__text">{w.short ?? 'Wallet'}</span>
+                </button>
+                <div id={accountPopupId} popover="auto" role="dialog" aria-label="Wallet account" className="wallet-account-popup">
+                  <p>{w.short ?? 'Wallet'}</p>
+                  {walletError && <p role="alert">Could not disconnect. Please try again.<ErrorSupport /></p>}
+                  <Button onClick={() => void toggleWallet()}>Disconnect</Button>
+                </div>
+              </>
+            )
+          ) : (
+            <>
+              {walletError && <span role="alert">Wallet unavailable<ErrorSupport /></span>}
+              <Button data-connect-wallet={true} variant="primary" disabled={w.connecting} onClick={() => void toggleWallet()}>
+                {w.connecting ? 'Opening wallet…' : 'Connect wallet'}
+              </Button>
+            </>
+          )}
         </div>
       </div>
     </header>

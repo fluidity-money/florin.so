@@ -24,20 +24,20 @@ const APP_VERSION = process.env.NEXT_PUBLIC_APP_VERSION;
 const RELEASE_TAG = process.env.NEXT_PUBLIC_RELEASE_TAG;
 
 function VersionStamp() {
-	if (!RELEASE_TAG) {
-		return APP_VERSION ? <span className="site-footer__version">v{APP_VERSION}</span> : null;
-	}
-	return (
-		<a
-			className="site-footer__version"
-			href={`https://github.com/fluidity-money/florin.so/tree/${encodeURIComponent(RELEASE_TAG)}`}
-			target="_blank"
-			rel="noopener noreferrer"
-			aria-label={`Release ${RELEASE_TAG}`}
-		>
-			{RELEASE_TAG}
-		</a>
-	);
+  if (!RELEASE_TAG) {
+    return APP_VERSION ? <span className="site-footer__version">v{APP_VERSION}</span> : null;
+  }
+  return (
+    <a
+      className="site-footer__version"
+      href={`https://github.com/fluidity-money/florin.so/tree/${encodeURIComponent(RELEASE_TAG)}`}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={`Release ${RELEASE_TAG}`}
+    >
+      {RELEASE_TAG}
+    </a>
+  );
 }
 
 // Day and night. The thumb's position is drawn from <html data-theme> in CSS,
@@ -87,22 +87,22 @@ export function Footer() {
             <XLogo />
           </a>
           <VersionStamp />
-			<a
-				className="site-footer__link"
-				href="https://status.florin.so"
-				target="_blank"
-				rel="noopener noreferrer"
-			>
-				Status
-			</a>
-			<a
-				className="site-footer__link"
-				href="https://docs.florin.so"
-				target="_blank"
-				rel="noopener noreferrer"
-			>
-				Support
-			</a>
+      <a
+        className="site-footer__link"
+        href="https://status.florin.so"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        Status
+      </a>
+      <a
+        className="site-footer__link"
+        href="https://docs.florin.so"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        Support
+      </a>
         </div>
 
         <div className="site-footer__end">

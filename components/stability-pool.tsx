@@ -97,7 +97,7 @@ const TAB_LABEL: Record<Tab, string> = {
 function Tabs({ tab, onChange }: { tab: Tab; onChange: (tab: Tab) => void }) {
   return (
     <div className="pool-tabs" role="tablist" aria-label="Stability Pool action">
-			{(['update', 'compound', 'claim'] as const).map((option) => (
+      {(['update', 'compound', 'claim'] as const).map((option) => (
         <button
           key={option}
           type="button"
@@ -133,206 +133,206 @@ function Seg({ mode, onChange }: { mode: Mode; onChange: (mode: Mode) => void })
 }
 
 type StabilityPoolPosition = {
-	walletBalance: bigint;
-	deposit: bigint;
-	totalDeposits: bigint;
-	collGain: bigint;
-	yieldGain: bigint;
-	stashedColl: bigint;
+  walletBalance: bigint;
+  deposit: bigint;
+  totalDeposits: bigint;
+  collGain: bigint;
+  yieldGain: bigint;
+  stashedColl: bigint;
 };
 
 const EMPTY_STABILITY_POOL_POSITION: StabilityPoolPosition = {
-	walletBalance: 0n,
-	deposit: 0n,
-	totalDeposits: 0n,
-	collGain: 0n,
-	yieldGain: 0n,
-	stashedColl: 0n,
+  walletBalance: 0n,
+  deposit: 0n,
+  totalDeposits: 0n,
+  collGain: 0n,
+  yieldGain: 0n,
+  stashedColl: 0n,
 };
 
 // Derive amount limits and reward eligibility from the same position snapshot.
 function stabilityPoolActionState(mode: Mode, amount: bigint, position = EMPTY_STABILITY_POOL_POSITION) {
-	const rewardsMode = mode === 'claim' || mode === 'compound';
-	const amountMode = mode === 'withdraw' ? 'withdraw' : 'deposit';
-	const available = amountMode === 'deposit' ? position.walletBalance : position.deposit;
-	const totalDeposits = position.totalDeposits;
-	const withdrawableFromPool = totalDeposits > MIN_FUSD_IN_STABILITY_POOL
-		? totalDeposits - MIN_FUSD_IN_STABILITY_POOL
-		: 0n;
-	const maxAmount = amountMode === 'deposit'
-		? available
-		: available < withdrawableFromPool ? available : withdrawableFromPool;
-	const deposit = position.deposit;
-	const fusdReward = position.yieldGain;
-	const spyReward = position.collGain + position.stashedColl;
-	const hasRewards = fusdReward > 0n || spyReward > 0n;
-	// Compounding rolls FUSD rewards into an existing deposit, so it needs both.
-	const canCompound = fusdReward > 0n && deposit > 0n;
-	const validationError = rewardsMode
-		? null
-		: validateStabilityPoolAmount(amountMode, amount, available, totalDeposits);
-	const rewardsBlocked = mode === 'claim' ? !hasRewards : mode === 'compound' ? !canCompound : false;
-	return {
-		rewardsMode, amountMode, available, maxAmount, deposit,
-		fusdReward, spyReward, validationError, rewardsBlocked,
-	};
+  const rewardsMode = mode === 'claim' || mode === 'compound';
+  const amountMode = mode === 'withdraw' ? 'withdraw' : 'deposit';
+  const available = amountMode === 'deposit' ? position.walletBalance : position.deposit;
+  const totalDeposits = position.totalDeposits;
+  const withdrawableFromPool = totalDeposits > MIN_FUSD_IN_STABILITY_POOL
+    ? totalDeposits - MIN_FUSD_IN_STABILITY_POOL
+    : 0n;
+  const maxAmount = amountMode === 'deposit'
+    ? available
+    : available < withdrawableFromPool ? available : withdrawableFromPool;
+  const deposit = position.deposit;
+  const fusdReward = position.yieldGain;
+  const spyReward = position.collGain + position.stashedColl;
+  const hasRewards = fusdReward > 0n || spyReward > 0n;
+  // Compounding rolls FUSD rewards into an existing deposit, so it needs both.
+  const canCompound = fusdReward > 0n && deposit > 0n;
+  const validationError = rewardsMode
+    ? null
+    : validateStabilityPoolAmount(amountMode, amount, available, totalDeposits);
+  const rewardsBlocked = mode === 'claim' ? !hasRewards : mode === 'compound' ? !canCompound : false;
+  return {
+    rewardsMode, amountMode, available, maxAmount, deposit,
+    fusdReward, spyReward, validationError, rewardsBlocked,
+  };
 }
 
 function stabilityPoolCoverageRisk(value: string | undefined) {
-	const coverage = parseDisplayPercent(value);
-	if (coverage === null) return 'high';
-	if (coverage >= 0.5) return 'ok';
-	if (coverage >= 0.25) return 'medium';
-	return 'high';
+  const coverage = parseDisplayPercent(value);
+  if (coverage === null) return 'high';
+  if (coverage >= 0.5) return 'ok';
+  if (coverage >= 0.25) return 'medium';
+  return 'high';
 }
 
 function stabilityPoolButtonLabel(connected: boolean, stage: TxStage, mode: Mode) {
-	if (!connected) return 'Connect wallet to continue';
-	if (stage === 'switching') return 'Switching network…';
-	if (stage === 'submitting') return 'Confirm in wallet…';
-	if (stage === 'confirming') return 'Waiting for confirmation…';
-	const labels: Record<Mode, string> = {
-		deposit: 'Deposit FUSD →',
-		withdraw: 'Withdraw FUSD →',
-		claim: 'Claim rewards →',
-		compound: 'Compound rewards →',
-	};
-	return labels[mode];
+  if (!connected) return 'Connect wallet to continue';
+  if (stage === 'switching') return 'Switching network…';
+  if (stage === 'submitting') return 'Confirm in wallet…';
+  if (stage === 'confirming') return 'Waiting for confirmation…';
+  const labels: Record<Mode, string> = {
+    deposit: 'Deposit FUSD →',
+    withdraw: 'Withdraw FUSD →',
+    claim: 'Claim rewards →',
+    compound: 'Compound rewards →',
+  };
+  return labels[mode];
 }
 
 function stabilityPoolRewardsHint(connected: boolean, blocked: boolean, mode: Mode) {
-	if (!connected) return 'Connect a wallet to view your rewards';
-	if (blocked) {
-		return mode === 'claim' ? 'No rewards to claim yet' : 'No FUSD rewards to compound yet';
-	}
-	return mode === 'claim'
-		? 'Your deposit stays in the pool'
-		: 'Compounded FUSD starts earning straight away';
+  if (!connected) return 'Connect a wallet to view your rewards';
+  if (blocked) {
+    return mode === 'claim' ? 'No rewards to claim yet' : 'No FUSD rewards to compound yet';
+  }
+  return mode === 'claim'
+    ? 'Your deposit stays in the pool'
+    : 'Compounded FUSD starts earning straight away';
 }
 
 type StabilityPoolActionFieldProps = {
-	mode: Mode;
-	connected: boolean;
-	state: ReturnType<typeof stabilityPoolActionState>;
-	amountStr: string;
-	setAmountStr: (amount: string) => void;
-	onModeChange: (mode: Mode) => void;
+  mode: Mode;
+  connected: boolean;
+  state: ReturnType<typeof stabilityPoolActionState>;
+  amountStr: string;
+  setAmountStr: (amount: string) => void;
+  onModeChange: (mode: Mode) => void;
 };
 
 function StabilityPoolActionField({
-	mode, connected, state, amountStr, setAmountStr, onModeChange,
+  mode, connected, state, amountStr, setAmountStr, onModeChange,
 }: StabilityPoolActionFieldProps) {
-	const { rewardsMode, amountMode, available, maxAmount, fusdReward, spyReward, rewardsBlocked } = state;
-	const availableDisplay = Number(formatUnits(available, 18));
-	return (
-		<div className="swap__field">
-			<div className="swap__row">
-				<span className="swap__label">
-					{rewardsMode ? 'Rewards' : mode === 'deposit' ? 'Increase deposit' : 'Decrease deposit'}
-				</span>
-				{!rewardsMode && <Seg mode={mode} onChange={onModeChange} />}
-			</div>
-			{rewardsMode ? (
-				<>
-					{/* What each reward is, and where this action sends it. */}
-					<div className="rewards">
-						<div className="rewards__row">
-							<span className="rewards__what">
-								<TokenIcon symbol="FUSD" size={22} />
-								<span>
-									<b>FUSD rewards</b>
-									<em>{mode === 'claim' ? 'Sent to your wallet' : 'Added to your deposit'}</em>
-								</span>
-							</span>
-							<span className="rewards__amount">
-								{connected ? money(Number(formatUnits(fusdReward, 18)), 4) : '—'}
-							</span>
-						</div>
-						<div className="rewards__row">
-							<span className="rewards__what">
-								<TokenIcon symbol="SPY" size={22} />
-								<span>
-									<b>SPY rewards</b>
-									<em>{mode === 'claim' ? 'Sent to your wallet' : 'Kept in the pool until you claim'}</em>
-								</span>
-							</span>
-							<span className="rewards__amount">
-								{connected ? money(Number(formatUnits(spyReward, 18)), 6) : '—'}
-							</span>
-						</div>
-					</div>
-					<span className="swap__usd">
-						{stabilityPoolRewardsHint(connected, rewardsBlocked, mode)}
-					</span>
-				</>
-			) : (
-				<>
-					<div className="swap__row">
-						<input
-							className="swap__amount"
-							inputMode="decimal"
-							placeholder="0.00"
-							value={amountStr}
-							onChange={(event) => setAmountStr(event.target.value)}
-							aria-label={`FUSD to ${amountMode}`}
-						/>
-						<button
-							type="button"
-							className="swap__max"
-							disabled={maxAmount <= 0n}
-							onClick={() => {
-								captureEvent('max_amount_selected', { context: 'stability_pool', action: amountMode, asset: 'FUSD' });
-								setAmountStr(formatUnits(maxAmount, 18));
-							}}
-						>
-							Max
-						</button>
-						<span className="swap__pill"><Token symbol="FUSD" size={18} /></span>
-					</div>
-					<span className="swap__usd">
-						{connected
-							? amountMode === 'deposit'
-								? `${money(availableDisplay, 2)} FUSD in wallet`
-								: `${money(availableDisplay, 4)} FUSD deposited`
-							: 'Connect a wallet to view your balance'}
-					</span>
-				</>
-			)}
-		</div>
-	);
+  const { rewardsMode, amountMode, available, maxAmount, fusdReward, spyReward, rewardsBlocked } = state;
+  const availableDisplay = Number(formatUnits(available, 18));
+  return (
+    <div className="swap__field">
+      <div className="swap__row">
+        <span className="swap__label">
+          {rewardsMode ? 'Rewards' : mode === 'deposit' ? 'Increase deposit' : 'Decrease deposit'}
+        </span>
+        {!rewardsMode && <Seg mode={mode} onChange={onModeChange} />}
+      </div>
+      {rewardsMode ? (
+        <>
+          {/* What each reward is, and where this action sends it. */}
+          <div className="rewards">
+            <div className="rewards__row">
+              <span className="rewards__what">
+                <TokenIcon symbol="FUSD" size={22} />
+                <span>
+                  <b>FUSD rewards</b>
+                  <em>{mode === 'claim' ? 'Sent to your wallet' : 'Added to your deposit'}</em>
+                </span>
+              </span>
+              <span className="rewards__amount">
+                {connected ? money(Number(formatUnits(fusdReward, 18)), 4) : '—'}
+              </span>
+            </div>
+            <div className="rewards__row">
+              <span className="rewards__what">
+                <TokenIcon symbol="SPY" size={22} />
+                <span>
+                  <b>SPY rewards</b>
+                  <em>{mode === 'claim' ? 'Sent to your wallet' : 'Kept in the pool until you claim'}</em>
+                </span>
+              </span>
+              <span className="rewards__amount">
+                {connected ? money(Number(formatUnits(spyReward, 18)), 6) : '—'}
+              </span>
+            </div>
+          </div>
+          <span className="swap__usd">
+            {stabilityPoolRewardsHint(connected, rewardsBlocked, mode)}
+          </span>
+        </>
+      ) : (
+        <>
+          <div className="swap__row">
+            <input
+              className="swap__amount"
+              inputMode="decimal"
+              placeholder="0.00"
+              value={amountStr}
+              onChange={(event) => setAmountStr(event.target.value)}
+              aria-label={`FUSD to ${amountMode}`}
+            />
+            <button
+              type="button"
+              className="swap__max"
+              disabled={maxAmount <= 0n}
+              onClick={() => {
+                captureEvent('max_amount_selected', { context: 'stability_pool', action: amountMode, asset: 'FUSD' });
+                setAmountStr(formatUnits(maxAmount, 18));
+              }}
+            >
+              Max
+            </button>
+            <span className="swap__pill"><Token symbol="FUSD" size={18} /></span>
+          </div>
+          <span className="swap__usd">
+            {connected
+              ? amountMode === 'deposit'
+                ? `${money(availableDisplay, 2)} FUSD in wallet`
+                : `${money(availableDisplay, 4)} FUSD deposited`
+              : 'Connect a wallet to view your balance'}
+          </span>
+        </>
+      )}
+    </div>
+  );
 }
 
 // The connected wallet's deposit and unclaimed rewards. Shown only once there
 // is something in it; a failed read still shows, so the error is not hidden.
 function PoolPosition({ connected, readFailed, deposit, fusdReward, spyReward }: {
-	connected: boolean;
-	readFailed: boolean;
-	deposit: bigint;
-	fusdReward: bigint;
-	spyReward: bigint;
+  connected: boolean;
+  readFailed: boolean;
+  deposit: bigint;
+  fusdReward: bigint;
+  spyReward: bigint;
 }) {
-	const hasPosition = deposit > 0n || fusdReward > 0n || spyReward > 0n;
-	if (!connected || !(readFailed || hasPosition)) return null;
-	return (
-		<div className="pool pool--position">
-			<div className="pool__head">
-				<div className="pool__ident">
-					<TokenIcon symbol="FUSD" size={30} />
-					<span>
-						<span className="pool__name">Your pool position</span>
-						<span className="pool__tvl">
-							Deposited <b>{money(Number(formatUnits(deposit, 18)), 2)}</b> FUSD
-						</span>
-					</span>
-				</div>
-				<div className="pool__aprs">
-					<span>FUSD rewards <b>{money(Number(formatUnits(fusdReward, 18)), 4)}</b></span>
-					<span className="pool__apr-sub">SPY rewards {money(Number(formatUnits(spyReward, 18)), 6)}</span>
-				</div>
-			</div>
-			{readFailed && <p className="warn">Could not load your onchain pool position.<ErrorSupport /></p>}
-		</div>
-	);
+  const hasPosition = deposit > 0n || fusdReward > 0n || spyReward > 0n;
+  if (!connected || !(readFailed || hasPosition)) return null;
+  return (
+    <div className="pool pool--position">
+      <div className="pool__head">
+        <div className="pool__ident">
+          <TokenIcon symbol="FUSD" size={30} />
+          <span>
+            <span className="pool__name">Your pool position</span>
+            <span className="pool__tvl">
+              Deposited <b>{money(Number(formatUnits(deposit, 18)), 2)}</b> FUSD
+            </span>
+          </span>
+        </div>
+        <div className="pool__aprs">
+          <span>FUSD rewards <b>{money(Number(formatUnits(fusdReward, 18)), 4)}</b></span>
+          <span className="pool__apr-sub">SPY rewards {money(Number(formatUnits(spyReward, 18)), 6)}</span>
+        </div>
+      </div>
+      {readFailed && <p className="warn">Could not load your onchain pool position.<ErrorSupport /></p>}
+    </div>
+  );
 }
 
 export function StabilityPool({ initialMarkets }: { initialMarkets: FlorinMarkets }) {
@@ -395,16 +395,16 @@ export function StabilityPool({ initialMarkets }: { initialMarkets: FlorinMarket
   });
 
   const amount = useMemo(() => parseToken(amountStr), [amountStr]);
-	const actionState = stabilityPoolActionState(mode, amount, position.data);
-	const {
-		rewardsMode, deposit, fusdReward, spyReward, validationError, rewardsBlocked,
-	} = actionState;
-	const pending = stage !== 'idle';
-	const coverageRisk = stabilityPoolCoverageRisk(rewards?.coverage);
+  const actionState = stabilityPoolActionState(mode, amount, position.data);
+  const {
+    rewardsMode, deposit, fusdReward, spyReward, validationError, rewardsBlocked,
+  } = actionState;
+  const pending = stage !== 'idle';
+  const coverageRisk = stabilityPoolCoverageRisk(rewards?.coverage);
 
   async function waitForReceipt(hash: Hash, context: TransactionFailureContext) {
-		context.tx_hash = hash;
-		context.failure_stage = 'receipt_waiting';
+    context.tx_hash = hash;
+    context.failure_stage = 'receipt_waiting';
     let currentHash = hash;
     let replacementInvalid = false;
     setTxHash(hash);
@@ -414,17 +414,17 @@ export function StabilityPool({ initialMarkets }: { initialMarkets: FlorinMarket
       onReplaced: (replacement) => {
         if (replacement.reason !== 'repriced') replacementInvalid = true;
         currentHash = replacement.transaction.hash;
-				context.tx_hash = currentHash;
-				context.replacement_hash = currentHash;
-				context.replacement_reason = replacement.reason;
-				context.receipt_status = replacement.transactionReceipt.status;
+        context.tx_hash = currentHash;
+        context.replacement_hash = currentHash;
+        context.replacement_reason = replacement.reason;
+        context.receipt_status = replacement.transactionReceipt.status;
         setTxHash(currentHash);
       },
     });
-		context.receipt_status = receipt.status;
+    context.receipt_status = receipt.status;
     if (replacementInvalid) throw new Error('The transaction was cancelled or replaced.');
     if (receipt.status !== 'success') throw new Error('The transaction reverted.');
-		context.failure_stage = 'post_confirm_processing';
+    context.failure_stage = 'post_confirm_processing';
     return receipt;
   }
 
@@ -449,7 +449,7 @@ export function StabilityPool({ initialMarkets }: { initialMarkets: FlorinMarket
     setError(null);
     setSuccess(null);
     setTxHash(null);
-		const context: TransactionFailureContext = { failure_stage: 'switching' };
+    const context: TransactionFailureContext = { failure_stage: 'switching' };
     try {
       setStage('switching');
       await ensureRobinhoodTestnet(wallet.provider);
@@ -459,11 +459,11 @@ export function StabilityPool({ initialMarkets }: { initialMarkets: FlorinMarket
         transport: custom(wallet.provider),
       });
 
-			context.failure_stage = 'fresh_reads';
+      context.failure_stage = 'fresh_reads';
       if (action === 'deposit') {
-				// No FUSD approval: the pool pulls deposits through FUSD's own
-				// sendToPool, so an approval would only cost the user a transaction.
-				const [walletBalance, currentTotalDeposits] = await Promise.all([
+        // No FUSD approval: the pool pulls deposits through FUSD's own
+        // sendToPool, so an approval would only cost the user a transaction.
+        const [walletBalance, currentTotalDeposits] = await Promise.all([
           robinhoodPublicClient.readContract({
             address: CONTRACTS.boldToken,
             abi: erc20Abi,
@@ -476,7 +476,7 @@ export function StabilityPool({ initialMarkets }: { initialMarkets: FlorinMarket
             functionName: 'getTotalBoldDeposits',
           }),
         ]);
-				context.failure_stage = 'validation';
+        context.failure_stage = 'validation';
         const invalid = validateStabilityPoolAmount(
           'deposit',
           amount,
@@ -485,9 +485,9 @@ export function StabilityPool({ initialMarkets }: { initialMarkets: FlorinMarket
         );
         if (invalid) throw new Error(invalid);
 
-				setTxHash(null);
+        setTxHash(null);
         setStage('submitting');
-				context.failure_stage = 'simulation';
+        context.failure_stage = 'simulation';
         const simulation = await robinhoodPublicClient.simulateContract({
           account,
           address: CONTRACTS.stabilityPool,
@@ -496,7 +496,7 @@ export function StabilityPool({ initialMarkets }: { initialMarkets: FlorinMarket
           args: [amount, false],
         });
         const updateMarkets = prepareMarketAction();
-				context.failure_stage = 'wallet_submission';
+        context.failure_stage = 'wallet_submission';
         const receipt = await waitForReceipt(await walletClient.writeContract(simulation.request), context);
         updateMarkets(receipt, { poolSize: Number(formatUnits(amount, 18)) });
         setSuccess(`${money(Number(formatUnits(amount, 18)), 2)} FUSD deposited.`);
@@ -514,7 +514,7 @@ export function StabilityPool({ initialMarkets }: { initialMarkets: FlorinMarket
             functionName: 'getTotalBoldDeposits',
           }),
         ]);
-				context.failure_stage = 'validation';
+        context.failure_stage = 'validation';
         const invalid = validateStabilityPoolAmount(
           'withdraw',
           amount,
@@ -524,7 +524,7 @@ export function StabilityPool({ initialMarkets }: { initialMarkets: FlorinMarket
         if (invalid) throw new Error(invalid);
 
         setStage('submitting');
-				context.failure_stage = 'simulation';
+        context.failure_stage = 'simulation';
         const simulation = await robinhoodPublicClient.simulateContract({
           account,
           address: CONTRACTS.stabilityPool,
@@ -533,7 +533,7 @@ export function StabilityPool({ initialMarkets }: { initialMarkets: FlorinMarket
           args: [amount, false],
         });
         const updateMarkets = prepareMarketAction();
-				context.failure_stage = 'wallet_submission';
+        context.failure_stage = 'wallet_submission';
         const receipt = await waitForReceipt(await walletClient.writeContract(simulation.request), context);
         updateMarkets(receipt, { poolSize: -Number(formatUnits(amount, 18)) });
         setSuccess(`${money(Number(formatUnits(amount, 18)), 2)} FUSD withdrawn.`);
@@ -541,7 +541,7 @@ export function StabilityPool({ initialMarkets }: { initialMarkets: FlorinMarket
         // A zero withdrawal with claiming off: FUSD rewards are added to the
         // deposit and SPY rewards are set aside in the pool for a later claim.
         setStage('submitting');
-				context.failure_stage = 'simulation';
+        context.failure_stage = 'simulation';
         const simulation = await robinhoodPublicClient.simulateContract({
           account,
           address: CONTRACTS.stabilityPool,
@@ -550,7 +550,7 @@ export function StabilityPool({ initialMarkets }: { initialMarkets: FlorinMarket
           args: [0n, false],
         });
         const updateMarkets = prepareMarketAction();
-				context.failure_stage = 'wallet_submission';
+        context.failure_stage = 'wallet_submission';
         const receipt = await waitForReceipt(await walletClient.writeContract(simulation.request), context);
         updateMarkets(receipt, { poolSize: Number(formatUnits(fusdReward, 18)) });
         setSuccess('FUSD rewards added to your deposit.');
@@ -562,7 +562,7 @@ export function StabilityPool({ initialMarkets }: { initialMarkets: FlorinMarket
           args: [account],
         });
         setStage('submitting');
-				context.failure_stage = 'simulation';
+        context.failure_stage = 'simulation';
         if (initialDeposit > 0n) {
           const simulation = await robinhoodPublicClient.simulateContract({
             account,
@@ -571,7 +571,7 @@ export function StabilityPool({ initialMarkets }: { initialMarkets: FlorinMarket
             functionName: 'withdrawFromSP',
             args: [0n, true],
           });
-					context.failure_stage = 'wallet_submission';
+          context.failure_stage = 'wallet_submission';
           await waitForReceipt(await walletClient.writeContract(simulation.request), context);
         } else {
           const simulation = await robinhoodPublicClient.simulateContract({
@@ -580,7 +580,7 @@ export function StabilityPool({ initialMarkets }: { initialMarkets: FlorinMarket
             abi: stabilityPoolAbi,
             functionName: 'claimAllCollGains',
           });
-					context.failure_stage = 'wallet_submission';
+          context.failure_stage = 'wallet_submission';
           await waitForReceipt(await walletClient.writeContract(simulation.request), context);
         }
         setSuccess('Stability Pool rewards claimed.');
@@ -597,8 +597,8 @@ export function StabilityPool({ initialMarkets }: { initialMarkets: FlorinMarket
     } catch (cause) {
       setError(errorMessage(cause));
       captureEvent('stability_pool_action_failed', {
-				...context,
-				...safeErrorDetails(cause),
+        ...context,
+        ...safeErrorDetails(cause),
         action,
         chain_id: ROBINHOOD_TESTNET_CHAIN_ID,
         wallet_kind: wallet.kind,
@@ -609,7 +609,7 @@ export function StabilityPool({ initialMarkets }: { initialMarkets: FlorinMarket
     }
   }
 
-	const buttonLabel = stabilityPoolButtonLabel(wallet.connected, stage, mode);
+  const buttonLabel = stabilityPoolButtonLabel(wallet.connected, stage, mode);
 
   return (
     <div className="swap">
@@ -653,13 +653,13 @@ export function StabilityPool({ initialMarkets }: { initialMarkets: FlorinMarket
         </div>
       </div>
 
-			<PoolPosition
-				connected={wallet.connected}
-				readFailed={position.isError}
-				deposit={deposit}
-				fusdReward={fusdReward}
-				spyReward={spyReward}
-			/>
+      <PoolPosition
+        connected={wallet.connected}
+        readFailed={position.isError}
+        deposit={deposit}
+        fusdReward={fusdReward}
+        spyReward={spyReward}
+      />
 
       <Tabs
         tab={rewardsMode ? (mode as Tab) : 'update'}
@@ -674,30 +674,30 @@ export function StabilityPool({ initialMarkets }: { initialMarkets: FlorinMarket
         }}
       />
 
-			<StabilityPoolActionField
-				mode={mode}
-				connected={wallet.connected}
-				state={actionState}
-				amountStr={amountStr}
-				setAmountStr={setAmountStr}
-				onModeChange={(next) => {
-					captureEvent('transaction_mode_changed', { context: 'stability_pool', mode: next });
-					setMode(next);
-					setAmountStr('');
-					setError(null);
-					setSuccess(null);
-				}}
-			/>
+      <StabilityPoolActionField
+        mode={mode}
+        connected={wallet.connected}
+        state={actionState}
+        amountStr={amountStr}
+        setAmountStr={setAmountStr}
+        onModeChange={(next) => {
+          captureEvent('transaction_mode_changed', { context: 'stability_pool', mode: next });
+          setMode(next);
+          setAmountStr('');
+          setError(null);
+          setSuccess(null);
+        }}
+      />
 
-			{/* Many visitors arrive from the landing calculator with no FUSD to deposit. */}
-			{mode === 'deposit' && (!wallet.connected || position.data?.walletBalance === 0n) && (
-				<p className="pool__need">
-					No FUSD yet?{' '}
-					<Link href="/#borrow" onClick={() => captureEvent('product_cta_clicked', { product: 'borrow', source: 'earn_no_fusd', destination: '/#borrow' })}>
-						Borrow it against your SPY →
-					</Link>
-				</p>
-			)}
+      {/* Many visitors arrive from the landing calculator with no FUSD to deposit. */}
+      {mode === 'deposit' && (!wallet.connected || position.data?.walletBalance === 0n) && (
+        <p className="pool__need">
+          No FUSD yet?{' '}
+          <Link href="/#borrow" onClick={() => captureEvent('product_cta_clicked', { product: 'borrow', source: 'earn_no_fusd', destination: '/#borrow' })}>
+            Borrow it against your SPY →
+          </Link>
+        </p>
+      )}
 
       {amountStr.trim() && validationError && <p className="swap__over">{validationError}</p>}
       <details className="swap__note">
@@ -713,7 +713,7 @@ export function StabilityPool({ initialMarkets }: { initialMarkets: FlorinMarket
         <div className="swap__error" role="alert">
           <p className="warn">Transaction failed.</p>
           <p className="swap__error-explanation">{error}</p>
-				<ErrorSupport />
+        <ErrorSupport />
         </div>
       )}
       {success && <p className="swap__success" role="status">{success}</p>}
