@@ -42,7 +42,6 @@
 		<section class="intro" aria-labelledby="blog-heading">
 			<h1 id="blog-heading">{{ tag.title if tag is defined else "Learn how DeFi works, and how to use it." }}</h1>
 			<p>{{ tag.description if tag is defined else "Ideas, perspectives, and practical guides from the Florin team." }}</p>
-			{% if pagename == 'index' %}<a class="button" href="https://docs.florin.so/media-kit/">Media kit <span aria-hidden="true">↗</span></a>{% endif %}
 			{% if tag is defined %}<nav class="tag-list" aria-label="Browse topics">{% if tag is defined %}<a href="{{ home }}">All stories</a>{% endif %}{% for slug, topic in active_tags.items() %}<a href="{{ pathto('tags/' ~ slug) }}"{% if pagename == 'tags/' ~ slug %} aria-current="page"{% endif %}>{{ topic.title }}</a>{% endfor %}</nav>{% endif %}
 		</section>
 		<section class="stories" aria-labelledby="stories-heading">
