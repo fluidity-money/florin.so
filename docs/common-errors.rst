@@ -4,8 +4,10 @@ Common errors and what they mean
 Wallet connection, authorization and network
 --------------------------------------------
 
-No browser wallet found and Reown is not configured
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+No browser wallet found
+~~~~~~~~~~~~~~~~~~~~~~~
+
+
 
 Wallet unavailable or connection failed
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

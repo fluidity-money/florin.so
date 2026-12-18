@@ -1,4 +1,4 @@
-"""Replace the dedicated blog storage zone, then invalidate its CDN cache."""
+"""Upload blog without deleting stored files, then invalidate its CDN cache."""
 
 import json
 import os
@@ -28,9 +28,6 @@ def request(method, url, key, data=None):
 			with opener.open(req, timeout=120) as response:
 				return response.read()
 		except HTTPError as error:
-			# A retried DELETE may find the first attempt already succeeded.
-			if method == 'DELETE' and error.code == 404:
-				return b''
 			if error.code not in (408, 429, 500, 502, 503, 504) or attempt == 3:
 				raise RuntimeError(f'{method} failed with HTTP {error.code}') from None
 		except (URLError, TimeoutError):
@@ -58,27 +55,12 @@ def configuration(env):
 	return f'https://{host}/{zone}/', storage_key, pull_zone, api_key
 
 
-def listing(raw):
-	entries = json.loads(raw)
-	if not isinstance(entries, list):
-		raise ValueError('Expected a Bunny directory listing')
-	paths = []
-	for entry in entries:
-		name = entry['ObjectName']
-		if not isinstance(name, str) or name in ('', '.', '..') or '/' in name or '\\' in name:
-			raise ValueError('Unsafe object name in storage listing')
-		if not isinstance(entry['IsDirectory'], bool):
-			raise ValueError('Invalid storage object type')
-		paths.append(quote(name, safe='') + ('/' if entry['IsDirectory'] else ''))
-	return paths
-
-
 def deploy(root, env, send=request):
 	base, storage_key, pull_zone, api_key = configuration(env)
 	if not (root / 'index.html').is_file() or not (root / 'index.html').stat().st_size:
-		raise ValueError('Missing or empty built blog index.html; refusing to clear storage')
+		raise ValueError('Missing or empty built blog index.html; refusing to upload')
 	files = sorted(path for path in root.rglob('*') if path.is_file())
-	# Read every file before deletion so local permission/read failures are harmless.
+	# Read every file before upload so local permission/read failures are harmless.
 	payloads = []
 	for path in files:
 		if path.is_symlink() or any(parent.is_symlink() for parent in path.parents):
@@ -89,13 +71,6 @@ def deploy(root, env, send=request):
 	storage_info = json.loads(send('GET', f'https://api.bunny.net/storagezone/{zone_info["StorageZoneId"]}', api_key))
 	if storage_info.get('Name') != env['BUNNY_BLOG_STORAGE_ZONE']:
 		raise ValueError('Pull zone does not serve the configured blog storage zone')
-	paths = listing(send('GET', base, storage_key))
-	print(f'Clearing {len(paths)} root entries from the dedicated blog storage zone', flush=True)
-	for path in paths:
-		# Bunny recursively deletes directory contents. Never DELETE the zone root.
-		send('DELETE', base + path, storage_key)
-	if listing(send('GET', base, storage_key)):
-		raise RuntimeError('Storage is not empty after deletion; refusing to upload')
 	for path, data in payloads:
 		send('PUT', base + path, storage_key, data)
 	print(f'Uploaded {len(payloads)} files; purging the blog pull zone', flush=True)

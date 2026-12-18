@@ -3,7 +3,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from deploy_docs import deploy, listing
+from deploy_docs import deploy
 
 
 ENV = {
@@ -23,10 +23,10 @@ class DeploymentTests(unittest.TestCase):
 		(self.root / 'index.html').write_text('<h1>Docs</h1>')
 		(self.root / 'font file.woff2').write_bytes(b'\x00\xff\x01')
 		self.calls = []
-		self.list_count = 0
 		self.failure = None
 		self.storage_name = 'florin-docs'
-		self.remains = False
+		self.base = 'https://storage.bunnycdn.com/florin-docs/'
+		self.remote = {self.base + 'old directory/old.html': b'keep', self.base + 'index.html': b'old'}
 
 	def send(self, method, url, key, data=None):
 		self.calls.append((method, url, key, data))
@@ -36,23 +36,23 @@ class DeploymentTests(unittest.TestCase):
 			return b'{"StorageZoneId": 456}'
 		if '/storagezone/' in url:
 			return json.dumps({'Name': self.storage_name}).encode()
-		if method == 'GET':
-			self.list_count += 1
-			if self.list_count == 1 or self.remains:
-				return b'[{"ObjectName":"old directory","IsDirectory":true},{"ObjectName":"old.html","IsDirectory":false}]'
-			return b'[]'
+		if method == 'PUT':
+			self.remote[url] = data
+		elif method != 'POST':
+			raise AssertionError(f'Unexpected request: {method} {url}')
 		return b''
 
-	def test_clear_then_upload_then_purge(self):
+	def test_upload_preserves_existing_files_then_purges(self):
 		deploy(self.root, ENV, self.send)
 		self.assertEqual([call[0] for call in self.calls],
-			['GET', 'GET', 'GET', 'DELETE', 'DELETE', 'GET', 'PUT', 'PUT', 'POST'])
-		self.assertTrue(self.calls[3][1].endswith('/old%20directory/'))
-		self.assertEqual(self.calls[6][3], b'\x00\xff\x01')
-		self.assertTrue(self.calls[6][1].endswith('/font%20file.woff2'))
+			['GET', 'GET', 'PUT', 'PUT', 'POST'])
+		self.assertEqual(self.remote[self.base + 'old directory/old.html'], b'keep')
+		self.assertEqual(self.remote[self.base + 'index.html'], (self.root / 'index.html').read_bytes())
+		self.assertEqual(self.calls[2][3], b'\x00\xff\x01')
+		self.assertTrue(self.calls[2][1].endswith('/font%20file.woff2'))
 		self.assertEqual(self.calls[-1][1], 'https://api.bunny.net/pullzone/123/purgeCache')
 		self.assertEqual(self.calls[-1][2], ENV['BUNNY_API_KEY'])
-		self.assertEqual(self.calls[3][2], ENV['BUNNY_STORAGE_ACCESS_KEY'])
+		self.assertEqual(self.calls[2][2], ENV['BUNNY_STORAGE_ACCESS_KEY'])
 
 	def test_missing_build_never_contacts_storage(self):
 		(self.root / 'index.html').unlink()
@@ -67,39 +67,32 @@ class DeploymentTests(unittest.TestCase):
 				deploy(self.root, {**ENV, key: value}, self.send)
 		self.assertEqual(self.calls, [])
 
-	def test_mismatched_zone_never_deletes(self):
+	def test_mismatched_zone_never_uploads(self):
 		self.storage_name = 'docs'
 		with self.assertRaises(ValueError):
 			deploy(self.root, ENV, self.send)
 		self.assertTrue(all(call[0] == 'GET' for call in self.calls))
 
-	def test_delete_and_upload_failures_prevent_purge(self):
-		for failure in ['DELETE', 'PUT']:
-			self.calls = []
-			self.list_count = 0
-			self.failure = failure
-			with self.subTest(failure=failure), self.assertRaises(RuntimeError):
-				deploy(self.root, ENV, self.send)
-			self.assertNotIn('POST', [call[0] for call in self.calls])
-
-	def test_remaining_files_prevent_upload(self):
-		self.remains = True
+	def test_upload_failure_prevents_purge_and_preserves_existing_files(self):
+		self.failure = 'PUT'
+		before = self.remote.copy()
 		with self.assertRaises(RuntimeError):
 			deploy(self.root, ENV, self.send)
-		self.assertNotIn('PUT', [call[0] for call in self.calls])
+		self.assertNotIn('POST', [call[0] for call in self.calls])
+		self.assertEqual(self.remote, before)
 
 	def test_purge_failure_fails_deployment(self):
 		self.failure = 'POST'
 		with self.assertRaises(RuntimeError):
 			deploy(self.root, ENV, self.send)
 
-	def test_prefix_only_applies_to_uploads(self):
+	def test_prefixed_upload_preserves_root_files(self):
 		deploy(self.root, {**ENV, 'BUNNY_STORAGE_PATH': '/docs path/'}, self.send)
 		for method, url, key, data in self.calls:
-			if method == 'DELETE':
-				self.assertTrue(url.startswith('https://storage.bunnycdn.com/florin-docs/old'))
 			if method == 'PUT':
 				self.assertIn('/florin-docs/docs%20path/', url)
+		self.assertEqual(self.remote[self.base + 'index.html'], b'old')
+		self.assertEqual(self.remote[self.base + 'old directory/old.html'], b'keep')
 
 	def test_invalid_prefix_never_contacts_storage(self):
 		for prefix in ['../docs', 'docs/../other', 'docs/./other', 'docs\\other']:
@@ -107,28 +100,11 @@ class DeploymentTests(unittest.TestCase):
 				deploy(self.root, {**ENV, 'BUNNY_STORAGE_PATH': prefix}, self.send)
 		self.assertEqual(self.calls, [])
 
-	def test_malformed_listing_never_deletes(self):
-		for raw in [b'{}', b'not json', b'[{"ObjectName":"ok","IsDirectory":"false"}]',
-			b'[{"ObjectName":"ok","IsDirectory":false},{"ObjectName":"..","IsDirectory":true}]']:
-			self.calls = []
-			def send(method, url, key, data=None):
-				if url == 'https://storage.bunnycdn.com/florin-docs/':
-					return raw
-				return self.send(method, url, key, data)
-			with self.subTest(raw=raw), self.assertRaises(ValueError):
-				deploy(self.root, ENV, send)
-			self.assertTrue(all(call[0] == 'GET' for call in self.calls))
-
 	def test_symlink_never_contacts_storage(self):
 		(self.root / 'linked.html').symlink_to(self.root / 'index.html')
 		with self.assertRaises(ValueError):
 			deploy(self.root, ENV, self.send)
 		self.assertEqual(self.calls, [])
-
-	def test_unsafe_listing_rejected(self):
-		for name in ['..', '.', '/docs', 'sub/file', 'sub\\file', '']:
-			with self.subTest(name=name), self.assertRaises(ValueError):
-				listing(json.dumps([{'ObjectName': name, 'IsDirectory': True}]))
 
 
 if __name__ == '__main__':
