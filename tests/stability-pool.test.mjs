@@ -15,7 +15,7 @@ test('stability page reads the connected wallet position and rewards', () => {
 });
 
 test('pool position shows only for a connected wallet with a deposit, rewards or a read error', () => {
-	const body = stability.match(/function PoolPosition\([\s\S]*?\) \{\n([\s\S]*?)\n\treturn \(/)?.[1];
+	const body = stability.match(/function PoolPosition\([\s\S]*?\) \{\n([\s\S]*?)\n[\t ]+return \(/)?.[1];
 	assert.ok(body);
 	const show = new Function('connected', 'readFailed', 'deposit', 'fusdReward', 'spyReward', `${body}\nreturn true;`);
 	assert.equal(show(false, false, 5n, 0n, 0n), null);
@@ -24,7 +24,7 @@ test('pool position shows only for a connected wallet with a deposit, rewards or
 	assert.equal(show(true, false, 0n, 1n, 0n), true);
 	assert.equal(show(true, false, 0n, 0n, 1n), true);
 	assert.equal(show(true, true, 0n, 0n, 0n), true);
-	assert.match(stability, /<PoolPosition\n\t+connected=\{wallet\.connected\}\n\t+readFailed=\{position\.isError\}/);
+	assert.match(stability, /<PoolPosition\n[\t ]+connected=\{wallet\.connected\}\n[\t ]+readFailed=\{position\.isError\}/);
 });
 
 test('stability page can deposit and withdraw FUSD', () => {

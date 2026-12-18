@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import test from 'node:test';
 import ts from 'typescript';
+import { loanControlsSource, executeLoanControl } from './loan-controls-source-helper.mjs';
 import { renderToStaticMarkup } from 'react-dom/server';
 
 const require = createRequire(import.meta.url);
@@ -74,17 +75,29 @@ test('explicit toggles work in both directions, but never while pending', () => 
 test('both controls share selection; even reselecting FUSD cancels intro without changing amounts', () => {
 	assert.equal((form.match(/onChange=\{selectLoanToken\}/g) || []).length, 2);
 	assert.match(form, /<LoanTokenToggle[\s\S]*?value=\{loanToken\}[\s\S]*?disabled=\{pending\}/);
-	const body = form.match(/function selectLoanToken\(symbol: LoanToken\) \{([\s\S]*?)\n\t\}/)[1];
+	const body = loanControlsSource(form).functionBody('selectLoanToken');
 	for (const pending of [false, true]) {
-		for (const symbol of ['FUSD', 'USDG']) {
-			const state = { intro: true, token: 'FUSD', events: [] };
-			new Function('symbol', 'pending', 'loanToken', 'setLoanTokenIntro', 'setLoanToken', 'captureEvent', 'maxLoanRequest', body)(
-				symbol, pending, state.token, (value) => { state.intro = value; },
-				(value) => { state.token = value; }, (...args) => state.events.push(args), { current: null },
-			);
-			assert.equal(state.intro, pending);
-			assert.equal(state.token, pending ? 'FUSD' : symbol);
-			assert.equal(state.events.length, !pending && symbol !== 'FUSD' ? 1 : 0);
+		for (const currentToken of ['FUSD', 'USDG']) {
+			for (const symbol of ['FUSD', 'USDG']) {
+				const request = { account: 'wallet', loanToken: currentToken, collateralWei: 10n, rateWei: 1n };
+				const maxLoanRequest = { current: request };
+				const state = { intro: true, token: currentToken, events: [], debt: '3000', collateral: '10' };
+				executeLoanControl(body, {
+					symbol, pending, loanToken: currentToken, maxLoanRequest,
+					setLoanTokenIntro: value => { state.intro = value; },
+					setLoanToken: value => { state.token = value; },
+					captureEvent: (...args) => state.events.push(args),
+					setDebtStr: value => { state.debt = value; },
+					setSpyStr: value => { state.collateral = value; },
+				});
+				assert.equal(state.intro, pending);
+				assert.equal(state.token, pending ? currentToken : symbol);
+				assert.equal(maxLoanRequest.current, pending ? request : null);
+				assert.equal(state.debt, '3000');
+				assert.equal(state.collateral, '10');
+				assert.deepEqual(state.events, !pending && symbol !== currentToken
+					? [['loan_token_selected', { context: 'open_position', asset: symbol }]] : []);
+			}
 		}
 	}
 	assert.doesNotMatch(body, /setDebtStr|setSpyStr|setAutoMaxLoan/);
