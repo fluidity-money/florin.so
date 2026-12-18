@@ -6,16 +6,6 @@ import { setThemeMode, useThemeMode } from '../lib/theme-mode';
 import { useHydrated } from '../lib/use-hydrated';
 import { TokenIcon } from './token-icon';
 
-// Inline rather than a file in /public so the glyph inherits `currentColor`
-// and picks up the link's hover state without a second copy of the asset.
-function XLogo() {
-  return (
-    <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true">
-      <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-    </svg>
-  );
-}
-
 // One FUSD redeems for a dollar of collateral. Shown until FUSD has a market.
 const FUSD_REDEMPTION_USD = 1;
 
@@ -78,15 +68,6 @@ export function Footer() {
     <footer className="site-footer">
       <div className="site-footer__inner">
         <div className="site-footer__start">
-          <a
-            className="site-footer__social"
-            href="https://x.com/FlorinProtocol"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="Florin on X"
-          >
-            <XLogo />
-          </a>
           <VersionStamp />
       <a
         className="site-footer__link"
