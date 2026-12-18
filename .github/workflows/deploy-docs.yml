@@ -9,7 +9,7 @@ on:
 permissions:
   contents: read
 
-# Never interrupt clearing/replacing storage with another release.
+# Never interrupt an upload with another release.
 concurrency:
   group: deploy-docs-bunny
   cancel-in-progress: false
@@ -38,7 +38,7 @@ jobs:
         run: python -m unittest discover -s .github/scripts -p 'test_deploy_docs.py'
       - name: Build HTML
         run: make -C docs html
-      - name: Clear storage, upload docs, and purge CDN
+      - name: Upload docs and purge CDN cache
         env:
           BUNNY_STORAGE_HOST: ${{ secrets.BUNNY_STORAGE_HOST }}
           BUNNY_STORAGE_ZONE: ${{ vars.BUNNY_STORAGE_ZONE }}

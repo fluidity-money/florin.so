@@ -9,7 +9,7 @@ on:
 permissions:
   contents: read
 
-# Never cancel a deployment halfway through clearing/replacing storage.
+# Never interrupt an upload with another release.
 concurrency:
   group: deploy-blog-bunny
   cancel-in-progress: false
@@ -43,7 +43,7 @@ jobs:
         run: python -m sphinx -W --keep-going -b dirhtml blog blog/_build/html
       - name: Check blog pages and social images
         run: python blog/check_site.py
-      - name: Clear storage, upload blog, and purge CDN
+      - name: Upload blog and purge CDN cache
         env:
           BUNNY_BLOG_STORAGE_HOST: ${{ vars.BUNNY_BLOG_STORAGE_HOST }}
           BUNNY_BLOG_STORAGE_ZONE: ${{ vars.BUNNY_BLOG_STORAGE_ZONE }}
