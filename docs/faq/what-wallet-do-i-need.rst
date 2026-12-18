@@ -4,7 +4,8 @@
 Supported wallets
 =================
 
-Any EVM wallet should work with Florin, but the team has tested the following and recommends these:
+Any EVM wallet should work with Florin, but the team has tested the following and
+recommends these:
 
 1. Rabby wallet
 
@@ -14,6 +15,6 @@ Any EVM wallet should work with Florin, but the team has tested the following an
 
 4. Robinhood Wallet
 
-Any EVM wallet works. Click Connect wallet on `florin.so <https://florin.so>`_ and pick a browser
-wallet, or scan the QR code with a mobile wallet through WalletConnect. Switch to Robinhood
-Chain testnet when your wallet asks.
+To connect to Florin, click Connect wallet on `florin.so <https://florin.so>`_ and pick your
+browser wallet, or scan the QR code with a mobile wallet through WalletConnect. Switch to
+Robinhood Chain testnet when your wallet asks.
