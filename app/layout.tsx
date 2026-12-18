@@ -13,8 +13,8 @@ import { THEME_INIT_SCRIPT } from '../lib/theme-init';
 
 // Canonical URLs and product copy belong to individual pages, not every route.
 export const metadata: Metadata = {
-	metadataBase: new URL('https://florin.so'),
-	title: 'Florin',
+  metadataBase: new URL('https://florin.so'),
+  title: 'Florin',
 };
 
 // Light defaults and fonts on <html>; CSS owns the adaptive semantic tokens.
@@ -25,7 +25,7 @@ export default async function RootLayout({
 }: {
   children: ReactNode;
 }) {
-	const initialMarkets = await fetchFlorinMarkets();
+  const initialMarkets = await fetchFlorinMarkets();
   return (
     <html lang="en" style={style} suppressHydrationWarning>
       <head>
@@ -35,12 +35,12 @@ export default async function RootLayout({
       <body>
         <Providers initialMarkets={initialMarkets}>
           <Header />
-			<SafetyModeBanner />
+      <SafetyModeBanner />
           <main className="main">{children}</main>
           <Footer />
         </Providers>
         <CookieConsent />
-		<SpeedInsights />
+    <SpeedInsights />
       </body>
     </html>
   );
