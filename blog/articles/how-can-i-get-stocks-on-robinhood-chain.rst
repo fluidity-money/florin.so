@@ -1,7 +1,9 @@
-How can I get Stock Tokens on Robinhood Chain?
-==============================================
+How can I get stocks on Robinhood Chain?
+========================================
 
-Stock Tokens are stocks that are tradeable as ERC20 tokens on Robinhood Chain. These stocks include:
+How can I get stocks on-chain on the Robinhood Chain blockchain? Let's dive in!
+
+The Stock Tokens include:
 
 AAPL — Apple Inc.
 AMD  — Advanced Micro Devices, Inc.
@@ -39,6 +41,11 @@ TSM  — Taiwan Semiconductor Manufacturing Company Limited
 USAR — USA Rare Earth, Inc.
 USO  — United States Oil Fund, LP
 
+They can be lent out, traded for each other (and more)
+
 How do we actually get Apple stock tokens (for example)? There are a few ways:
 
-Purchasing using the Robinhood Crypto App
+Purchasing using Robinhood Wallet
+"""""""""""""""""""""""""""""""""
+
+Robinhood Stocks can be purchased using a credit or debit card with Robinhood Wallet, Robinhood's self custody app. First, we need to register:

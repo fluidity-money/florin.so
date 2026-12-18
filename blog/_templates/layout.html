@@ -8,6 +8,7 @@
 	{% set current = all_posts|selectattr('slug', 'equalto', pagename)|first %}
 	<meta name="description" content="{{ page_description|e }}">
 	<link rel="canonical" href="{{ canonical_url|e }}">
+	<link rel="alternate" type="application/rss+xml" title="Florin Field Guide" href="{{ pathto('rss.xml', 1) }}">
 	<meta property="og:site_name" content="Florin Field Guide">
 	<meta property="og:type" content="{{ 'article' if current else 'website' }}">
 	<meta property="og:title" content="{{ title|striptags|e }}">
@@ -83,6 +84,7 @@
 	</main>
 	<footer class="site-footer shell">
 		<a class="brand" href="{{ home }}" aria-label="Florin Field Guide home"><span class="brand-mark" aria-hidden="true"></span>Florin</a>
+		<a class="button" href="{{ pathto('rss.xml', 1) }}" aria-label="Subscribe via RSS">RSS</a>
 		<a href="https://florin.so/open">Open app <span aria-hidden="true">↗</span></a>
 	</footer>
 </body>

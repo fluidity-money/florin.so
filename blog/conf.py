@@ -10,7 +10,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 project = 'Florin Field Guide'
 copyright = '2026, Florin'
 author = 'Florin'
-extensions = ['covers', 'seo']
+extensions = ['covers', 'seo', 'rss']
 html_baseurl = os.environ.get('BLOG_BASE_URL', 'https://blog.florin.so/').rstrip('/') + '/'
 templates_path = ['_templates']
 exclude_patterns = ['_build', '_includes', 'README.rst', 'Thumbs.db', '.DS_Store']
@@ -30,10 +30,10 @@ html_permalinks = False
 # Monthly changefreq is a crawl hint, not an automatically advanced update date.
 posts = [
 	{
-		'slug': 'articles/how-can-i-get-stock-tokens-on-robinhood-chain',
+		'slug': 'articles/how-can-i-get-stocks-on-robinhood-chain',
 		'visible': False,
-		'title': 'How can I get Stock Tokens on Robinhood Chain?',
-		'description': 'Learn how to get Stock Tokens on Robinhood Chain using various applications.',
+		'title': 'How can I get stocks on Robinhood Chain?',
+		'description': 'Learn how to get stocks on Robinhood Chain using different approaches.',
 		'category': 'DeFi essentials',
 		'tags': ['defi'],
 		'reading_time': '3 min read',
