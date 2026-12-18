@@ -18,5 +18,4 @@ Alex via one these methods:
 | Contact method |                      Contact                      |
 |----------------|---------------------------------------------------|
 | Telegram       | [doggish](https://t.me/doggish)                   |
-| Discord        | bayge                                             |
 | Email          | [alex@florin.so](mailto:alex@florin.so)           |
