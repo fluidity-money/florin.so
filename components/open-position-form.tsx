@@ -217,10 +217,17 @@ export function OpenPositionForm({ initialMarkets, showNotes = true, collapsible
 	const [minted, setMinted] = useState(false);
 	const [openedPosition, setOpenedPosition] = useState<FlorinPosition | null>(null);
 	const maxLoanRequest = useRef<{ account: Address | null; loanToken: LoanToken; collateralWei: bigint; rateWei: bigint } | null>(null);
+	// The loan follows the collateral at the medium suggestion until the user
+	// sets it (typing, a chip or a prefill). Clearing the loan hands it back.
+	const loanSetByUser = useRef(false);
+	const autoLoanTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+	const [autoLoanNonce, setAutoLoanNonce] = useState(0);
+	useEffect(() => () => clearTimeout(autoLoanTimer.current), []);
 	const formStarted = useRef(false);
 	const interestRateInput = useRef<HTMLInputElement>(null);
 
 	function markFormStarted(firstField: 'collateral' | 'borrow_amount' | 'interest_rate') {
+		clearTimeout(autoLoanTimer.current);
 		maxLoanRequest.current = null;
 		setEngaged(true);
 		if (formStarted.current) return;
@@ -241,6 +248,8 @@ export function OpenPositionForm({ initialMarkets, showNotes = true, collapsible
 		function prefill(event: Event) {
 			const { fusd } = (event as CustomEvent<BorrowPrefill>).detail;
 			if (stage !== 'idle') return;
+			clearTimeout(autoLoanTimer.current);
+			loanSetByUser.current = true;
 			maxLoanRequest.current = null;
 			setLoanToken('FUSD');
 			setDebtStr(fusd);
@@ -284,7 +293,7 @@ export function OpenPositionForm({ initialMarkets, showNotes = true, collapsible
 	useEffect(() => {
 		const request = maxLoanRequest.current;
 		if (!request) return;
-		if (request.account !== account || !wallet.connected || request.loanToken !== loanToken || request.collateralWei !== collateralWei || request.rateWei !== rateWei || pending) {
+		if (request.account !== account || (request.account !== null && !wallet.connected) || request.loanToken !== loanToken || request.collateralWei !== collateralWei || request.rateWei !== rateWei || pending) {
 			maxLoanRequest.current = null;
 			return;
 		}
@@ -294,7 +303,20 @@ export function OpenPositionForm({ initialMarkets, showNotes = true, collapsible
 		const amount = Math.floor(Number(formatUnits(maxBorrowWei, decimals)) * DEBT_SUGGESTIONS[1]);
 		const principal = usdgSelected ? usdgPrincipal(parseUnits(String(amount), decimals), swap!) : parseUnits(String(amount), 18);
 		if (principal >= MIN_DEBT) setDebtStr(String(amount));
-	}, [account, wallet.connected, loanToken, collateralWei, rateWei, pending, quoteReady, maxBorrowWei, usdgSelected, swap]);
+	}, [account, wallet.connected, loanToken, collateralWei, rateWei, pending, quoteReady, maxBorrowWei, usdgSelected, swap, autoLoanNonce]);
+
+	// Typing collateral clears a loan the user hasn't set, then asks for the
+	// medium suggestion once typing pauses, so the field doesn't jump per key.
+	function followCollateral(nextCollateralWei: bigint) {
+		if (loanSetByUser.current) return;
+		setDebtStr('');
+		if (nextCollateralWei <= 0n) return;
+		autoLoanTimer.current = setTimeout(() => {
+			if (loanSetByUser.current) return;
+			maxLoanRequest.current = { account, loanToken, collateralWei: nextCollateralWei, rateWei };
+			setAutoLoanNonce((n) => n + 1);
+		}, 300);
+	}
 
 	function calculateBorrowPreview() {
 		const priceReady = stateReady;
@@ -618,6 +640,7 @@ export function OpenPositionForm({ initialMarkets, showNotes = true, collapsible
 						onChange={(event) => {
 							markFormStarted('collateral');
 							setSpyStr(event.target.value);
+							followCollateral(parseToken(event.target.value));
 						}} aria-label="SPY collateral" />
 					<button
 						type="button"
@@ -628,6 +651,7 @@ export function OpenPositionForm({ initialMarkets, showNotes = true, collapsible
 							if (pending || !wallet.connected || !chainState.data || chainState.isError || chainState.data.balance <= 0n) return;
 							markFormStarted('collateral');
 							captureEvent('max_amount_selected', { context: 'open_position', asset: 'SPY' });
+							loanSetByUser.current = false;
 							maxLoanRequest.current = { account, loanToken, collateralWei: chainState.data.balance, rateWei };
 							setSpyStr(formatUnits(chainState.data.balance, 18));
 							setDebtStr('');
@@ -664,6 +688,7 @@ export function OpenPositionForm({ initialMarkets, showNotes = true, collapsible
 						}}
 						onChange={(event) => {
 							markFormStarted('borrow_amount');
+							loanSetByUser.current = event.target.value.trim() !== '';
 							setDebtStr(event.target.value.replaceAll(',', ''));
 						}} aria-label={`${loanToken} to borrow`} />
 					<TokenSelect
@@ -697,6 +722,7 @@ export function OpenPositionForm({ initialMarkets, showNotes = true, collapsible
 								onClick={() => {
 									markFormStarted('borrow_amount');
 									captureEvent('loan_suggestion_selected', { context: 'open_position', risk });
+									loanSetByUser.current = true;
 									setDebtStr(String(amount));
 								}}
 							>
