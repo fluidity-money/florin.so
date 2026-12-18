@@ -106,7 +106,6 @@ Partnered ecosystems
    how-does-florin-differ-from-liquity
    developers
    risk-disclosure
-   smart-contract-architecture
    deployment-addresses
    faq
    market-hours-interactive-calendar
