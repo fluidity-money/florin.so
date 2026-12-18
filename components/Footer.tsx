@@ -19,13 +19,15 @@ function XLogo() {
 // One FUSD redeems for a dollar of collateral. Shown until FUSD has a market.
 const FUSD_REDEMPTION_USD = 1;
 
-// Link the deployed tag to its source on GitHub, with a version-only fallback.
-const APP_VERSION = process.env.NEXT_PUBLIC_APP_VERSION;
+// Keep the release source link, but display the deployed commit's date.
+const COMMIT_DATE = process.env.NEXT_PUBLIC_COMMIT_DATE;
 const RELEASE_TAG = process.env.NEXT_PUBLIC_RELEASE_TAG;
 
 function VersionStamp() {
+  if (!COMMIT_DATE) return null;
+  const label = <>Updated at <time dateTime={COMMIT_DATE}>{COMMIT_DATE}</time></>;
   if (!RELEASE_TAG) {
-    return APP_VERSION ? <span className="site-footer__version">v{APP_VERSION}</span> : null;
+    return <span className="site-footer__version">{label}</span>;
   }
   return (
     <a
@@ -33,9 +35,8 @@ function VersionStamp() {
       href={`https://github.com/fluidity-money/florin.so/tree/${encodeURIComponent(RELEASE_TAG)}`}
       target="_blank"
       rel="noopener noreferrer"
-      aria-label={`Release ${RELEASE_TAG}`}
     >
-      {RELEASE_TAG}
+      {label}
     </a>
   );
 }
@@ -97,7 +98,7 @@ export function Footer() {
       </a>
       <a
         className="site-footer__link"
-        href="https://docs.florin.so"
+        href="https://docs.florin.so/common-errors/"
         target="_blank"
         rel="noopener noreferrer"
       >

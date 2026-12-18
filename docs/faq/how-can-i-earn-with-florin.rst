@@ -1,3 +1,4 @@
+:last-updated: 2026-12-18
 :seo-title: Earn with FUSD in the Stability Pool
 :seo-description: Deposit FUSD in the Stability Pool to earn borrower interest and SPY from liquidations. Withdraw any time.
 

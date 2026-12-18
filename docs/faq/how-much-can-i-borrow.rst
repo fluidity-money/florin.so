@@ -1,3 +1,4 @@
+:last-updated: 2026-12-18
 :seo-title: How much FUSD can I borrow against SPY?
 :seo-description: Borrow up to 90.9% of your SPY collateral value, with a minimum of 1,000 FUSD. Leave a buffer to avoid liquidation.
 

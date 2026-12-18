@@ -1,3 +1,4 @@
+:last-updated: 2026-12-18
 :seo-title: What does Florin cost? Interest and fees
 :seo-description: Using Florin costs gas in ETH, the interest rate you choose, an upfront fee of 7 days of interest, and a refundable gas deposit.
 

@@ -1,3 +1,4 @@
+:last-updated: 2026-12-18
 :seo-title: How to repay or close a Florin loan
 :seo-description: Repay part of your FUSD loan or close it from the Manage page. There is no lockup and no repayment date.
 

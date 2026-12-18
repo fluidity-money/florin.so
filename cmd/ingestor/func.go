@@ -61,6 +61,8 @@ func liquityTopics() []ethCommon.Hash {
 		liquity.TopicHintHelpersAddressChanged,
 		liquity.TopicInterestRouterAddressChanged,
 		liquity.TopicLastGoodPriceUpdated,
+		liquity.TopicHolidayWordUpdated,
+		liquity.TopicStockMarketWordUpdated,
 		liquity.TopicLastFeeOpTimeUpdated,
 		liquity.TopicLiquidation,
 		liquity.TopicMetadataNFTAddressChanged,
@@ -260,6 +262,9 @@ func decodeContractLog(args IngestorArgs, l ethTypes.Log) (any, error) {
 	}
 	if len(l.Topics) > 0 {
 		topic := l.Topics[0]
+		if (topic == liquity.TopicHolidayWordUpdated || topic == liquity.TopicStockMarketWordUpdated) && l.Address != args.Contracts.PriceFeedAddress {
+			return nil, nil
+		}
 		if !slices.Contains(liquityTopics(), topic) {
 			return nil, nil
 		}

@@ -1,3 +1,4 @@
+:last-updated: 2026-12-18
 :seo-title: Florin media kit: logos, colours and boilerplate
 :seo-description: Download the Florin logo in SVG and PNG, and find Florin's brand colours and a short description for press and partners.
 

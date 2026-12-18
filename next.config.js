@@ -16,6 +16,17 @@ function releaseTag() {
 	}
 }
 
+// Use the checked-out commit's date, never the build machine's current date.
+function commitDate() {
+	try {
+		return execSync('git log -1 --format=%cs HEAD', { stdio: ['ignore', 'pipe', 'ignore'] })
+			.toString()
+			.trim();
+	} catch {
+		return '';
+	}
+}
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
@@ -23,6 +34,7 @@ const nextConfig = {
   env: {
     NEXT_PUBLIC_APP_VERSION: version,
 		NEXT_PUBLIC_RELEASE_TAG: releaseTag(),
+		NEXT_PUBLIC_COMMIT_DATE: commitDate(),
   },
   // Multiply was renamed Leverage. Keep old links and posts working.
   async redirects() {

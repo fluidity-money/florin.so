@@ -30,8 +30,8 @@ exclude_patterns = ['_build', 'Thumbs.db', '.DS_Store', '**/.*']
 html_theme = 'alabaster'
 html_static_path = ['_static']
 html_favicon = '_static/images/favicon.ico'
-html_css_files = ['book.css', 'faq.css']
-html_js_files = ['graph-examples.js', 'copy-contents.js', 'faq-search.js', 'intercom.js']
+html_css_files = ['book.css', 'faq.css', 'market-calendar.css']
+html_js_files = ['graph-examples.js', 'copy-contents.js', 'faq-search.js', 'search-shortcut.js', 'market-calendar-data.js', 'market-calendar.js', 'intercom.js']
 # Publish only Sphinx's discovered documents, never the entire source directory.
 html_copy_source = True
 html_sourcelink_suffix = '.txt'

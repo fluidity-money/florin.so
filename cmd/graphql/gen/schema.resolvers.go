@@ -336,6 +336,41 @@ func (r *mutationResolver) RecordQuestion(ctx context.Context, text string) (boo
 	return true, nil
 }
 
+// MarketHours is the resolver for the marketHours field.
+func (r *queryResolver) MarketHours(ctx context.Context, priceFeed string) (*model.MarketHours, error) {
+	if !ethCommon.IsHexAddress(priceFeed) {
+		return nil, fmt.Errorf("invalid price feed address")
+	}
+	var result model.MarketHours
+	var holidays []byte
+	err := r.Db.QueryRowContext(ctx, `
+		SELECT
+			(SELECT word::text
+			 FROM liquity_events_stock_market_word_updated
+			 WHERE emitter_addr = $1
+			 ORDER BY block_number DESC, id DESC
+			 LIMIT 1),
+			COALESCE((
+				SELECT jsonb_agg(jsonb_build_object(
+					'key', key::text, 'newValue', new_value::text
+				) ORDER BY key)
+				FROM (
+					SELECT DISTINCT ON (key) key, new_value
+					FROM liquity_events_holiday_word_updated
+					WHERE emitter_addr = $1
+					ORDER BY key, block_number DESC, id DESC
+				) latest
+			), '[]'::jsonb)
+	`, strings.ToLower(ethCommon.HexToAddress(priceFeed).Hex())).Scan(&result.StockMarketWord, &holidays)
+	if err != nil {
+		return nil, fmt.Errorf("query market hours: %w", err)
+	}
+	if err := json.Unmarshal(holidays, &result.HolidayWords); err != nil {
+		return nil, fmt.Errorf("decode holiday words: %w", err)
+	}
+	return &result, nil
+}
+
 // BorrowDetails is the resolver for the borrowDetails field.
 func (r *queryResolver) BorrowDetails(ctx context.Context) ([]*model.BorrowDetails, error) {
 	var collateral, debt, averageRateRaw string

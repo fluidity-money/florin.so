@@ -1,3 +1,4 @@
+:last-updated: 2026-12-18
 :seo-title: Risks of using Florin
 :seo-description: The main risks of Florin are liquidation, redemption, smart contract bugs, oracle failures and Stock Token issuer risk.
 

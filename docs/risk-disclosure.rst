@@ -1,3 +1,4 @@
+:last-updated: 2026-12-18
 :seo-title: Florin risks: collateral, FUSD and smart contracts
 :seo-description: Review Florin risks covering Stock Token collateral, liquidations, FUSD depegs, oracles, market closures, governance, and smart contract security.
 

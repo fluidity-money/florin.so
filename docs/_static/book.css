@@ -188,6 +188,7 @@ div.body h2 { margin: 1.8em 0 0.6em; font-size: 28px; }
 div.body h3 { margin: 1.5em 0 0.5em; font-size: 23px; }
 div.body p, div.body li { line-height: 1.6; }
 div.body p { margin: 0 0 1.1em; }
+div.body p.page-updated { color: var(--muted); font-size: 13px; }
 div.body ul.simple, div.body ol.simple { margin-bottom: 50px; }
 a, a:visited,
 div.sphinxsidebar a, div.sphinxsidebar a:visited,
@@ -222,7 +223,6 @@ a.headerlink:hover { color: var(--ink); background: var(--wash); }
 		outline: 2px solid var(--link);
 		outline-offset: 4px;
 	}
-	.quick-search { display: none; }
 	.mobile-nav-toggle {
 		display: block;
 		margin: 16px 24px 0;

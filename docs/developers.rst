@@ -1,3 +1,4 @@
+:last-updated: 2026-12-18
 :seo-title: Florin GraphQL API: queries and integration
 :seo-description: Query Florin borrowing totals, wallet positions, Stability Pool rewards, and APR history with GraphQL examples and details on response caching.
 
@@ -95,6 +96,75 @@ Reading stability pool APR history
 			<pre class="graph-example__response" tabindex="0" aria-label="GraphQL response"><code data-graph-response>No request sent yet.</code></pre>
 		</div>
 	</div>
+
+.. _market-hours-query:
+
+Reading market hours
+~~~~~~~~~~~~~~~~~~~~
+
+.. raw:: html
+
+	<div class="graph-example" data-graph-example>
+		<div class="graph-example__explanation">
+			<p><code>marketHours(priceFeed: Address!): MarketHours!</code> returns the latest indexed weekly schedule and holiday overrides for a price-feed contract. This example uses the deployed SPY price feed, not the collateral token address.</p>
+			<p>Edit the JSON request on the right to query another price feed, then select Send. Values are exact unsigned decimal strings: decode them with JavaScript <code>BigInt</code>, never <code>Number</code>.</p>
+			<ul><li><code>stockMarketWord</code>: nullable packed weekly opening hours. Null means no weekly update has been indexed; the string <code>"0"</code> instead means closed all week.</li><li><code>holidayWords</code>: latest indexed value per holiday key, sorted by key. Each item contains <code>key</code> and <code>newValue</code>. Zero-valued updates are retained and clear that holiday closure.</li></ul>
+			<p>This is a current indexed snapshot, not historical availability or a live paused-status check. Same-block updates use ingestion order. Check <code>extensions.florinIndexedBlock</code> for indexing progress.</p>
+		</div>
+		<div class="graph-example__console">
+			<div class="graph-example__label" id="market-hours-request">curl request — editable JSON body</div>
+			<pre tabindex="0" aria-labelledby="market-hours-request"><code>curl https://graph.superposition.so/robinhood-testnet/florin \
+	  -H 'Content-Type: application/json' \
+	  -d '<span data-graph-body contenteditable="true" role="textbox" aria-label="Market hours JSON request" aria-multiline="true" spellcheck="false">{"query":"query MarketHours($priceFeed: Address!) { marketHours(priceFeed: $priceFeed) { stockMarketWord holidayWords { key newValue } } }","variables":{"priceFeed":"0xb7dc3a2596e9a0571b6e104d2f1a3d35b0653862"}}</span>'</code></pre>
+			<button type="button" data-graph-run>Send</button>
+			<p data-graph-status role="status" aria-live="polite">Click Send to query the indexed market schedule.</p>
+			<pre class="graph-example__response" tabindex="0" aria-label="GraphQL response"><code data-graph-response>No request sent yet.</code></pre>
+		</div>
+	</div>
+
+Decoding the schedule
+^^^^^^^^^^^^^^^^^^^^^
+
+The weekly word contains seven 12-bit **open** windows, Sunday first. For day
+index ``d`` (Sunday = 0, Saturday = 6), decode:
+
+.. code-block:: javascript
+
+	const word = BigInt(stockMarketWord);
+	const slot = (word >> BigInt(12 * d)) & 4095n;
+	const start = Number(slot & 63n);
+	const duration = Number((slot >> 6n) & 63n);
+	const disableDST = (word & (1n << 84n)) !== 0n;
+
+``start`` and ``duration`` are half-hour units from exchange-local midnight.
+A day is open when ``duration != 0`` and ``start <= halfHour < start + duration``.
+Zero duration means closed all day. Conversion to ``Number`` is safe only after
+masking these small fields. Windows do not wrap into the next day.
+
+Bit 84 disables daylight saving: when set, use fixed UTC−05:00 year-round.
+Otherwise use US Eastern Time: DST begins on the second Sunday in March at
+07:00 UTC and ends on the first Sunday in November at 06:00 UTC. Derive weekday,
+date and half-hour from exchange time, not the viewer's timezone.
+
+Each holiday key is ``(month << 5) | day`` (month 1–12, day 1–31), with **no year**.
+Decode ``newValue`` using the same low-six-bit start and next-six-bit duration,
+but this interval is **closed**, not open. A holiday only removes time from the
+weekly open window. Missing keys or zero duration add no closure; ``"3072"``
+closes the whole day (48 half-hours). Endpoints are exclusive, and 48 denotes the
+following midnight. Bits above the defined fields are ignored by the contract.
+
+A calendar should merge consecutive closed half-hours into events, including
+partial-day pauses. The :doc:`market-hours-interactive-calendar` implements this.
+Holiday keys repeat by month/day until updated or cleared, so applying the current
+snapshot to another year does not establish that year's official holiday schedule.
+The query does not include holiday names or validity years. Even during a scheduled
+open window, the stock token can be paused separately; use the price feed's onchain
+``isStockPaused()`` when checking current pause status.
+
+If the weekly word is null, show an unavailable state rather than treating it as
+zero. For HTTP failures, GraphQL errors, or malformed responses, retain an explicit
+error state and allow retry; do not fall back to fabricated events or imply that
+blank dates mean trading is available.
 
 Named query caching
 ~~~~~~~~~~~~~~~~~~~

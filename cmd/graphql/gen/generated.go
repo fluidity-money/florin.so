@@ -71,6 +71,11 @@ type ComplexityRoot struct {
 		Hash func(childComplexity int) int
 	}
 
+	HolidayWord struct {
+		Key      func(childComplexity int) int
+		NewValue func(childComplexity int) int
+	}
+
 	LiquityActivePoolAddressAddedEvent struct {
 		BlockHash            func(childComplexity int) int
 		BlockNumber          func(childComplexity int) int
@@ -794,6 +799,11 @@ type ComplexityRoot struct {
 		WethAddress     func(childComplexity int) int
 	}
 
+	MarketHours struct {
+		HolidayWords    func(childComplexity int) int
+		StockMarketWord func(childComplexity int) int
+	}
+
 	Mutation struct {
 		CreateAccountFlorinOpenPosition func(childComplexity int, createAccount model.CreateAccount, openPosition model.FlorinOpenPosition, gasToken model.Asset, gasTokenAmt string, dryrun *bool) int
 		FlorinOpenPosition              func(childComplexity int, openPosition model.FlorinOpenPosition) int
@@ -815,6 +825,7 @@ type ComplexityRoot struct {
 		BorrowDetails              func(childComplexity int) int
 		BorrowDetailsSupport       func(childComplexity int) int
 		EarnRewards                func(childComplexity int) int
+		MarketHours                func(childComplexity int, priceFeed string) int
 		Mcr                        func(childComplexity int) int
 		OpenPositions              func(childComplexity int, owner string) int
 		SpyPrice                   func(childComplexity int) int
@@ -1187,6 +1198,7 @@ type MutationResolver interface {
 	RecordQuestion(ctx context.Context, text string) (bool, error)
 }
 type QueryResolver interface {
+	MarketHours(ctx context.Context, priceFeed string) (*model.MarketHours, error)
 	BorrowDetails(ctx context.Context) ([]*model.BorrowDetails, error)
 	SpyPrice(ctx context.Context) (string, error)
 	Mcr(ctx context.Context) (string, error)
@@ -1322,6 +1334,19 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.FlorinOpenPositionResult.Hash(childComplexity), true
+
+	case "HolidayWord.key":
+		if e.ComplexityRoot.HolidayWord.Key == nil {
+			break
+		}
+
+		return e.ComplexityRoot.HolidayWord.Key(childComplexity), true
+	case "HolidayWord.newValue":
+		if e.ComplexityRoot.HolidayWord.NewValue == nil {
+			break
+		}
+
+		return e.ComplexityRoot.HolidayWord.NewValue(childComplexity), true
 
 	case "LiquityActivePoolAddressAddedEvent.blockHash":
 		if e.ComplexityRoot.LiquityActivePoolAddressAddedEvent.BlockHash == nil {
@@ -4641,6 +4666,19 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 
 		return e.ComplexityRoot.LiquityWethAddressChangedEvent.WethAddress(childComplexity), true
 
+	case "MarketHours.holidayWords":
+		if e.ComplexityRoot.MarketHours.HolidayWords == nil {
+			break
+		}
+
+		return e.ComplexityRoot.MarketHours.HolidayWords(childComplexity), true
+	case "MarketHours.stockMarketWord":
+		if e.ComplexityRoot.MarketHours.StockMarketWord == nil {
+			break
+		}
+
+		return e.ComplexityRoot.MarketHours.StockMarketWord(childComplexity), true
+
 	case "Mutation.createAccountFlorinOpenPosition":
 		if e.ComplexityRoot.Mutation.CreateAccountFlorinOpenPosition == nil {
 			break
@@ -4743,6 +4781,17 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 
 		return e.ComplexityRoot.Query.EarnRewards(childComplexity), true
 
+	case "Query.marketHours":
+		if e.ComplexityRoot.Query.MarketHours == nil {
+			break
+		}
+
+		args, err := ec.field_Query_marketHours_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Query.MarketHours(childComplexity, args["priceFeed"].(string)), true
 	case "Query.mcr":
 		if e.ComplexityRoot.Query.Mcr == nil {
 			break
@@ -8061,7 +8110,22 @@ union SupportTransactionEvent =
   | YearnUpdatedMaxDebtForStrategyEvent
   | YearnWithdrawEvent
 
+"""Latest indexed calendar words, returned as exact unsigned decimal strings."""
+type MarketHours {
+  """Null until a StockMarketWordUpdated event has been indexed."""
+  stockMarketWord: String
+  """Latest value for each indexed holiday key, sorted by key."""
+  holidayWords: [HolidayWord!]!
+}
+
+type HolidayWord {
+  key: String!
+  newValue: String!
+}
+
 type Query {
+  """Latest calendar words for a price feed. Same-block ties use ingestion order."""
+  marketHours(priceFeed: Address!): MarketHours!
   """
   Details of the borrowed amount of SPY in circulation with FUSD.
   """
@@ -8256,6 +8320,26 @@ func (ec *executionContext) childFields_FlorinOpenPositionResult(ctx context.Con
 		return ec.fieldContext_FlorinOpenPositionResult_hash(ctx, field)
 	}
 	return nil, fmt.Errorf("no field named %q was found under type FlorinOpenPositionResult", field.Name)
+}
+
+func (ec *executionContext) childFields_HolidayWord(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "key":
+		return ec.fieldContext_HolidayWord_key(ctx, field)
+	case "newValue":
+		return ec.fieldContext_HolidayWord_newValue(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type HolidayWord", field.Name)
+}
+
+func (ec *executionContext) childFields_MarketHours(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "stockMarketWord":
+		return ec.fieldContext_MarketHours_stockMarketWord(ctx, field)
+	case "holidayWords":
+		return ec.fieldContext_MarketHours_holidayWords(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type MarketHours", field.Name)
 }
 
 func (ec *executionContext) childFields_Position(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
@@ -8495,6 +8579,20 @@ func (ec *executionContext) field_Query___type_args(ctx context.Context, rawArgs
 		return nil, err
 	}
 	args["name"] = arg0
+	return args, nil
+}
+
+func (ec *executionContext) field_Query_marketHours_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "priceFeed",
+		func(ctx context.Context, v any) (string, error) {
+			return ec.unmarshalNAddress2string(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["priceFeed"] = arg0
 	return args, nil
 }
 
@@ -9040,6 +9138,52 @@ func (ec *executionContext) _FlorinOpenPositionResult_hash(ctx context.Context, 
 }
 func (ec *executionContext) fieldContext_FlorinOpenPositionResult_hash(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	return graphql.NewScalarFieldContext("FlorinOpenPositionResult", field, false, false, "Hash")
+}
+
+func (ec *executionContext) _HolidayWord_key(ctx context.Context, field graphql.CollectedField, obj *model.HolidayWord) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_HolidayWord_key(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Key, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalNString2string(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_HolidayWord_key(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("HolidayWord", field, false, false, "String")
+}
+
+func (ec *executionContext) _HolidayWord_newValue(ctx context.Context, field graphql.CollectedField, obj *model.HolidayWord) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_HolidayWord_newValue(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.NewValue, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalNString2string(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_HolidayWord_newValue(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("HolidayWord", field, false, false, "String")
 }
 
 func (ec *executionContext) _LiquityActivePoolAddressAddedEvent_id(ctx context.Context, field graphql.CollectedField, obj *model.LiquityActivePoolAddressAddedEvent) (ret graphql.Marshaler) {
@@ -21531,6 +21675,61 @@ func (ec *executionContext) fieldContext_LiquityWethAddressChangedEvent_wethAddr
 	return graphql.NewScalarFieldContext("LiquityWethAddressChangedEvent", field, false, false, "Address")
 }
 
+func (ec *executionContext) _MarketHours_stockMarketWord(ctx context.Context, field graphql.CollectedField, obj *model.MarketHours) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_MarketHours_stockMarketWord(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.StockMarketWord, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *string) graphql.Marshaler {
+			return ec.marshalOString2ᚖstring(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_MarketHours_stockMarketWord(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("MarketHours", field, false, false, "String")
+}
+
+func (ec *executionContext) _MarketHours_holidayWords(ctx context.Context, field graphql.CollectedField, obj *model.MarketHours) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_MarketHours_holidayWords(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.HolidayWords, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v []*model.HolidayWord) graphql.Marshaler {
+			return ec.marshalNHolidayWord2ᚕᚖgithubᚗcomᚋfluidityᚑmoneyᚋflorinᚗsoᚋcmdᚋgraphqlᚋgenᚋmodelᚐHolidayWordᚄ(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_MarketHours_holidayWords(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "MarketHours",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_HolidayWord(ctx, field)
+		},
+	}
+	return fc, nil
+}
+
 func (ec *executionContext) _Mutation_createAccountFlorinOpenPosition(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
@@ -21845,6 +22044,50 @@ func (ec *executionContext) _Position_interestBatchManager(ctx context.Context, 
 }
 func (ec *executionContext) fieldContext_Position_interestBatchManager(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	return graphql.NewScalarFieldContext("Position", field, false, false, "Address")
+}
+
+func (ec *executionContext) _Query_marketHours(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Query_marketHours(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			fc := graphql.GetFieldContext(ctx)
+			return ec.Resolvers.Query().MarketHours(ctx, fc.Args["priceFeed"].(string))
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.MarketHours) graphql.Marshaler {
+			return ec.marshalNMarketHours2ᚖgithubᚗcomᚋfluidityᚑmoneyᚋflorinᚗsoᚋcmdᚋgraphqlᚋgenᚋmodelᚐMarketHours(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Query_marketHours(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Query",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_MarketHours(ctx, field)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Query_marketHours_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
 }
 
 func (ec *executionContext) _Query_borrowDetails(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
@@ -30354,6 +30597,44 @@ func (ec *executionContext) _FlorinOpenPositionResult(ctx context.Context, sel a
 	return out
 }
 
+var holidayWordImplementors = []string{"HolidayWord"}
+
+func (ec *executionContext) _HolidayWord(ctx context.Context, sel ast.SelectionSet, obj *model.HolidayWord) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, holidayWordImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := graphql.NewDeferredGroup(ctx)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("HolidayWord")
+		case "key":
+			out.Values[i] = ec._HolidayWord_key(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "newValue":
+			out.Values[i] = ec._HolidayWord_newValue(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
+
+	return out
+}
+
 var liquityActivePoolAddressAddedEventImplementors = []string{"LiquityActivePoolAddressAddedEvent", "SupportTransactionEvent"}
 
 func (ec *executionContext) _LiquityActivePoolAddressAddedEvent(ctx context.Context, sel ast.SelectionSet, obj *model.LiquityActivePoolAddressAddedEvent) graphql.Marshaler {
@@ -34749,6 +35030,44 @@ func (ec *executionContext) _LiquityWethAddressChangedEvent(ctx context.Context,
 	return out
 }
 
+var marketHoursImplementors = []string{"MarketHours"}
+
+func (ec *executionContext) _MarketHours(ctx context.Context, sel ast.SelectionSet, obj *model.MarketHours) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, marketHoursImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := graphql.NewDeferredGroup(ctx)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("MarketHours")
+		case "stockMarketWord":
+			out.Values[i] = ec._MarketHours_stockMarketWord(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		case "holidayWords":
+			out.Values[i] = ec._MarketHours_holidayWords(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
+
+	return out
+}
+
 var mutationImplementors = []string{"Mutation"}
 
 func (ec *executionContext) _Mutation(ctx context.Context, sel ast.SelectionSet) graphql.Marshaler {
@@ -34893,6 +35212,12 @@ func (ec *executionContext) _Query(ctx context.Context, sel ast.SelectionSet) gr
 		switch field.Name {
 		case "__typename":
 			out.Values[i] = graphql.MarshalString("Query")
+		case "marketHours":
+			out.ResolveRootConcurrently(innerCtx, ec.OperationContext, i,
+				true, true,
+				func(ctx context.Context) graphql.Marshaler {
+					return ec._Query_marketHours(ctx, field)
+				})
 		case "borrowDetails":
 			out.ResolveRootConcurrently(innerCtx, ec.OperationContext, i,
 				true, false,
@@ -37714,6 +38039,30 @@ func (ec *executionContext) marshalNHash2string(ctx context.Context, sel ast.Sel
 	return res
 }
 
+func (ec *executionContext) marshalNHolidayWord2ᚕᚖgithubᚗcomᚋfluidityᚑmoneyᚋflorinᚗsoᚋcmdᚋgraphqlᚋgenᚋmodelᚐHolidayWordᚄ(ctx context.Context, sel ast.SelectionSet, v []*model.HolidayWord) graphql.Marshaler {
+	ret := graphql.MarshalSliceConcurrently(ctx, len(v), 0, false, func(ctx context.Context, i int) graphql.Marshaler {
+		fc := graphql.GetFieldContext(ctx)
+		fc.Result = &v[i]
+		return ec.marshalNHolidayWord2ᚖgithubᚗcomᚋfluidityᚑmoneyᚋflorinᚗsoᚋcmdᚋgraphqlᚋgenᚋmodelᚐHolidayWord(ctx, sel, v[i])
+	})
+
+	for _, e := range ret {
+		if e == graphql.Null {
+			return graphql.Null
+		}
+	}
+
+	return ret
+}
+
+func (ec *executionContext) marshalNHolidayWord2ᚖgithubᚗcomᚋfluidityᚑmoneyᚋflorinᚗsoᚋcmdᚋgraphqlᚋgenᚋmodelᚐHolidayWord(ctx context.Context, sel ast.SelectionSet, v *model.HolidayWord) graphql.Marshaler {
+	if v == nil {
+		graphql.AddInvalidNullError(ctx, "HolidayWord!")
+		return graphql.Null
+	}
+	return ec._HolidayWord(ctx, sel, v)
+}
+
 func (ec *executionContext) unmarshalNInt2int(ctx context.Context, v any) (int, error) {
 	res, err := graphql.UnmarshalInt(v)
 	return res, graphql.ErrorOnPath(ctx, err)
@@ -37726,6 +38075,14 @@ func (ec *executionContext) marshalNInt2int(ctx context.Context, sel ast.Selecti
 		graphql.AddInvalidNullFromMarshaler(ctx, "Int!")
 	}
 	return res
+}
+
+func (ec *executionContext) marshalNMarketHours2ᚖgithubᚗcomᚋfluidityᚑmoneyᚋflorinᚗsoᚋcmdᚋgraphqlᚋgenᚋmodelᚐMarketHours(ctx context.Context, sel ast.SelectionSet, v *model.MarketHours) graphql.Marshaler {
+	if v == nil {
+		graphql.AddInvalidNullError(ctx, "MarketHours!")
+		return graphql.Null
+	}
+	return ec._MarketHours(ctx, sel, v)
 }
 
 func (ec *executionContext) unmarshalNPercent2string(ctx context.Context, v any) (string, error) {

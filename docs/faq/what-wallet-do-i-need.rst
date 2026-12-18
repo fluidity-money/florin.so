@@ -1,3 +1,4 @@
+:last-updated: 2026-12-18
 :seo-title: Florin supported wallets
 :seo-description: Florin works with browser wallets and mobile wallets on Robinhood Chain.
 

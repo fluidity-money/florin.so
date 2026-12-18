@@ -45,14 +45,18 @@ test('every application error alert includes the shared support CTA', () => {
 	assert.ok(alerts >= 8, 'expected wallet, borrow, manage, leverage and pool alerts');
 });
 
-test('common errors is a heading-only document included in the docs navigation', () => {
+test('common errors documents frontend issues with an action for every issue', () => {
 	assert.match(read('docs/index.rst'), /^   common-errors$/m);
-	const sections = read('docs/common-errors.rst').trim().split(/\n\s*\n/);
-	assert.ok(sections.length > 300);
-	for (const section of sections) {
-		const [heading, underline, ...extra] = section.split('\n');
-		assert.equal(extra.length, 0, heading);
-		assert.match(underline, /^(=+|-+|~+)$/);
-		assert.ok(underline.length >= heading.length, heading);
+	const document = read('docs/common-errors.rst');
+	const headings = [...document.matchAll(/^(.+)\n([=~-]+)\n/gm)];
+	assert.ok(headings.some(heading => heading[2].startsWith('~')), 'expected troubleshooting entries');
+	for (const [index, heading] of headings.entries()) {
+		assert.ok(heading[2].length >= heading[1].length, heading[1]);
+		if (!heading[2].startsWith('~')) continue;
+		const body = document.slice(heading.index + heading[0].length, headings[index + 1]?.index ?? document.length);
+		assert.match(body, /\*\*What to do:\*\*\s+\S/, `${heading[1]}: missing actionable guidance`);
+		assert.ok(body.split('**What to do:**')[0].trim(), `${heading[1]}: missing explanation`);
 	}
+	assert.doesNotMatch(document, /GovernanceUpgradeFlowThrough|CallerNotBorrowerOperations|SPPenaltyTooLow|Indexer cannot insert events/);
+	assert.match(document, /Never share your seed phrase/);
 });

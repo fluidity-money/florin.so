@@ -1,6 +1,9 @@
 {% extends "!page.html" %}
 
 {% block body %}
+	{% if meta and meta.get('last-updated') %}
+		<p class="page-updated">Last updated: <time datetime="{{ meta['last-updated'] | e }}">{{ meta['last-updated'] | e }}</time></p>
+	{% endif %}
 	{{ super() }}
 	{% if next_page %}
 		<nav class="page-next" aria-label="Next page">

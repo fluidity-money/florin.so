@@ -96,6 +96,11 @@ type FlorinOpenPositionResult struct {
 	Hash string `json:"hash"`
 }
 
+type HolidayWord struct {
+	Key      string `json:"key"`
+	NewValue string `json:"newValue"`
+}
+
 // Event row from liquity_events_active_pool_address_added.
 type LiquityActivePoolAddressAddedEvent struct {
 	ID                   int     `json:"id"`
@@ -1050,6 +1055,14 @@ type LiquityWethAddressChangedEvent struct {
 }
 
 func (LiquityWethAddressChangedEvent) IsSupportTransactionEvent() {}
+
+// Latest indexed calendar words, returned as exact unsigned decimal strings.
+type MarketHours struct {
+	// Null until a StockMarketWordUpdated event has been indexed.
+	StockMarketWord *string `json:"stockMarketWord,omitempty"`
+	// Latest value for each indexed holiday key, sorted by key.
+	HolidayWords []*HolidayWord `json:"holidayWords"`
+}
 
 type Mutation struct {
 }

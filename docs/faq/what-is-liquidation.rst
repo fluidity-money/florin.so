@@ -1,3 +1,4 @@
+:last-updated: 2026-12-18
 :seo-title: What is liquidation on Florin?
 :seo-description: A loan below a 110% collateral ratio can be liquidated. The Stability Pool repays the debt and takes SPY worth up to 105% of it.
 

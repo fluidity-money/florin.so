@@ -1,6 +1,21 @@
 [
   {
     "type": "event",
+    "name": "HolidayWordUpdated",
+    "inputs": [
+      {"name": "key", "type": "uint256", "indexed": false},
+      {"name": "newValue", "type": "uint256", "indexed": false}
+    ],
+    "anonymous": false
+  },
+  {
+    "type": "event",
+    "name": "StockMarketWordUpdated",
+    "inputs": [{"name": "word", "type": "uint256", "indexed": false}],
+    "anonymous": false
+  },
+  {
+    "type": "event",
     "name": "ActivePoolAddressAdded",
     "inputs": [
       {

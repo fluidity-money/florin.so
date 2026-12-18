@@ -1,3 +1,4 @@
+:last-updated: 2026-12-18
 :seo-title: Getting support for Florin
 :seo-description: Get help with Florin from the support chat on any docs page.
 

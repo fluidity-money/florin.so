@@ -1,3 +1,4 @@
+:last-updated: 2026-12-18
 :seo-title: FAQ: borrowing, FUSD, Leverage and Earn
 :seo-description: Browse Florin FAQ topics on Stock Token collateral, FUSD borrowing, interest rates, liquidations, redemptions, Leverage, Earn, and market pauses.
 

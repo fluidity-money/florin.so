@@ -1,3 +1,4 @@
+:last-updated: 2026-12-18
 :seo-title: Florin use cases: Borrow, Leverage and Earn
 :seo-description: Explore examples of borrowing FUSD against SPY, increasing Stock Token exposure with Leverage, and earning through the Stability Pool, with risks.
 

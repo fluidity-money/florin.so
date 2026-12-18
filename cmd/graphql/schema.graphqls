@@ -1623,7 +1623,22 @@ union SupportTransactionEvent =
   | YearnUpdatedMaxDebtForStrategyEvent
   | YearnWithdrawEvent
 
+"""Latest indexed calendar words, returned as exact unsigned decimal strings."""
+type MarketHours {
+  """Null until a StockMarketWordUpdated event has been indexed."""
+  stockMarketWord: String
+  """Latest value for each indexed holiday key, sorted by key."""
+  holidayWords: [HolidayWord!]!
+}
+
+type HolidayWord {
+  key: String!
+  newValue: String!
+}
+
 type Query {
+  """Latest calendar words for a price feed. Same-block ties use ingestion order."""
+  marketHours(priceFeed: Address!): MarketHours!
   """
   Details of the borrowed amount of SPY in circulation with FUSD.
   """

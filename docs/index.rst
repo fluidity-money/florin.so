@@ -1,3 +1,4 @@
+:last-updated: 2026-12-18
 :seo-title: Borrow against Stock Tokens with Florin
 :seo-description: Explore Florin on Robinhood Chain: borrow FUSD against Stock Tokens, set your interest rate, use Leverage, and understand protocol risks.
 
@@ -113,5 +114,6 @@ Partnered ecosystems
    smart-contract-architecture
    deployment-addresses
    faq
+   market-hours-interactive-calendar
    media-kit
    common-errors

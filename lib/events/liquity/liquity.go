@@ -35,6 +35,8 @@ var (
 )
 
 var (
+	TopicHolidayWordUpdated               = eventID(mainABI, "HolidayWordUpdated")
+	TopicStockMarketWordUpdated           = eventID(mainABI, "StockMarketWordUpdated")
 	TopicActivePoolAddressAdded           = eventID(mainABI, "ActivePoolAddressAdded")
 	TopicActivePoolAddressChanged         = eventID(mainABI, "ActivePoolAddressChanged")
 	TopicActivePoolBoldDebtUpdated        = eventID(mainABI, "ActivePoolBoldDebtUpdated")
@@ -1283,6 +1285,8 @@ func Topics() []common.Hash {
 type decoder func([]common.Hash, []byte) (any, error)
 
 var decoders = map[common.Hash]decoder{
+	TopicHolidayWordUpdated:               func(t []common.Hash, d []byte) (any, error) { return UnpackHolidayWordUpdated(t, d) },
+	TopicStockMarketWordUpdated:           func(t []common.Hash, d []byte) (any, error) { return UnpackStockMarketWordUpdated(t, d) },
 	TopicOperationQueued:                  func(t []common.Hash, d []byte) (any, error) { return UnpackOperationQueued(t, d) },
 	TopicOperationExecuted:                func(t []common.Hash, d []byte) (any, error) { return UnpackOperationExecuted(t, d) },
 	TopicOperationCancelled:               func(t []common.Hash, d []byte) (any, error) { return UnpackOperationCancelled(t, d) },

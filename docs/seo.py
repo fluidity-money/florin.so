@@ -1,5 +1,6 @@
 """Per-page SEO titles and automatically generated crawler discovery files."""
 
+from datetime import date
 from html import escape
 from pathlib import Path
 from urllib.parse import urljoin
@@ -40,6 +41,14 @@ def build_sitemap(app, exception):
 			entry = ElementTree.SubElement(root, f'{{{namespace}}}url')
 			location = ElementTree.SubElement(entry, f'{{{namespace}}}loc')
 			location.text = urljoin(base, app.builder.get_target_uri(docname))
+			updated = app.env.metadata.get(docname, {}).get('last-updated')
+			if updated:
+				try:
+					if date.fromisoformat(updated).isoformat() != updated:
+						raise ValueError('Noncanonical date')
+				except ValueError as error:
+					raise ValueError(f'{docname}: last-updated must be a valid YYYY-MM-DD date') from error
+				ElementTree.SubElement(entry, f'{{{namespace}}}lastmod').text = updated
 			frequency = ElementTree.SubElement(entry, f'{{{namespace}}}changefreq')
 			frequency.text = 'weekly' if docname in {'index', 'faq'} or docname.startswith('faq/') else 'monthly'
 	output = Path(app.outdir)
