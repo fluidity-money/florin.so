@@ -17,7 +17,14 @@ export function MarketClosedNotice({ paused }: { paused: string }) {
   return (
     <p className="swap__over" role="status">
       <b>{MARKET_CLOSED_TITLE}</b> {reason && <>{reason} </>}
-      {paused} paused until the on-chain market pause is lifted.
+      {paused} paused until the on-chain market pause is lifted.{' '}
+      <a
+        href="https://docs.florin.so/market-hours-interactive-calendar/"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        Interactive calendar here
+      </a>
     </p>
   );
 }
