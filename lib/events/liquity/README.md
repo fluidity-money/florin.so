@@ -41,9 +41,15 @@ Deploying the new filter does not recover governance logs before the current
 checkpoint. Recover historical missing events with a controlled backfill,
 restricted to these five signatures, the intended proxy addresses, and an
 explicit historical block range. Coordinate with live ingestion to avoid range
-overlap and track processed log identities (chain, block hash, transaction hash,
-log index) outside these tables or otherwise make the backfill idempotent.
-The existing envelope has no log index or event uniqueness constraint, and
-multiple identical events in one transaction can be legitimate. Do not blindly
-rewind the shared checkpoint: replaying all events would duplicate existing rows.
+overlap. The shared envelope now stores the RPC log index, and each original
+event table definition enforces UNIQUE (transaction_hash, log_index). Distinct
+logs in one transaction remain valid. Inserts do not suppress conflicts: replaying
+an existing identity fails and rolls back the ingestion transaction, including
+its checkpoint update. Do not blindly rewind the shared checkpoint.
+
+These are edits to the original table definitions, not an upgrade migration.
+Already-created databases must be upgraded separately before deploying this
+writer: recover real historical log indices, resolve duplicate records, and then
+enforce NOT NULL and uniqueness. Do not fabricate indices or default them to zero.
+The key assumes a single-chain database; it does not implement reorg handling.
 Validate backfill counts against RPC logs before resuming normal operation.

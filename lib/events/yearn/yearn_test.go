@@ -264,9 +264,22 @@ func TestTableSchema(t *testing.T) {
 	tables := make(map[string]map[string]string)
 	for _, match := range matches {
 		columns := make(map[string]string)
-		for _, line := range strings.Split(match[2], ",") {
+		// Split definitions by line, not commas inside composite constraints.
+		unique := 0
+		for _, line := range strings.Split(match[2], "\n") {
+			line = strings.TrimSuffix(strings.TrimSpace(line), ",")
+			if line == "UNIQUE (transaction_hash, log_index)" {
+				unique++
+				continue
+			}
 			parts := strings.Fields(line)
+			if len(parts) == 0 {
+				continue
+			}
 			columns[parts[0]] = strings.Join(parts[1:], " ")
+		}
+		if unique != 1 {
+			t.Errorf("%s: expected one transaction/log index uniqueness constraint, got %d", match[1], unique)
 		}
 		tables[match[1]] = columns
 	}
@@ -283,7 +296,7 @@ func TestTableSchema(t *testing.T) {
 				t.Fatal("missing table", name)
 			}
 			delete(tables, name)
-			for col, typ := range map[string]string{"id": "SERIAL PRIMARY KEY", "created_by": "TIMESTAMP DEFAULT CURRENT_TIMESTAMP", "block_hash": "HASH NOT NULL", "transaction_hash": "HASH NOT NULL", "block_number": "INTEGER NOT NULL", "block_timestamp": "TIMESTAMP NOT NULL", "emitter_addr": "ADDRESS NOT NULL"} {
+			for col, typ := range map[string]string{"id": "SERIAL PRIMARY KEY", "created_by": "TIMESTAMP DEFAULT CURRENT_TIMESTAMP", "block_hash": "HASH NOT NULL", "transaction_hash": "HASH NOT NULL", "log_index": "BIGINT NOT NULL CHECK (log_index >= 0)", "block_number": "INTEGER NOT NULL", "block_timestamp": "TIMESTAMP NOT NULL", "emitter_addr": "ADDRESS NOT NULL"} {
 				if columns[col] != typ {
 					t.Errorf("%s.%s: %s", name, col, columns[col])
 				}

@@ -46,9 +46,16 @@ for releases other than this pin. Audit each deployment/version before enabling.
 The forward-only migration is
 `db/migrations/1795005000-yearn_events.sql`. It explicitly creates all 32 tables
 and uses the existing ADDRESS, HASH and HUGEINT domains. Its down section does
-not drop historical data. Like existing event tables, these tables use the
-shared envelope and have no chain ID/log index or deduplication key; ingestion
-must preserve the existing single-chain database and checkpoint conventions.
+not drop historical data. Like other event tables, these tables use the shared
+envelope, store the RPC log index, and enforce UNIQUE (transaction_hash, log_index).
+The key assumes a single-chain database. Duplicate inserts fail and roll back the
+ingestion transaction rather than being silently skipped.
+
+The original table definitions were edited; there is no new upgrade migration.
+Existing databases require a separate schema upgrade and recovery of actual
+historical log indices, plus duplicate resolution, before NOT NULL/uniqueness can
+be enforced and the new writer deployed. Do not default historical indices to zero.
+This constraint does not provide reorg reconciliation or multi-writer locking.
 
 ## Deployment and backfill
 

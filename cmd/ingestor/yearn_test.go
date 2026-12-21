@@ -43,6 +43,7 @@ func yearnRoutingLog(address common.Address, signature string, indexed []common.
 		BlockHash:      common.HexToHash("0xabcdef1234"),
 		TxHash:         common.HexToHash("0xfedcba5678"),
 		BlockNumber:    12345,
+		Index:          37,
 		BlockTimestamp: uint64(testBlockTimestamp.Unix()),
 	}
 }
@@ -83,6 +84,7 @@ func TestYearnCallbackRouting(t *testing.T) {
 				require.IsType(t, tc.want, event)
 				value := reflect.ValueOf(event).Elem()
 				require.Equal(t, events.Event{
+					LogIndex:       37,
 					BlockTimestamp: testBlockTimestamp,
 					BlockHash:      tc.log.BlockHash.Hex(), TransactionHash: tc.log.TxHash.Hex(),
 					BlockNumber: tc.log.BlockNumber, EmitterAddr: strings.ToLower(tc.log.Address.Hex()),

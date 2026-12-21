@@ -31,6 +31,7 @@ func TestHandleLogCallback(t *testing.T) {
 		BlockHash:      blockHash,
 		TxHash:         txHash,
 		BlockNumber:    99,
+		Index:          37,
 		BlockTimestamp: uint64(testBlockTimestamp.Unix()),
 	}
 
@@ -52,6 +53,7 @@ func TestHandleLogCallback(t *testing.T) {
 	require.Equal(t, "25", event.BaseRate.String())
 	require.Equal(t, blockHash.String(), event.BlockHash)
 	require.Equal(t, txHash.String(), event.TransactionHash)
+	require.Equal(t, int64(37), event.LogIndex)
 	require.Equal(t, uint64(99), event.BlockNumber)
 	require.Equal(t, testBlockTimestamp, event.BlockTimestamp)
 	require.Equal(t, emitter.String(), event.EmitterAddr)

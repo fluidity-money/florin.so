@@ -234,14 +234,17 @@ func handleLogCallback(args IngestorArgs, l ethTypes.Log, insert func(string, an
 		return false, fmt.Errorf("event %T does not declare a table", event)
 	}
 	emitterAddr := strings.ToLower(l.Address.String())
-	setEventFields(
+	if err := setEventFields(
 		event,
 		l.BlockHash.String(),
 		l.TxHash.String(),
 		l.BlockNumber,
 		emitterAddr,
 		time.Unix(int64(l.BlockTimestamp), 0).UTC(),
-	)
+		l.Index,
+	); err != nil {
+		return false, err
+	}
 	return true, insert(table.TableName(), event)
 }
 

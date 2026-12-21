@@ -27,6 +27,7 @@ type Event struct {
 	CreatedBy       time.Time `json:"created_by"`
 	BlockHash       string    `json:"block_hash"`
 	TransactionHash string    `json:"transaction_hash"`
+	LogIndex        int64     `json:"log_index"`
 	BlockNumber     uint64    `json:"block_number"`
 	BlockTimestamp  time.Time `json:"block_timestamp"`
 	EmitterAddr     string    `json:"emitter_addr"`
