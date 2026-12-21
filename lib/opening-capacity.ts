@@ -1,4 +1,5 @@
-import { formatUnits, parseAbi, type PublicClient } from 'viem';
+import { formatUnits, parseAbi, type Address, type PublicClient } from 'viem';
+import { readOpeningBatch, type OpeningBatch } from './opening-batch';
 import { CONTRACTS, hintHelpersAbi, priceFeedAbi, validatedOraclePrice, MIN_DEBT, validateOpenTrove, maxUpfrontFee } from './borrow-contract';
 
 const WAD = 10n ** 18n;
@@ -22,6 +23,7 @@ export type OpeningState = {
   blockNumber: bigint; blockHash: string; readAt: number;
   price: bigint; mcr: bigint; ccr: bigint; collateral: bigint; debt: bigint;
   feeDebt: bigint; weightedDebt: bigint;
+	batch?: OpeningBatch;
 };
 
 export type BranchState = Omit<OpeningState, 'feeDebt' | 'weightedDebt'> & { pool: `0x${string}` };
@@ -46,7 +48,7 @@ export async function readBranchState(client: Client): Promise<BranchState> {
 	return requireOpeningQuote({ isError: false, data: state });
 }
 
-export async function readOpeningState(client: Client, branch?: BranchState): Promise<OpeningState> {
+export async function readOpeningState(client: Client, branch?: BranchState, manager?: Address): Promise<OpeningState> {
 	const state = requireOpeningQuote({ isError: false, data: branch ?? await readBranchState(client) });
 	const { pool, blockNumber } = state;
 	const [recorded, interest, weightedDebt] = await Promise.all([
@@ -54,9 +56,10 @@ export async function readOpeningState(client: Client, branch?: BranchState): Pr
 		client.readContract({ address: pool, abi: poolAbi, functionName: 'calcPendingAggInterest', blockNumber }),
 		client.readContract({ address: pool, abi: poolAbi, functionName: 'aggWeightedDebtSum', blockNumber }),
 	]);
+	const batch = manager ? await readOpeningBatch(client, manager, blockNumber) : undefined;
 	const canonical = await client.getBlock({ blockNumber });
 	if (canonical.hash !== state.blockHash) throw new Error('Opening block changed. Refresh and review.');
-	return requireOpeningQuote({ isError: false, data: { ...state, feeDebt: recorded + interest, weightedDebt } });
+	return requireOpeningQuote({ isError: false, data: { ...state, batch, feeDebt: recorded + interest, weightedDebt } });
 }
 
 export function openingDebtCapacity(state: Pick<OpeningState, 'price' | 'mcr' | 'ccr' | 'collateral' | 'debt'>, deposit: bigint) {
@@ -103,23 +106,31 @@ export function requireOpeningQuote<T extends { readAt: number }>(query: { data?
   return query.data;
 }
 
-export async function quoteOpening(client: Client, deposit: bigint, principal: bigint, rate: bigint, includeMax = true) {
+export async function quoteOpening(client: Client, deposit: bigint, principal: bigint, rate: bigint, includeMax = true, manager?: Address) {
 	// Submission always takes this uncached path, even when the UI snapshot is fresh.
-	return quoteOpeningFromState(client, await readOpeningState(client), deposit, principal, rate, includeMax);
+	return quoteOpeningFromState(client, await readOpeningState(client, undefined, manager), deposit, principal, rate, includeMax);
 }
 
 export async function quoteOpeningFromState(client: Client, state: OpeningState, deposit: bigint, principal: bigint, rate: bigint, includeMax = true) {
 	requireOpeningQuote({ isError: false, data: state });
-  const capacity = openingDebtCapacity(state, deposit);
-  const predict = (amount: bigint) => client.readContract({ address: CONTRACTS.hintHelpers, abi: hintHelpersAbi, functionName: 'predictOpenTroveUpfrontFee', args: [0n, amount, rate], blockNumber: state.blockNumber });
+	const batch = state.batch;
+	const minimumOpeningRatio = state.mcr + (batch?.buffer ?? 0n);
+	const capacity = openingDebtCapacity({ ...state, mcr: minimumOpeningRatio }, deposit);
+	// HintHelpers replaces the batch's old weight and realizes its accrued fee.
+	const feeDebt = state.feeDebt + (batch?.accruedManagementFee ?? 0n);
+	const weightedDebt = batch ? state.weightedDebt - batch.weightedRecordedDebt + batch.entireDebtWithoutRedistribution * batch.annualInterestRate : state.weightedDebt;
+	rate = batch?.annualInterestRate ?? rate;
+	const predict = (amount: bigint) => batch
+		? client.readContract({ address: CONTRACTS.hintHelpers, abi: hintHelpersAbi, functionName: 'predictOpenTroveAndJoinBatchUpfrontFee', args: [0n, amount, batch.address], blockNumber: state.blockNumber })
+		: client.readContract({ address: CONTRACTS.hintHelpers, abi: hintHelpersAbi, functionName: 'predictOpenTroveUpfrontFee', args: [0n, amount, rate], blockNumber: state.blockNumber });
   const [fee, maxPrincipal] = await Promise.all([
     principal > 0n ? predict(principal) : Promise.resolve(0n),
-    includeMax ? solveOpeningMax(capacity, state.feeDebt, state.weightedDebt, rate, predict) : Promise.resolve(0n),
+    includeMax ? solveOpeningMax(capacity, feeDebt, weightedDebt, rate, predict) : Promise.resolve(0n),
   ]);
   // Number-pinned calls must also refer to the same canonical block across a reorg.
   const block = await client.getBlock({ blockNumber: state.blockNumber });
   if (block.hash !== state.blockHash) throw new Error('Opening block changed. Refresh and review.');
-  return requireOpeningQuote({ isError: false, data: { ...state, capacity, fee, maxPrincipal } });
+  return requireOpeningQuote({ isError: false, data: { ...state, minimumOpeningRatio, capacity, fee, maxPrincipal } });
 }
 
 export function reviewOpeningRefresh(previous: { capacity: bigint; fee: bigint }, fresh: { capacity: bigint; fee: bigint }, deposit: bigint, principal: bigint, rate: bigint) {

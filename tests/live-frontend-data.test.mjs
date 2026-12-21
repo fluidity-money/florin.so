@@ -162,7 +162,7 @@ test('SPY rows are selected by collateral name and Max includes the upfront fee'
   const open = read('components/open-position-form.tsx');
 
   assert.match(markets, /collateral\.name === 'SPY'/);
-  assert.match(open, /quoteOpening\(publicClient, collateralWei, borrowedWei, rateWei\)/);
-  assert.match(read('lib/opening-capacity.ts'), /solveOpeningMax\(capacity, state.feeDebt, state.weightedDebt, rate, predict\)/);
+  assert.match(open, /quoteOpening\(publicClient, collateralWei, borrowedWei, rateWei, true, manager\)/);
+  assert.match(read('lib/opening-capacity.ts'), /solveOpeningMax\(capacity, feeDebt, weightedDebt, rate, predict\)/);
   assert.doesNotMatch(open, /const maxBorrow = collateralUsd \/ MIN_COLLATERAL_RATIO/);
 });

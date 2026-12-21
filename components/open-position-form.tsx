@@ -43,6 +43,7 @@ import type { FlorinPosition } from '../lib/florin-positions';
 import { requireAuthorizedAccount } from '../lib/wallet-authorization';
 import useAccount from '../hooks/useAccount';
 import useFeature from '../hooks/useFeature';
+import { openingBatchSelection, requireSameOpeningBatch } from '../lib/opening-batch';
 import { captureEvent } from '../lib/analytics';
 import {
   borrowerOperationsAbi,
@@ -115,20 +116,23 @@ async function ensureRobinhoodTestnet(provider: NonNullable<ReturnType<typeof us
 
 // Own the RPC preview lifecycle independently of rendering and transaction signing.
 // Shared branch data stays live even before engagement enables opening-specific reads.
-function useOpeningPreview({ engaged, loanToken, debtStr, collateralWei, rateWei }: {
+function useOpeningPreview({ engaged, loanToken, debtStr, collateralWei, rateWei: personalRateWei, manager, selectionKey, selectionError }: {
   engaged: boolean;
   loanToken: LoanToken;
   debtStr: string;
   collateralWei: bigint;
   rateWei: bigint;
+	manager?: Address;
+	selectionKey: string;
+	selectionError: string | null;
 }) {
   const branchState = useBranchState();
   const usdgSelected = loanToken === 'USDG';
-  const openingStateKey = ['opening-state', ROBINHOOD_TESTNET_CHAIN_ID, CONTRACTS.borrowerOperations, CONTRACTS.spyPriceFeed, loanToken, usdgSelected ? USDG_ZAPPER : CONTRACTS.gasCompZapper, branchState.data?.blockHash, branchState.data?.readAt];
+  const openingStateKey = ['opening-state', ROBINHOOD_TESTNET_CHAIN_ID, CONTRACTS.borrowerOperations, CONTRACTS.spyPriceFeed, loanToken, usdgSelected ? USDG_ZAPPER : CONTRACTS.gasCompZapper, branchState.data?.blockHash, branchState.data?.readAt, selectionKey];
   const openingState = useQuery<BorrowState>({
     queryKey: openingStateKey,
-    enabled: engaged && !!branchState.data && !branchState.isError,
-    queryFn: () => usdgSelected ? readUsdgOpeningState(publicClient, requireOpeningQuote(branchState)) : readOpeningState(publicClient, requireOpeningQuote(branchState)),
+    enabled: engaged && !selectionError && !!branchState.data && !branchState.isError,
+    queryFn: () => usdgSelected ? readUsdgOpeningState(publicClient, requireOpeningQuote(branchState)) : readOpeningState(publicClient, requireOpeningQuote(branchState), manager),
     staleTime: 15_000,
     retry: false,
   });
@@ -143,6 +147,7 @@ function useOpeningPreview({ engaged, loanToken, debtStr, collateralWei, rateWei
     return () => clearTimeout(timer);
   }, [openingState.data, openingState.refetch]);
   const { stateReady, swap, outputWei, borrowedWei, amountError, swapError } = readLoanAmounts();
+	const rateWei = manager ? openingState.data?.batch?.annualInterestRate ?? 0n : personalRateWei;
 
   function readLoanAmounts() {
     let stateReady = false;
@@ -162,11 +167,11 @@ function useOpeningPreview({ engaged, loanToken, debtStr, collateralWei, rateWei
         catch (cause) { swapError = (cause as Error).message; }
       }
     }
-    return { stateReady, swap, outputWei, borrowedWei, amountError, swapError };
+    return { stateReady: stateReady && !selectionError, swap, outputWei, borrowedWei, amountError, swapError };
   }
 
   const openingKey = ['opening-capacity', ROBINHOOD_TESTNET_CHAIN_ID, CONTRACTS.borrowerOperations,
-    openingState.data?.blockHash, openingState.data?.readAt,
+    openingState.data?.blockHash, openingState.data?.readAt, selectionKey,
     loanToken, USDG_ZAPPER, collateralWei.toString(), borrowedWei.toString(), outputWei.toString(), rateWei.toString()];
   const openingQuote = useQuery({
     queryKey: openingKey,
@@ -178,17 +183,20 @@ function useOpeningPreview({ engaged, loanToken, debtStr, collateralWei, rateWei
   });
   let quoteReady = false;
   try { requireOpeningQuote(branchState); requireOpeningQuote(openingState); requireOpeningQuote(openingQuote); quoteReady = !amountError && rateWei > 0n && (collateralWei > 0n || borrowedWei > 0n); } catch { /* fail closed */ }
-  return { branchState, openingStateKey, openingState, openingQuote, stateReady, quoteReady, swap, outputWei, borrowedWei, amountError, swapError };
+  return { branchState, openingStateKey, openingState, openingQuote, stateReady, quoteReady: quoteReady && stateReady, swap, outputWei, borrowedWei, amountError, swapError, rateWei };
 }
 
 // showNotes: the explainers under the button. The landing page leaves them out
 // to keep the form short; /open keeps them.
 // collapsible: start on the two inputs only and grow the rest in once either
 // box is clicked or focused. Used by the landing page.
-export function OpenPositionForm({ initialMarkets, showNotes = true, collapsible = false, animateLoanToken = true }: { initialMarkets: FlorinMarkets; showNotes?: boolean; collapsible?: boolean; animateLoanToken?: boolean }) {
+export function OpenPositionForm({ initialMarkets, showNotes = true, collapsible = false, animateLoanToken = true, allowBatchManager = false }: { initialMarkets: FlorinMarkets; showNotes?: boolean; collapsible?: boolean; animateLoanToken?: boolean; allowBatchManager?: boolean }) {
   const wallet = useWallet();
   const marketClosed = useMarketClosed();
   const enableAccounts = useFeature('enable-accounts');
+	const enableBatchManager = useFeature('enable-batch-manager-option', false);
+	const batchOption = allowBatchManager && enableBatchManager;
+	const [batchInput, setBatchInput] = useState('');
   const enableLoanTokenSpin = useFeature('enable-loan-token-spin', false);
   const { createAccountFlorinOpenPosition } = useAccount();
   const markets = useFlorinMarkets(initialMarkets);
@@ -243,7 +251,17 @@ export function OpenPositionForm({ initialMarkets, showNotes = true, collapsible
 
   const collateralWei = parseToken(spyStr);
 
-  const rateWei = usdgSelected ? parseUnits(rate.toFixed(4), 18) : BigInt(Math.round(rate * 1e18));
+	const personalRateWei = usdgSelected ? parseUnits(rate.toFixed(4), 18) : BigInt(Math.round(rate * 1e18));
+	const batchSelection = openingBatchSelection(batchInput, batchOption, loanToken, enableAccounts);
+	const manager = batchSelection.address;
+	const batchSelected = batchOption && Boolean(batchInput.trim());
+	const selectionKey = JSON.stringify([batchOption, batchInput, enableAccounts, loanToken]);
+	const currentSelection = useRef(selectionKey);
+	currentSelection.current = selectionKey;
+	useEffect(() => {
+		maxLoanRequest.current = null;
+		clearTimeout(autoLoanTimer.current);
+	}, [selectionKey]);
 
   // A landing call to action (the Earn calculator) can fill in the loan in FUSD.
   useEffect(() => {
@@ -261,8 +279,9 @@ export function OpenPositionForm({ initialMarkets, showNotes = true, collapsible
   }, [stage]);
 
   const queryClient = useQueryClient();
-  const { branchState, openingStateKey, openingState, openingQuote, stateReady, quoteReady, swap, outputWei, borrowedWei, amountError, swapError } = useOpeningPreview({ engaged, loanToken, debtStr, collateralWei, rateWei });
+  const { branchState, openingStateKey, openingState, openingQuote, stateReady, quoteReady, swap, outputWei, borrowedWei, amountError, swapError, rateWei } = useOpeningPreview({ engaged, loanToken, debtStr, collateralWei, rateWei: personalRateWei, manager, selectionKey, selectionError: batchSelection.error });
   const quote = openingQuote.data;
+	const effectiveRate = Number(formatUnits(rateWei, 18));
 
   // Load wallet funds as soon as an address is available so Max is ready
   // before the user interacts with the form.
@@ -335,8 +354,8 @@ export function OpenPositionForm({ initialMarkets, showNotes = true, collapsible
     const maxBorrowWei = (usdgSelected ? quote?.maxUsdg : quote?.maxPrincipal) ?? 0n;
     const minimumRatio = quote ? Number(formatUnits(quote.mcr, 18)) : MIN_COLLATERAL_RATIO;
     const liquidationPrice = spy > 0 && totalDebt > 0 ? minimumRatio * totalDebt / spy : 0;
-    const annualInterest = totalDebt * rate;
-    const redemptionRisk = redemptionRiskFor(rate, marketAverageRate);
+    const annualInterest = totalDebt * (effectiveRate + Number(formatUnits(openingState.data?.batch?.annualManagementFee ?? 0n, 18)));
+    const redemptionRisk = redemptionRiskFor(effectiveRate, marketAverageRate);
     const maxLtv = 1 / minimumRatio;
     const active = collateralWei > 0n && borrowedWei > 0n;
     // Named the way Liquity names it, from how much of the maximum LTV is used.
@@ -366,7 +385,7 @@ export function OpenPositionForm({ initialMarkets, showNotes = true, collapsible
 
   function validateBorrowForm() {
     const walletBalance = chainState.data ? Number(formatUnits(chainState.data.balance, 18)) : 0;
-    const protocolError = amountError ?? swapError ?? (quoteReady && quote ? validateOpeningAmount(collateralWei, borrowedWei, rateWei, quote.fee, quote.capacity) : null);
+    const protocolError = batchSelection.error ?? amountError ?? swapError ?? (quoteReady && quote ? validateOpeningAmount(collateralWei, borrowedWei, rateWei, quote.fee, quote.capacity) : null);
     const insufficientSpy = chainState.data
       ? chainState.data.balance < requiredSpyApproval(collateralWei)
       : false;
@@ -394,7 +413,7 @@ export function OpenPositionForm({ initialMarkets, showNotes = true, collapsible
   }
 
   async function openTrove() {
-    if (rate === 0) return;
+    if (rateWei === 0n) return;
     if (!wallet.connected || !account || !wallet.provider) {
       setError(null);
       try {
@@ -466,6 +485,7 @@ export function OpenPositionForm({ initialMarkets, showNotes = true, collapsible
       // Re-read before signing, and again after all signature/hint work. Never
       // silently alter the principal, even when the newly available Max changes.
       const refreshOpening = async () => {
+				if (currentSelection.current !== selectionKey) throw new Error('Opening selection changed. Review before submitting.');
         let fresh: Awaited<ReturnType<typeof quoteOpening>> & Pick<BorrowState, 'swap'>;
         if (usdgSelected) {
           const snapshot = await readUsdgOpeningState(publicClient);
@@ -475,10 +495,11 @@ export function OpenPositionForm({ initialMarkets, showNotes = true, collapsible
           validateUsdgSwap(borrowedWei, outputWei, snapshot.swap);
           fresh = { ...await quoteOpeningFromState(publicClient, snapshot, collateralWei, borrowedWei, rateWei, false), swap: snapshot.swap };
         } else {
-          fresh = await quoteOpening(publicClient, collateralWei, borrowedWei, rateWei);
+          fresh = await quoteOpening(publicClient, collateralWei, borrowedWei, rateWei, true, manager);
         }
         // Publish under the snapshot key: never put a new block's quote under an old block's key.
         queryClient.setQueryData(openingStateKey, fresh);
+				requireSameOpeningBatch(reviewed.batch, fresh.batch);
         return reviewOpeningRefresh(reviewed, fresh, collateralWei, borrowedWei, rateWei);
       };
       await refreshOpening();
@@ -597,7 +618,7 @@ export function OpenPositionForm({ initialMarkets, showNotes = true, collapsible
             permit,
             {
               owner: owner, ownerIndex, collAmount: collateralWei, boldAmount: borrowedWei,
-              upperHint, lowerHint, annualInterestRate: rateWei, batchManager: zeroAddress,
+							upperHint, lowerHint, annualInterestRate: manager ? 0n : rateWei, batchManager: manager ?? zeroAddress,
               maxUpfrontFee: feeLimit,
               // These are zapper-local permissions. BO always registers the zapper;
               // owner calls to BO still receive withdrawals directly (owner != manager).
@@ -614,9 +635,10 @@ export function OpenPositionForm({ initialMarkets, showNotes = true, collapsible
         const gasEstimate = request.functionName === 'openTroveWithRawETHPermitSwap'
           ? await publicClient.estimateContractGas(request)
           : await publicClient.estimateContractGas(request);
-        if (usdgSelected) await refreshOpening();
+        if (usdgSelected || manager) await refreshOpening();
         const updateMarkets = prepareMarketAction();
         await requireAuthorizedAccount(provider, owner);
+				if (currentSelection.current !== selectionKey) throw new Error('Opening selection changed. Review before submitting.');
         const gas = (gasEstimate * 13n) / 10n;
         const hash = request.functionName === 'openTroveWithRawETHPermitSwap'
           ? await walletClient.writeContract({ ...request, gas })
@@ -760,6 +782,14 @@ export function OpenPositionForm({ initialMarkets, showNotes = true, collapsible
 
   function renderBorrowInterest() {
     return (<>
+			{batchOption && <div className="swap__field">
+				<label className="swap__label" htmlFor="opening-batch-manager">Batch-manager address (optional)</label>
+				<input id="opening-batch-manager" type="text" className="swap__amount" style={{ fontSize: '1rem', width: '100%' }} placeholder="0x…" autoComplete="off" spellCheck={false} disabled={pending} value={batchInput} onChange={(event) => { markFormStarted('interest_rate'); setBatchInput(event.target.value); }} aria-invalid={Boolean(batchSelection.error || (batchSelected && openingState.isError))} />
+				{batchSelection.error && <p className="warn" role="alert">{batchSelection.error}<ErrorSupport /></p>}
+				{manager && !stateReady && !openingState.isError && <p className="swap__usd">Loading manager terms…</p>}
+				{manager && stateReady && openingState.data?.batch && <p className="swap__usd">Manager interest: {pct(effectiveRate * 100, 2)} / year · Management fee: {pct(Number(formatUnits(openingState.data.batch.annualManagementFee, 18)) * 100, 2)} / year. Minimum opening collateral ratio: {pct(Number(formatUnits(openingState.data.mcr + openingState.data.batch.buffer, 18)) * 100, 2)}.</p>}
+				{manager && (openingState.error || openingQuote.error) && <p className="warn" role="alert">{(openingState.error || openingQuote.error)?.message}<ErrorSupport /></p>}
+			</div>}
       <div className="swap__field swap__field--rate">
         <div className="swap__row">
           <span className="swap__label">
@@ -768,15 +798,15 @@ export function OpenPositionForm({ initialMarkets, showNotes = true, collapsible
           </span>
         </div>
         <div className="swap__row swap__row--opening-rate">
-          <RateValue rate={rate} disabled={pending} onChange={(next) => { markFormStarted('interest_rate'); setRate(next); }} />
+          <RateValue rate={batchSelected ? effectiveRate : rate} disabled={pending || batchSelected} onChange={(next) => { markFormStarted('interest_rate'); setRate(next); }} />
           <div className="swap__rate-control">
-            <input ref={interestRateInput} disabled={pending} className="slider swap__slider" type="range" enterKeyHint="done" min={MIN_RATE} max={MAX_RATE} step={RATE_SLIDER_STEP}
+            <input ref={interestRateInput} disabled={pending || batchSelected} className="slider swap__slider" type="range" enterKeyHint="done" min={MIN_RATE} max={MAX_RATE} step={RATE_SLIDER_STEP}
               onKeyDown={(event) => {
                 if (event.key !== 'Enter' || event.nativeEvent.isComposing) return;
                 event.preventDefault();
                 event.currentTarget.blur();
               }}
-              value={rate} onChange={(event) => {
+              value={batchSelected ? effectiveRate : rate} onChange={(event) => {
                 markFormStarted('interest_rate');
                 setRate(clampRate(parseFloat(event.target.value)));
               }} aria-label="Interest rate" />
@@ -843,7 +873,7 @@ export function OpenPositionForm({ initialMarkets, showNotes = true, collapsible
       <Button
         variant="primary"
         data-connect-wallet={!wallet.connected || undefined}
-        disabled={wallet.connecting || rate === 0 || (wallet.connected && (marketClosed || !active || Boolean(protocolError) || unsafe || insufficientSpy || pending || !chainReady || !feeReady || chainState.isError || openingQuote.isError))}
+        disabled={wallet.connecting || rateWei === 0n || (wallet.connected && (marketClosed || !active || Boolean(protocolError) || unsafe || insufficientSpy || pending || !chainReady || !feeReady || chainState.isError || openingQuote.isError))}
         onClick={() => {
           void openTrove();
         }}
