@@ -30,6 +30,18 @@ jobs:
         run: npm run test:selector
       - name: Run affected npm tests since the previous release
         run: npm run test:changed -- --release
+      - name: Install Chromium for form property tests
+        run: npx playwright install --with-deps chromium
+      - name: Run browser form property tests
+        run: npm run test:browser
+      - name: Preserve browser counterexamples
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: opening-form-counterexamples
+          path: test-results/opening-browser
+          retention-days: 7
+          if-no-files-found: ignore
 
   Test-Go:
     needs: [Changes]

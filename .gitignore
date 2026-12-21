@@ -17,3 +17,5 @@ pkg/
 /ingestor
 florin-interest
 .github/scripts/__pycache__
+/test-results/
+/playwright-report/

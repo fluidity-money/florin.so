@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   formatUnits,
+  maxUint256,
   parseUnits,
   zeroAddress,
   type Address,
@@ -84,8 +85,11 @@ function chipAmount(n: number): string {
 
 function parseToken(value: string): bigint {
   if (!value.trim()) return 0n;
+  // parseUnits rounds excess precision; an editable amount must be exact.
+  if (!/^\d*(\.\d{0,18})?$/.test(value)) return 0n;
   try {
-    return parseUnits(value, 18);
+    const amount = parseUnits(value, 18);
+    return amount <= maxUint256 ? amount : 0n;
   } catch {
     return 0n;
   }
