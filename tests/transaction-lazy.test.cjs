@@ -38,7 +38,7 @@ test('shared validation imports do not evaluate permit, solver or USDG RPC chunk
   const contract = load('lib/borrow-contract.ts');
   const opening = load('lib/opening-capacity.ts');
   const usdg = load('lib/usdg-borrow.ts');
-  assert.deepEqual(loaded, ['lib/borrow-contract.ts', 'lib/opening-capacity.ts', 'lib/usdg-borrow.ts']);
+  assert.deepEqual(loaded, ['lib/borrow-contract.ts', 'lib/opening-capacity.ts', 'lib/opening-batch.ts', 'lib/usdg-borrow.ts']);
   assert.equal(usdg.parseUsdgAmount('1.23', 6), 1230000n);
   assert.equal(opening.formatOpeningMax(10n ** 18n), '1.00');
   assert.match(opening.validateOpeningAmount(0n, 0n, 0n, 0n, 0n), /Total debt/);

@@ -124,7 +124,7 @@ test('interest selection starts at the protocol minimum without a zero-rate prev
 	assert.equal(clampRate(0.4), 0.25);
 	// Retain the defensive guard even though the slider no longer allows zero.
 	const guard = form.match(/async function openTrove\(\) \{([\s\S]*?)if \(!wallet.connected/)[1];
-	await new Function('rate', `return (async () => { ${guard} throw new Error('guard bypassed'); })()`)(0);
+	await new Function('rateWei', `return (async () => { ${guard} throw new Error('guard bypassed'); })()`)(0n);
 });
 
 test('CSS clips vertical reel, finishes on FUSD, supports reduced motion and keyboard focus', () => {

@@ -79,6 +79,7 @@ export const wethAbi = parseAbi([
 ]);
 
 export const hintHelpersAbi = parseAbi([
+	'function predictOpenTroveAndJoinBatchUpfrontFee(uint256 collIndex, uint256 borrowed, address batchAddress) view returns (uint256)',
   'function getApproxHint(uint256 collIndex, uint256 interestRate, uint256 numTrials, uint256 inputRandomSeed) view returns (uint256 hintId, uint256 diff, uint256 latestRandomSeed)',
   'function predictOpenTroveUpfrontFee(uint256 collIndex, uint256 borrowed, uint256 annualInterestRate) view returns (uint256)',
   'function predictAdjustTroveUpfrontFee(uint256 collIndex, uint256 troveId, uint256 debtIncrease) view returns (uint256)',

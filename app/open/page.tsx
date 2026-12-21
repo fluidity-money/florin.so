@@ -14,5 +14,5 @@ export const metadata: Metadata = pageMetadata(
 // it just said the same thing twice.
 export default async function OpenPage() {
   const markets = await fetchFlorinMarkets();
-  return <OpenPositionForm initialMarkets={markets} />;
+  return <OpenPositionForm initialMarkets={markets} allowBatchManager />;
 }
