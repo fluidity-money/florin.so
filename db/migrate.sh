@@ -2,4 +2,4 @@
 
 table="florin_migrations"
 
-dbmate -d migrations --migrations-table "$table" -u "$1" up
+dbmate --no-dump-schema -d migrations --migrations-table "$table" -u "$1" up
