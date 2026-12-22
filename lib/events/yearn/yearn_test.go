@@ -8,9 +8,7 @@ import (
 	"bytes"
 	"fmt"
 	"math/big"
-	"os"
 	"reflect"
-	"regexp"
 	"strings"
 	"testing"
 
