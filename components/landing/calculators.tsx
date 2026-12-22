@@ -65,7 +65,7 @@ export function Calculators({ spyPrice, earnApr }: { spyPrice: number; earnApr: 
   }, [Panel]);
 
   return (
-    <div ref={box} onPointerEnter={activate} onFocusCapture={activate}>
+    <div ref={box} className={s.calculators} onPointerEnter={activate} onFocusCapture={activate}>
       <div className={s.tabs} role="tablist" aria-label="Calculators">
         {TABS.map(({ id, label }) => (
           <button key={id} type="button" role="tab" id={`calc-tab-${id}`}
