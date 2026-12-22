@@ -598,7 +598,7 @@ SELECT
 	stake::text,
 	annual_interest_rate::text,
 	NULLIF(TRIM(interest_batch_manager::text), '')
-FROM florin_outstanding_positions_1
+FROM florin_outstanding_positions_3
 WHERE LOWER(owner::text) = LOWER($1)
 ORDER BY block_number DESC, trove_id`, normalizedOwner)
 	if err != nil {

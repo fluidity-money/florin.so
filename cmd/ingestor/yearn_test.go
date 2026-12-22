@@ -6,8 +6,8 @@ package main
 
 import (
 	"errors"
-	"math/big"
 	"os"
+	"math/big"
 	"reflect"
 	"strings"
 	"testing"

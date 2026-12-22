@@ -1,0 +1,50 @@
+name: Warm Go build cache
+
+on:
+  push:
+    branches: [trunk]
+    paths:
+      - '**/*.go'
+      - 'go.mod'
+      - 'go.sum'
+      - 'go.work'
+      - 'go.work.sum'
+      - 'cmd/**'
+      - 'db/**'
+      - 'lib/**/*.json'
+      - '**/*.graphql'
+      - '**/*.gql'
+      - '.github/workflows/warm-go-cache.yml'
+      - '.github/workflows/deploy-vercel.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Cancel superseded warming runs, never release tests or deployments.
+concurrency:
+  group: warm-go-cache-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  warm:
+    # Release tags can restore default-branch caches, not other tags' caches.
+    # No production secrets or deployment commands are used here.
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Set up Go
+        # Match Test-Go in deploy-vercel.yml so both use the same cache key.
+        # setup-go caches modules and build outputs; existing keys are immutable.
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+      - name: Download Go dependencies
+        run: go mod download
+      - name: Warm compilation and test caches
+        run: go test ./...
