@@ -1838,7 +1838,10 @@ function PositionTransactionStatus({ model }: { model: PositionEditorModel }) {
       {txError && (
         <div className="swap__error" role="alert">
           <p className="warn">{txError.title}</p>
-          <p className="swap__error-explanation">{txError.explanation}</p>
+          <p className="swap__error-explanation">
+            {txError.explanation}
+            {txError.helpUrl && <> <a href={txError.helpUrl} target="_blank" rel="noopener noreferrer">Read more here</a>.</>}
+          </p>
           <details className="swap__error-details">
             <summary>Technical details</summary>
             <code>{txError.technicalDetails}</code>
