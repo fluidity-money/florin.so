@@ -72,6 +72,16 @@ Digging deeper
 			<span class="docs-card__title">FAQ</span>
 			<span class="docs-card__description">Get answers to most Florin questions.</span>
 		</a>
+		<a class="docs-card" href="media-kit/">
+			<span class="docs-card__icon" aria-hidden="true">🎨</span>
+			<span class="docs-card__title">Media kit <span aria-hidden="true">↗</span></span>
+			<span class="docs-card__description">Download Florin logos and find brand colours and press information.</span>
+		</a>
+		<a class="docs-card" href="common-errors/">
+			<span class="docs-card__icon" aria-hidden="true">⚠</span>
+			<span class="docs-card__title">Common errors and what they mean <span aria-hidden="true">↗</span></span>
+			<span class="docs-card__description">Find explanations and fixes for common issues when using Florin.</span>
+		</a>
 	</div>
 
 Partnered ecosystems
@@ -104,6 +114,7 @@ Partnered ecosystems
 
    florin-101
    usecases
+   market-hours-interactive-calendar
 
 .. toctree::
    :caption: Digging deeper
@@ -114,6 +125,5 @@ Partnered ecosystems
    risk-disclosure
    deployment-addresses
    faq
-   market-hours-interactive-calendar
    media-kit
    common-errors
