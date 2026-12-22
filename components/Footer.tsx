@@ -15,7 +15,7 @@ const RELEASE_TAG = process.env.NEXT_PUBLIC_RELEASE_TAG;
 
 function VersionStamp() {
   if (!COMMIT_DATE) return null;
-  const label = <>Updated at <time dateTime={COMMIT_DATE}>{COMMIT_DATE}</time></>;
+  const label = <>Updated <time dateTime={COMMIT_DATE}>{COMMIT_DATE}</time></>;
   if (!RELEASE_TAG) {
     return <span className="site-footer__version">{label}</span>;
   }

@@ -177,6 +177,16 @@ export function describeTransactionError(
 		};
 	}
 
+	if (/would put the position below 110% collateralization/.test(searchable)) {
+		return {
+			title: 'Position update needs review.',
+			explanation: 'The latest debt and SPY price must keep the position at or above 110% collateralization. The amount may have changed since you selected Max, or the SPY oracle may be unavailable. Refresh the position, select Max again or reduce the withdrawal, and review before retrying. No transaction was submitted.',
+			technicalDetails,
+			code: details.code,
+			stage,
+		};
+	}
+
 	if (/revert|reverted/.test(searchable)) {
 		return {
 			...describeContractRevert(stage, reason),

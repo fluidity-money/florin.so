@@ -1,4 +1,4 @@
-:last-updated: 2026-12-18
+:last-updated: 2026-12-22
 
 Common errors and what they mean
 ================================
@@ -435,15 +435,26 @@ even when you hold enough FUSD if it would leave less than that minimum.
 choose the close-position flow and repay the complete live debt. Do not split
 the same disallowed repayment into smaller transactions.
 
-Adjustment including upfront fees would make the position unsafe
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Position update needs review
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-Additional borrowing or collateral removal, including any upfront fee, would
-leave insufficient collateral for the resulting debt.
+Florin's pre-submission check found that the proposed adjustment, including any
+upfront fee, would leave the position below 110% collateralization, or that the
+SPY oracle price is unavailable. Technical details may say ``This change,
+including any upfront fee, would put the position below 110% collateralization,
+or the SPY oracle is unavailable.``
 
-**What to do:** Borrow or withdraw less, add collateral, or repay debt as
-appropriate. Review the refreshed fee and collateralization before submitting.
-If the message also reports an unavailable oracle, wait for a valid price first.
+This can happen after selecting **Max** for a collateral withdrawal. Max uses
+the debt and price loaded at that moment; Florin checks fresh values before
+submitting. Accrued interest or a price change can reduce the permitted withdrawal
+in the meantime. This validation error does not submit a transaction or disconnect
+your wallet.
+
+**What to do:** Refresh the position and wait for a valid oracle price. Select
+**Max** again or reduce the withdrawal, then review the updated collateralization
+before retrying. For an adjustment that also changes debt, borrow less, add
+collateral or repay debt as appropriate. Reconnecting your wallet is not required
+for this error.
 
 Rate-change fee is unavailable or would make the position unsafe
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

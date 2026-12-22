@@ -27,9 +27,9 @@ function renderStamp(date, tag) {
 
 test('footer displays the commit date instead of the release tag and retains its source link', () => {
 	const html = renderStamp('2026-01-02', 'release-example');
-	assert.match(html, /Updated at <time dateTime="2026-01-02">2026-01-02<\/time>/i);
+	assert.match(html, /Updated <time dateTime="2026-01-02">2026-01-02<\/time>/i);
 	assert.match(html, /href="https:\/\/github.com\/fluidity-money\/florin.so\/tree\/release-example"/);
-	assert.equal(html.replace(/<[^>]+>/g, ''), 'Updated at 2026-01-02');
+	assert.equal(html.replace(/<[^>]+>/g, ''), 'Updated 2026-01-02');
 	assert.match(html, /rel="noopener noreferrer"/);
 });
 
