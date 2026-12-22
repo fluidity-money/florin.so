@@ -11,7 +11,7 @@ of funds recovered will be paid to the sender as compensation.
 ## Urgent contacts
 
 In the event of something urgent, please DO NOT hestitate to contact
-Alex via one these methods:
+Alex via Telegram, or alternatively one of these methods:
 
 ### Alex/Bayge (CTO)
 
