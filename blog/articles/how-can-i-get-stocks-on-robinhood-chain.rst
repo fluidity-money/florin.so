@@ -39,6 +39,8 @@ If you're buying on Sunday, the last price you see for Apple shares might be Fri
 
 For an estimated quote, check **Max slippage**. That's how far the price can move against you before the swap fails. If you accept the quote, choose **Swipe to swap**. Check your AAPL balance once the trade confirms.
 
+.. include:: /_includes/borrow-cta.rst
+
 Buying SPY with an existing wallet
 ----------------------------------
 
@@ -51,12 +53,3 @@ You can also buy tokens linked to exchange-traded funds (ETFs). For example, the
 #. Enter the amount and select **Swap**. Review the quote and fees, then select **Confirm swap**. If Uniswap asks for permission to spend USDG, check the spending limit before approving. That permission alone won't buy you SPY.
 
 #. Confirm the swap in your wallet. Once it succeeds, check your SPY balance. If it hasn't updated, use `View on Explorer <https://support.uniswap.org/hc/en-us/articles/8370549680909-How-to-swap-tokens-with-the-Uniswap-web-app>`_ to check the transaction before trying again.
-
-Trying Florin with testnet SPY
-------------------------------
-
-If you just want to see how borrowing against SPY works, you can skip the purchase. Get free SPY from the `Florin faucet <https://faucet.florin.so/>`_ on Robinhood Chain **testnet**. These tokens have no monetary value.
-
-Enter 10 testnet SPY as collateral and set the loan to 2,000 FUSD, Florin's dollar stablecoin. Now change just the loan to 4,000 FUSD. The liquidation price moves closer to the current SPY price. That means a smaller fall in SPY could cost you your collateral. You can try both amounts without opening a loan.
-
-.. include:: /_includes/borrow-cta.rst
