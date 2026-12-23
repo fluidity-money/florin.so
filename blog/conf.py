@@ -31,13 +31,14 @@ html_permalinks = False
 posts = [
 	{
 		'slug': 'articles/how-can-i-get-stocks-on-robinhood-chain',
-		'visible': False,
-		'title': 'How can I get stocks on Robinhood Chain?',
-		'description': 'Learn how to get stocks on Robinhood Chain using different approaches.',
+		'visible': True,
+		'title': 'How to buy tokenised stocks on Robinhood Chain',
+		'description': 'Walk through a $50 AAPL swap in Robinhood Wallet, compare two quotes and see how to buy SPY on Uniswap.',
 		'category': 'DeFi essentials',
-		'tags': ['defi'],
-		'reading_time': '3 min read',
-		'published': date(2026, 12, 16),
+		'tags': ['defi', 'robinhood-chain', 'risk'],
+		'reading_time': '4 min read',
+		'cover_style': 'chain',
+		'published': date(2026, 12, 23),
 	},
 	{
 		'slug': 'articles/whats-on-robinhood-chain',
