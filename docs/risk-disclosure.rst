@@ -1,4 +1,4 @@
-:last-updated: 2026-12-18
+:last-updated: 2026-12-23
 :seo-title: Florin risks: collateral, FUSD and smart contracts
 :seo-description: Review Florin risks covering Stock Token collateral, liquidations, FUSD depegs, oracles, market closures, governance, and smart contract security.
 
@@ -48,6 +48,9 @@ Collateral Risk
   market's collateral can't be swapped or removed.
 * Stock Tokens are issued by Robinhood. If Robinhood pauses the SPY Stock Token, Florin
   pauses the SPY market with it, and the token can't be moved until the issuer unpauses it.
+* The bytecode of the Stock Token exposes an ``adminBurn(address,uint256)`` function and
+  consults an access registry on transfers. The issuer can therefore burn collateral held
+  by Florin's pools or block their addresses, which would freeze the branch.
 
 **What's the shared-collateral risks?**
 
