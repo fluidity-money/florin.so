@@ -543,8 +543,7 @@ export function MultiplyForm({ initialMarkets }: { initialMarkets: FlorinMarkets
       <h1 className="swap__title">
         <span>Leverage</span>
         <span className="swap__pair"><TokenIcon symbol="SPY" size={30} /><span className="swap__tok">SPY</span></span>
-        <span>with</span>
-        <span className="swap__pair"><TokenIcon symbol="FUSD" size={30} /><span className="swap__tok">FUSD</span></span>
+        <span className="swap__pair"><span>with</span><TokenIcon symbol="FUSD" size={30} /><span className="swap__tok">FUSD</span></span>
       </h1>
 
       {renderMultiplyDeposit()}

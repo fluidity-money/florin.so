@@ -922,8 +922,7 @@ export function OpenPositionForm({ initialMarkets, showNotes = true, collapsible
           onChange={selectLoanToken}
           onIntroEnd={() => setLoanTokenIntro(false)}
         />
-        <span>with</span>
-        <span className="swap__pair"><TokenIcon symbol="SPY" size={30} /><span className="swap__tok">SPY</span></span>
+        <span className="swap__pair"><span>with</span><TokenIcon symbol="SPY" size={30} /><span className="swap__tok">SPY</span></span>
       </h1>
 
       {collapsible ? (<>

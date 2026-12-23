@@ -20,9 +20,8 @@
 	display: flex;
 	flex-direction: column;
 	align-items: center;
-	justify-content: center;
 	gap: 22px;
-	/* Bound vertical centering on tall viewports; content can still grow freely. */
+	/* The form sits at the top, so its title stays put when it expands. */
 	min-height: min(700px, calc(100svh - var(--landing-header-height) - var(--landing-top-space)));
 	padding-bottom: 84px;
 	scroll-margin-top: 96px;
@@ -141,7 +140,7 @@
 .section {
 	display: flex;
 	flex-direction: column;
-	gap: clamp(24px, 3vw, 40px);
+	gap: 20px;
 	scroll-margin-top: 96px;
 }
 
@@ -249,7 +248,7 @@
 .calculators {
 	display: flex;
 	flex-direction: column;
-	gap: clamp(24px, 3vw, 40px);
+	gap: 16px;
 }
 
 .tabs {
@@ -575,11 +574,11 @@
 /* The market tables under the steps, with a heading of their own. Spaced
    like a section, but closer to the steps than a new section would be. */
 .marketsBlock {
-	margin-top: clamp(24px, 4vw, 56px);
+	margin-top: clamp(28px, 7vw - 20px, 76px);
 }
 
 .marketsBlock :global(.markets) {
-	margin-top: clamp(24px, 3vw, 40px);
+	margin-top: 20px;
 }
 
 .step {

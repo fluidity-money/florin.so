@@ -45,8 +45,18 @@ function ReownAccountControl({ short }: { short: string }) {
       }}
     >
       <span className="account-pill__dot" aria-hidden="true" />
-      <span className="account-pill__text">{onExpected ? short : 'Wrong network'}</span>
+      <span className="account-pill__text">{onExpected ? <ShortAddress short={short} /> : 'Wrong network'}</span>
     </button>
+  );
+}
+
+// Phones show only the start of the address, so the header fits one row.
+function ShortAddress({ short }: { short: string }) {
+  return (
+    <>
+      <span className="site-header__wide">{short}</span>
+      <span className="site-header__narrow">{short.slice(0, 6)}</span>
+    </>
   );
 }
 
@@ -105,7 +115,7 @@ export function Header() {
             w.kind === 'reown' ? <ReownAccountControl short={w.short ?? 'Wallet'} /> : (
               <>
                 <button type="button" className="account-pill" popoverTarget={accountPopupId} aria-haspopup="dialog">
-                  <span className="account-pill__text">{w.short ?? 'Wallet'}</span>
+                  <span className="account-pill__text"><ShortAddress short={w.short ?? 'Wallet'} /></span>
                 </button>
                 <div id={accountPopupId} popover="auto" role="dialog" aria-label="Wallet account" className="wallet-account-popup">
                   <p>{w.short ?? 'Wallet'}</p>
@@ -118,7 +128,7 @@ export function Header() {
             <>
               {walletError && <span role="alert">Wallet unavailable<ErrorSupport /></span>}
               <Button data-connect-wallet={true} variant="primary" disabled={w.connecting} onClick={() => void toggleWallet()}>
-                {w.connecting ? 'Opening wallet…' : 'Connect wallet'}
+                {w.connecting ? 'Opening' : 'Connect'}<span className="site-header__wide"> wallet</span>{w.connecting && '…'}
               </Button>
             </>
           )}

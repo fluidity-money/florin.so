@@ -896,7 +896,7 @@ body:has([data-landing-hero]) {
   isolation: isolate;
   overflow-x: clip;
   --landing-header-height: 112px;
-  --landing-top-space: calc(clamp(56px, 7vw, 112px) + clamp(-40px, -3vw, -20px));
+  --landing-top-space: 36px;
 }
 
 body:has([data-landing-hero]) .site-header__row {
@@ -918,7 +918,7 @@ body:has([data-landing-hero]) .main {
 
 @media (max-width: 760px) {
   body:has([data-landing-hero]) {
-    --landing-header-height: 110px;
+    --landing-header-height: 68px;
     --landing-top-space: calc(34px + clamp(-40px, -3vw, -20px));
   }
 
@@ -989,10 +989,9 @@ body:has([data-landing-hero]) .safety-mode-banner {
   border-bottom: 2px solid transparent;
   padding: 8px 2px 5px;
   color: var(--ink);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.13em;
-  text-transform: uppercase;
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
 }
 
 .site-nav__link:hover,
@@ -1120,10 +1119,9 @@ body:has([data-landing-hero]) .safety-mode-banner {
   border: 1px solid var(--ink);
   border-radius: 999px;
   padding: 11px 20px;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
   transition: transform 150ms ease, background 150ms ease, color 150ms ease;
 }
 
@@ -1484,6 +1482,8 @@ a.site-footer__version:hover {
   place-items: center;
   width: 32px;
   height: 32px;
+  /* The tap area overhangs, so the 14px glyph itself meets the page edge. */
+  margin-inline: -9px;
   color: var(--ink);
   transition: opacity 0.15s ease;
 }
@@ -1554,10 +1554,6 @@ a.site-footer__version:hover {
     gap: 12px;
   }
 
-  .site-nav__link {
-    font-size: 10px;
-  }
-
   .hero {
     grid-template-columns: minmax(0, 1fr) minmax(330px, 0.75fr);
   }
@@ -1605,7 +1601,7 @@ a.site-footer__version:hover {
   .site-header__conn .btn {
     min-height: 40px;
     padding: 9px 14px;
-    font-size: 10px;
+    font-size: 14px;
   }
 
   .hero {
@@ -2487,17 +2483,34 @@ input:focus-visible {
   /* Sized to its content rather than to the 460px form column, so the token
      marks do not push the heading onto a second line. */
   width: max-content;
-  max-width: min(92vw, 640px);
-  margin: 0 auto 18px;
+  max-width: min(92vw, 760px);
+  align-self: center;
+  margin: 0 0 18px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 11px;
+  gap: 0.1em 0.3em;
   text-align: center;
-  font-size: clamp(26px, 3.4vw, 34px);
+  font-size: clamp(32px, 9.4vw, 40px);
+  line-height: 1.25;
   font-weight: 700;
   letter-spacing: -0.03em;
+}
+
+.swap__title .swap__pair {
+  gap: 0.3em;
+}
+
+/* The marks carry an inline pixel size; here they follow the heading. */
+.swap__title .tok-icon {
+  width: 0.88em !important;
+  height: 0.88em !important;
+}
+
+.swap__title .tok-icon--fusd i {
+  width: 52% !important;
+  height: 60% !important;
 }
 
 .swap__tok {
@@ -2558,8 +2571,7 @@ input:focus-visible {
 }
 
 /* Collapsible borrow form (landing page): the two inputs show first and the
-   risk and rate rows grow in underneath once either is touched. Keep extra
-   breathing room above the connect button while the panel is shut. */
+   risk and rate rows grow in underneath once either is touched. */
 .swap__inputs {
   display: contents;
 }
@@ -2567,13 +2579,11 @@ input:focus-visible {
 .swap__more {
   display: grid;
   grid-template-rows: 0fr;
-  margin-top: 8px;
-  transition: grid-template-rows 0.3s ease, margin-top 0.3s ease;
+  transition: grid-template-rows 0.3s ease;
 }
 
 .swap__more.is-open {
   grid-template-rows: 1fr;
-  margin-top: 0;
 }
 
 .swap__more > div {
@@ -3222,16 +3232,47 @@ input:focus-visible {
 	min-height: 1.5em;
 }
 
+/* One line, with the same space to the collateral box above and the loan box
+   below. */
+.swap--borrow .swap__meta--oracle {
+	min-height: 1.5em;
+	padding-bottom: 0;
+}
+
 /* Rows under the loan box: one line each on desktop, like a list. */
 .swap--borrow .swap__meta--compact {
 	min-height: 1.5em;
 }
 
 /* The second row sits right under the first, like .swap__meta--right, and
-   leaves the same space below as the collateral row does. */
+   leaves the same space above the rate box as the first has below the loan. */
 .swap--borrow .swap__meta--compact + .swap__meta--compact {
 	margin-top: -10px;
-	min-height: calc(3em + 6px);
+	min-height: 1.5em;
+	padding-bottom: 0;
+}
+
+/* The redemption risk line, with a little more room before the button. */
+.swap--borrow .swap__field--rate + .swap__meta {
+	min-height: 1.5em;
+	padding-bottom: 8px;
+}
+
+/* Errors use the form's own gap, like every other row. */
+.swap--borrow .warn,
+.swap--borrow > .swap__error {
+	margin: 0;
+}
+
+/* A box's edge looks closer than a text line, so 12px below matches the space
+   above. */
+.swap--borrow > .warn,
+.swap--borrow > .swap__error {
+	margin-bottom: 4px;
+}
+
+.swap--borrow:has(> .warn, > .swap__error) .swap__field--rate + .swap__meta {
+	padding-bottom: 0;
 }
 
 .swap--borrow .swap__field > .swap__usd {
@@ -4043,9 +4084,8 @@ input:focus-visible {
 }
 
 /* ---- header on small screens -------------------------------------------------- */
-/* The nav was hidden under 760px with nothing replacing it, which left the
-   footer as the only way to reach another page. Four short links fit on their
-   own row, so they wrap under the brand instead of disappearing. */
+/* Logo, nav and wallet share one row down to 320px. The text scales slightly
+   and .site-header__wide drops the second half of the wallet label on phones. */
 
 @media (max-width: 760px) {
   .site-header__row {
@@ -4053,34 +4093,88 @@ input:focus-visible {
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 10px 16px;
+    gap: 8px;
     min-height: 0;
-    padding: 14px var(--page-gutter) 10px;
+    padding: 14px var(--page-gutter);
   }
 
   .site-header__conn {
-    margin-left: auto;
+    margin-left: 0;
   }
 
   .site-nav {
     display: flex;
-    order: 3;
-    /* `flex: 0 0 100%`, not `width`: the base rule sets `flex: 1`, whose 0%
-       basis wins over any width and keeps the nav on the first row. */
-    flex: 0 0 100%;
-    justify-content: space-between;
-    gap: 10px;
-    padding-top: 2px;
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-
-  .site-nav::-webkit-scrollbar {
-    display: none;
+    flex: 0 0 auto;
+    gap: clamp(8px, 3vw, 18px);
   }
 
   .site-nav__link {
+    padding-inline: 0;
+    font-size: clamp(12px, 3.7vw, 15px);
     white-space: nowrap;
+  }
+}
+
+.site-header__narrow {
+  display: none;
+}
+
+@media (max-width: 520px) {
+  .site-header__wide {
+    display: none;
+  }
+
+  .site-header__narrow {
+    display: inline;
+  }
+
+  .site-header__conn .btn,
+  .site-header__conn .account-pill {
+    min-height: 36px;
+    padding: 7px 12px;
+    font-size: clamp(12px, 3.7vw, 14px);
+  }
+
+  .site-header__conn .account-pill {
+    gap: 6px;
+    padding-inline: 10px;
+    font-size: 12px;
+  }
+
+  /* The warning keeps both words, on two lines. */
+  .site-header__conn .account-pill--wrong {
+    font-size: 10px;
+    line-height: 1.15;
+    letter-spacing: 0.02em;
+    text-align: left;
+  }
+
+  .account-pill--wrong .account-pill__text {
+    width: min-content;
+  }
+}
+
+/* The narrowest phones, where every wallet state still has to fit. */
+@media (max-width: 389px) {
+  .site-footer__start {
+    gap: 16px;
+  }
+
+  .site-header__row {
+    column-gap: 6px;
+  }
+
+  .site-nav {
+    gap: clamp(6px, 2.4vw, 10px);
+  }
+
+  .site-header__conn .btn,
+  .site-header__conn .account-pill {
+    padding-inline: 8px;
+  }
+
+  .site-header__conn .account-pill__dot {
+    display: none;
   }
 }
 
