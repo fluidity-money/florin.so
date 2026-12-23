@@ -37,7 +37,7 @@ posts = [
 		'category': 'DeFi essentials',
 		'tags': ['defi', 'robinhood-chain', 'risk'],
 		'reading_time': '4 min read',
-		'cover_style': 'chain',
+		'cover_style': 'swap',
 		'published': date(2026, 12, 23),
 	},
 	{

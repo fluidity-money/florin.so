@@ -8,6 +8,14 @@
 			{% endfor %}
 			<path d="M340 240V278H450" stroke-width="2" stroke-dasharray="5 5" />
 			<circle cx="450" cy="278" r="18" fill="currentColor" fill-opacity=".2" stroke-width="2" />
+		{% elif post.cover == 'swap' %}
+			{# Two tokens exchanged in opposite directions, without a price chart. #}
+			{% for x, y in [[290, 115], [410, 205]] %}
+			<circle cx="{{ x }}" cy="{{ y }}" r="42" fill="currentColor" fill-opacity=".2" stroke-width="2" />
+			<circle cx="{{ x }}" cy="{{ y }}" r="30" stroke-width="1" />
+			{% endfor %}
+			<path d="M320 65C385 35 450 75 450 140M438 128L450 140L462 128" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+			<path d="M380 255C315 285 250 245 250 180M238 192L250 180L262 192" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
 		{% elif post.cover == 'chain' %}
 			{# Apps linked to one shared chain: a hub with spokes and a ring of nodes. #}
 			<circle cx="350" cy="160" r="34" fill="currentColor" fill-opacity=".25" stroke-width="2" />
