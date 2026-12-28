@@ -354,7 +354,11 @@ export function MultiplyForm({ initialMarkets }: { initialMarkets: FlorinMarkets
         args: [params],
         value: LIQUIDATOR_COMPENSATION_WETH,
       });
-      const hash = await walletClient.writeContract(simulation.request);
+      // Another open at the same rate can outdate the hints before inclusion and
+      // add a few reads, which runs out of gas at the wallet's own estimate.
+      // Same 30% margin as Borrow; unused gas is refunded.
+      const gasEstimate = await publicClient.estimateContractGas(simulation.request);
+      const hash = await walletClient.writeContract({ ...simulation.request, gas: (gasEstimate * 13n) / 10n });
       openingTransactionHash = hash;
       setTxHash(hash);
       enterStage('confirming');

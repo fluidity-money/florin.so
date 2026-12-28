@@ -28,6 +28,7 @@ async function submit(failure) {
 	const waits = [];
 	const stages = [];
 	const hashes = [];
+	const openingGas = [];
 	let walletReads = 0;
 	let quotes = 0;
 	const approvalHash = '0xapproval';
@@ -50,6 +51,11 @@ async function submit(failure) {
 		publicClient: {
 			readContract: async () => 0n,
 			simulateContract: async (request) => ({ request, result: 1000n }),
+			// The open is sent with a 30% gas margin over this estimate.
+			estimateContractGas: async (request) => {
+				assert.equal(request.functionName, 'openLeveragedTroveWithSPY');
+				return 880_000n;
+			},
 			waitForTransactionReceipt: async ({ hash }) => {
 				waits.push(hash);
 				assert.equal(stages.at(-1), 'confirming', 'UI confirms both kinds of transaction');
@@ -67,9 +73,10 @@ async function submit(failure) {
 		MIN_DEBT: 1000n, depositWei: 10n, rateWei: 1n, LIQUIDATOR_COMPENSATION_WETH: 1n,
 		getFormOpeningHints: async () => ({ upperHint: 0n, lowerHint: 0n }),
 		createWalletClient: () => ({
-			writeContract: async ({ functionName }) => {
+			writeContract: async ({ functionName, gas }) => {
 				writes.push(functionName);
 				if (functionName === 'approve') return approvalHash;
+				openingGas.push(gas);
 				if (failure === 'opening-rejected') throw Object.assign(new Error('User rejected the request'), { code: 4001 });
 				return openingHash;
 			},
@@ -84,7 +91,7 @@ async function submit(failure) {
 	await run(...Object.values(dependencies));
 	assert.deepEqual(events.map(({ name }) => name), ['multiply_open_requested', 'multiply_open_failed']);
 	assert.equal(stages.at(-1), 'idle');
-	return { telemetry: events[1].properties, writes, waits, approvalHash, openingHash };
+	return { telemetry: events[1].properties, writes, waits, openingGas, approvalHash, openingHash };
 }
 
 for (const failure of ['approval-reverted', 'approval-timeout']) {
@@ -116,5 +123,6 @@ for (const failure of ['opening-reverted', 'opening-timeout']) {
 		assert.equal(result.telemetry.had_transaction, true);
 		assert.deepEqual(result.writes, ['approve', 'openLeveragedTroveWithSPY']);
 		assert.deepEqual(result.waits, [result.approvalHash, result.openingHash]);
+		assert.deepEqual(result.openingGas, [1_144_000n]);
 	});
 }
