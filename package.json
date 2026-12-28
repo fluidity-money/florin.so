@@ -2,6 +2,7 @@
   "name": "florin",
   "version": "0.1.0",
   "private": true,
+  "browserslist": ["baseline widely available on 2026-12-28"],
   "description": "FUSD borrowing protocol for SPY on Robinhood Chain.",
   "scripts": {
     "dev": "next dev",
