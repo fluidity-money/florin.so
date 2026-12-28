@@ -1,4 +1,4 @@
-:last-updated: 2026-12-23
+:last-updated: 2026-12-28
 :seo-title: Florin risks: collateral, FUSD and smart contracts
 :seo-description: Review Florin risks covering Stock Token collateral, liquidations, FUSD depegs, oracles, market closures, governance, and smart contract security.
 
@@ -98,6 +98,24 @@ the minimum collateral ratio all at once.
   stops reporting correctly.
 * Upon shutdown, redemptions use the last recorded price, limiting the time window for
   exploiters to take advantage of a stale oracle.
+
+Market Pause Risk
+-----------------
+
+Weekends and market holidays add up to about 31% of the year, and the longest scheduled
+pause in 2026 lasted 79 hours. This has a few side effects:
+
+* **FUSD peg:** Redemptions are disabled during a pause, so nobody can redeem FUSD for $1
+  worth of SPY. If FUSD trades below $1, it may stay there until the market reopens.
+* **Interest rate changes:** Borrowers can change their interest rate for free once 7 days
+  have passed since their last change. Florin reopens at the same time every week, so a
+  borrower can make a free change just before each Sunday reopening, already knowing what
+  happened over the weekend. This can push redemptions onto other borrowers.
+* **Pauses below the Critical Threshold:** If a borrow market's TCR is below 130% when a
+  pause starts, borrowers may be unable to close their Trove, join a batch or change their
+  interest rate again within 7 days. The price doesn't update during a pause, so this lasts
+  until the market reopens, unless borrowers repay debt or add enough collateral to bring
+  the TCR back above 130%. Repaying and adding collateral stay enabled.
 
 Infrastructure Risk
 -------------------
