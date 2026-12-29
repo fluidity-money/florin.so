@@ -47,7 +47,7 @@ export function CookieConsent() {
   }
 
   return (
-    <aside
+    <div
       className="cookie-consent"
       role="dialog"
       aria-label="Cookie consent"
@@ -68,6 +68,6 @@ export function CookieConsent() {
           </button>
         </div>
       </div>
-    </aside>
+    </div>
   );
 }
