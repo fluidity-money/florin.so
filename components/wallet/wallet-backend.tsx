@@ -56,7 +56,7 @@ function WalletBackend({ projectId, publish }: WalletBackendProps) {
       adapters={[adapter]}
       networks={[robinhoodTestnet]}
       defaultNetwork={robinhoodTestnet}
-      features={{ socials: false }}
+      features={{ socials: false, email: false }}
       // A restored wrong chain must not trap readers in Reown's non-dismissable
       // network sheet. Transaction guards still require the expected chain.
       allowUnsupportedChain
